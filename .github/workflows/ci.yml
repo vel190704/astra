@@ -1,14 +1,17 @@
 name: CI
 
+# Pushes to feature branches are covered by their pull_request run; only main runs on push.
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
+# One active run per PR (or per branch for pushes to main); a newer push cancels the older run.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
