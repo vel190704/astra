@@ -21,7 +21,19 @@ make dev          # Postgres in Docker + API on :8000 + web on :5173, with reloa
 Open <http://127.0.0.1:5173>. API docs: <http://127.0.0.1:8000/api/v1/docs>.
 Health: `curl 127.0.0.1:8000/api/v1/health`.
 
-Postgres listens on host port **5433** (not 5432), so it can coexist with a system Postgres.
+### Database port: 5433
+
+The Docker Postgres is published on **`127.0.0.1:5433`**, not the default 5432, so it can run
+alongside a system Postgres. Both databases live in that container: `astra` (dev) and
+`astra_test` (wiped by the test suite). To connect by hand:
+
+```bash
+psql postgresql://astra:astra@127.0.0.1:5433/astra
+```
+
+The port appears in `compose.yaml`, `.env.example` (`ASTRA_DATABASE_URL`,
+`ASTRA_TEST_DATABASE_URL`) and the defaults in `backend/src/astra_api/core/config.py`.
+CI uses the same port. To change it, change all of them.
 
 ## Everyday commands
 
