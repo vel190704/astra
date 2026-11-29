@@ -8,6 +8,7 @@ import structlog
 from fastapi import APIRouter, FastAPI
 
 from astra_api.core.config import Settings, get_settings
+from astra_api.core.db import make_engine, make_sessionmaker
 from astra_api.core.errors import install_error_handlers
 from astra_api.core.logging import RequestIdMiddleware, configure_logging
 
@@ -41,6 +42,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
     )
     app.state.settings = settings
+    # The engine connects lazily, so creating it here needs no database.
+    app.state.sessionmaker = make_sessionmaker(make_engine(settings.database_url))
     app.add_middleware(RequestIdMiddleware)
     install_error_handlers(app)
     app.include_router(build_api_router())
