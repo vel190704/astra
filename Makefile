@@ -7,11 +7,35 @@ FRONTEND := frontend
 UV := cd $(BACKEND) && uv run
 PNPM := cd $(FRONTEND) && pnpm
 
-.PHONY: install lint types test test-network fetch-data golden openapi check-contract
+.PHONY: help install dev db migrate lint types test test-network fetch-data golden openapi check-contract
+
+help:
+	@echo "install       uv sync + pnpm install + pre-commit hooks"
+	@echo "dev           Postgres (Docker) + migrations + API :8000 + web :5173, with reload"
+	@echo "test          offline backend + frontend tests"
+	@echo "test-network  live archive tests (JPL Horizons)"
+	@echo "lint | types  linters | mypy + tsc + OpenAPI client regeneration"
+	@echo "fetch-data    download and verify DE440s into data/ephemeris"
+	@echo "golden        regenerate golden files from Horizons (review the diff!)"
 
 install:
 	cd $(BACKEND) && uv sync
 	$(PNPM) install --frozen-lockfile
+	$(UV) pre-commit install
+
+db:
+	docker compose up -d --wait db
+
+migrate: db
+	$(UV) alembic upgrade head
+
+# API and web run natively with hot reload; Ctrl-C stops both (Postgres keeps running).
+dev: migrate
+	@trap 'kill 0' EXIT; \
+	(cd $(BACKEND) && uv run uvicorn astra_api.main:create_app --factory --reload \
+		--host 127.0.0.1 --port 8000) & \
+	(cd $(FRONTEND) && pnpm dev) & \
+	wait
 
 lint:
 	$(UV) ruff check .
@@ -35,7 +59,7 @@ check-contract: openapi
 		echo "OpenAPI contract is out of date: run 'make types' and commit the result."; \
 		git --no-pager diff --stat -- $(CONTRACT); exit 1; }
 
-test:
+test: db
 	$(UV) pytest
 	$(PNPM) test
 

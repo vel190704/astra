@@ -1,0 +1,36 @@
+# Install with `make install` (runs `pre-commit install`).
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+        exclude: ^frontend/(openapi\.json|src/api/schema\.d\.ts)$
+      - id: trailing-whitespace
+        exclude: \.md$
+      - id: check-yaml
+      - id: check-merge-conflict
+      # Block anything over 5 MB (FITS, .bsp and data files must never be committed).
+      - id: check-added-large-files
+        args: ["--maxkb=5120", "--enforce-all"]
+
+  # Local hooks use the project's own locked tool versions.
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: bash -c 'cd backend && uv run ruff check --fix .'
+        language: system
+        files: ^backend/.*\.py$
+        pass_filenames: false
+      - id: ruff-format
+        name: ruff format
+        entry: bash -c 'cd backend && uv run ruff format .'
+        language: system
+        files: ^backend/.*\.py$
+        pass_filenames: false
+      - id: prettier
+        name: prettier
+        entry: bash -c 'cd frontend && pnpm exec prettier --write --ignore-unknown .'
+        language: system
+        files: ^frontend/
+        pass_filenames: false

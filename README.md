@@ -1,1 +1,45 @@
-# astra
+# ASTRA
+
+A personal, local-first astronomical research platform: observing planner, sky explorer,
+observation journal, TESS light-curve lab and FITS photometry. Single user, bound to
+`127.0.0.1`. Default site: Chennai (13.0827° N, 80.2707° E, 6 m, Asia/Kolkata).
+
+Design: [docs/PLAN.md](docs/PLAN.md) · decisions: [docs/adr/](docs/adr/) · rules for Claude Code: [CLAUDE.md](CLAUDE.md)
+
+## Quick start
+
+Prerequisites: Docker (with Compose), [uv](https://docs.astral.sh/uv/), Node 22 and pnpm 10, GNU make.
+
+```bash
+git clone https://github.com/vel190704/astra.git && cd astra
+cp .env.example .env
+make install      # Python 3.12 venv (uv), frontend deps (pnpm), pre-commit hooks
+make fetch-data   # JPL DE440s ephemeris (~33 MB), SHA-256 verified
+make dev          # Postgres in Docker + API on :8000 + web on :5173, with reload
+```
+
+Open <http://127.0.0.1:5173>. API docs: <http://127.0.0.1:8000/api/v1/docs>.
+Health: `curl 127.0.0.1:8000/api/v1/health`.
+
+Postgres listens on host port **5433** (not 5432), so it can coexist with a system Postgres.
+
+## Everyday commands
+
+| Command | What it does |
+| --- | --- |
+| `make dev` | Postgres container, migrations, API + web with hot reload (Ctrl-C stops API + web) |
+| `make test` | Offline backend tests (pytest, network blocked) + frontend tests (Vitest) |
+| `make test-network` | Live archive checks (JPL Horizons); also runs nightly in CI |
+| `make lint` | ruff, import-linter contracts, ESLint, Prettier |
+| `make types` | Regenerates the OpenAPI spec + TypeScript client, then mypy + tsc |
+| `make golden` | Re-fetches golden values from Horizons — **review the diff** before committing |
+| `make migrate` | Apply Alembic migrations to the dev database |
+
+## Layout
+
+```
+backend/   uv project: src/astra_science (pure astronomy), src/astra_api (FastAPI), migrations/, scripts/, tests/
+frontend/  Vite + React + TypeScript; src/api/ is generated from the OpenAPI spec
+data/      git-ignored: ephemeris/, later blobs/, catalogue/, cache/
+docs/      plan, ADRs, science sources
+```
