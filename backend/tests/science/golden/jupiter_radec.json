@@ -1,0 +1,76 @@
+{
+  "description": "Geocentric astrometric RA/Dec (ICRF) of the Jupiter system barycentre",
+  "data_class": "catalogue",
+  "generated_by": "backend/scripts/make_golden.py",
+  "retrieved_at_utc": "2026-11-29T03:21:06Z",
+  "software": {
+    "astroquery": "0.4.11"
+  },
+  "query": {
+    "service": "JPL Horizons API",
+    "id": "5",
+    "id_type": null,
+    "location": "500",
+    "quantities": "1",
+    "extra_precision": true,
+    "epochs": "one {start, stop=start+1m, step=1m} range per instant; first row used",
+    "time_scale": "UTC (Horizons 'UT', JDUT column)",
+    "urls": [
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%271%27&COMMAND=%225%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-01-15+00%3A00%22&STOP_TIME=%222026-01-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%271%27&COMMAND=%225%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-04-15+00%3A00%22&STOP_TIME=%222026-04-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%271%27&COMMAND=%225%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-08-15+00%3A00%22&STOP_TIME=%222026-08-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%271%27&COMMAND=%225%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-11-15+00%3A00%22&STOP_TIME=%222026-11-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%271%27&COMMAND=%225%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-03-15+00%3A00%22&STOP_TIME=%222027-03-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%271%27&COMMAND=%225%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-09-15+00%3A00%22&STOP_TIME=%222027-09-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO"
+    ]
+  },
+  "horizons_header": {
+    "Target body name": "Jupiter Barycenter (5) {source: DE441}",
+    "Center body name": "Earth (399) {source: DE441}",
+    "Center-site name": "GEOCENTRIC",
+    "Start time": "A.D. 2026-Jan-15 00:00:00.0000 UT",
+    "Atmos refraction": "NO (AIRLESS)",
+    "EOP file": "eop.261127.p270223"
+  },
+  "quantity": "Astrometric RA/Dec w.r.t. the geocentre in the ICRF, compensated for down-leg light-time; no aberration, no light deflection, no refraction",
+  "skyfield_equivalent": "earth.at(t).observe(eph['jupiter barycenter']).radec()",
+  "tolerance_arcsec": 1.0,
+  "rows": [
+    {
+      "utc": "2026-01-15T00:00:00Z",
+      "jd_utc": 2461055.5,
+      "ra_deg": 110.731786927,
+      "dec_deg": 22.342742188
+    },
+    {
+      "utc": "2026-04-15T00:00:00Z",
+      "jd_utc": 2461145.5,
+      "ra_deg": 108.046259176,
+      "dec_deg": 22.782795398
+    },
+    {
+      "utc": "2026-08-15T00:00:00Z",
+      "jd_utc": 2461267.5,
+      "ra_deg": 132.25879237,
+      "dec_deg": 18.305156675
+    },
+    {
+      "utc": "2026-11-15T00:00:00Z",
+      "jd_utc": 2461359.5,
+      "ra_deg": 147.929499685,
+      "dec_deg": 13.748008352
+    },
+    {
+      "utc": "2027-03-15T00:00:00Z",
+      "jd_utc": 2461479.5,
+      "ra_deg": 140.696912312,
+      "dec_deg": 16.477092781
+    },
+    {
+      "utc": "2027-09-15T00:00:00Z",
+      "jd_utc": 2461663.5,
+      "ra_deg": 162.348778874,
+      "dec_deg": 8.499159188
+    }
+  ]
+}

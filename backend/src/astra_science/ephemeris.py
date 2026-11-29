@@ -12,6 +12,7 @@ References:
 """
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -58,3 +59,41 @@ def load_ephemeris(ephemeris_dir: Path) -> Ephemeris:
     kernel = _skyfield_load_file(str(path))
     timescale = _skyfield_load.timescale(builtin=True)
     return Ephemeris(name=EPHEMERIS_NAME, path=path, kernel=kernel, timescale=timescale)
+
+
+@dataclass(frozen=True)
+class AstrometricRaDec:
+    """Astrometric position: ICRS axes, light-time corrected, no aberration or deflection."""
+
+    ra_deg: float
+    dec_deg: float
+    distance_au: float
+    frame: str = "ICRS"
+    epoch: str = "J2000.0 (ICRS axes; no precession/nutation applied)"
+
+
+def geocentric_astrometric_radec(eph: Ephemeris, body: str, when_utc: datetime) -> AstrometricRaDec:
+    """Geocentric astrometric RA/Dec of a body in the ephemeris at a UTC instant.
+
+    Method: Skyfield ``earth.at(t).observe(target)`` iterates the down-leg light time
+    (target position at t - tau) and returns an ``Astrometric`` position; ``.radec()`` with
+    no ``epoch`` gives ICRS coordinates. We deliberately stop before ``.apparent()``, which
+    would add gravitational deflection and annual aberration. This matches JPL Horizons
+    observer quantity 1 ("Astrometric RA & DEC ... in the reference frame of the planetary
+    ephemeris (ICRF). Compensated for down-leg light-time delay aberration"), site 500.
+
+    Validated against Horizons in ``tests/science/test_jupiter_golden.py`` to <= 1 arcsec.
+
+    Args:
+        eph: loaded ephemeris.
+        body: a target name in the kernel, e.g. ``"jupiter barycenter"``. For Mars to
+            Pluto, DE440s holds only system barycentres, not planet centres.
+        when_utc: a timezone-aware datetime; converted to UTC.
+    """
+    if when_utc.tzinfo is None:
+        raise ValueError("when_utc must be timezone-aware (UTC)")
+    t = eph.timescale.from_datetime(when_utc.astimezone(UTC))
+    ra, dec, distance = eph.kernel["earth"].at(t).observe(eph.kernel[body]).radec()
+    return AstrometricRaDec(
+        ra_deg=float(ra.hours) * 15.0, dec_deg=float(dec.degrees), distance_au=float(distance.au)
+    )
