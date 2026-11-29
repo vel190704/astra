@@ -75,3 +75,11 @@ def test_request_id_generated_and_echoed(client: TestClient) -> None:
 def test_malformed_request_id_replaced(client: TestClient) -> None:
     resp = client.get("/api/v1/nope", headers={"X-Request-ID": "bad id with spaces"})
     assert resp.headers["x-request-id"] != "bad id with spaces"
+
+
+def test_openapi_declares_problem_json() -> None:
+    spec = create_app().openapi()  # the real app, without this file's test-only routes
+    responses = spec["paths"]["/api/v1/locations"]["post"]["responses"]
+    for code in ("404", "409", "422"):
+        assert list(responses[code]["content"]) == ["application/problem+json"]
+    assert "HTTPValidationError" not in spec["components"]["schemas"]

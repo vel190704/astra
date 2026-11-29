@@ -7,10 +7,13 @@ from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from astra_api.core.db import get_session
+from astra_api.core.errors import problem_responses
 from astra_api.modules.locations import service
 from astra_api.modules.locations.schemas import LocationCreate, LocationRead, LocationUpdate
 
-router = APIRouter(prefix="/locations", tags=["locations"])
+router = APIRouter(
+    prefix="/locations", tags=["locations"], responses=problem_responses(404, 409, 422)
+)
 SessionDep = Annotated[Session, Depends(get_session)]
 
 

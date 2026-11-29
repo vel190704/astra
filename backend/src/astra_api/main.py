@@ -3,13 +3,14 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from importlib.metadata import version
+from typing import Any
 
 import structlog
 from fastapi import APIRouter, FastAPI
 
 from astra_api.core.config import Settings, get_settings
 from astra_api.core.db import make_engine, make_sessionmaker
-from astra_api.core.errors import install_error_handlers
+from astra_api.core.errors import install_error_handlers, use_problem_media_type
 from astra_api.core.logging import RequestIdMiddleware, configure_logging
 from astra_api.modules.health.router import router as health_router
 from astra_api.modules.locations.router import router as locations_router
@@ -58,4 +59,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RequestIdMiddleware)
     install_error_handlers(app)
     app.include_router(build_api_router())
+
+    def openapi() -> dict[str, Any]:
+        if app.openapi_schema is None:
+            app.openapi_schema = use_problem_media_type(FastAPI.openapi(app))
+        return app.openapi_schema
+
+    app.openapi = openapi  # type: ignore[method-assign]
     return app

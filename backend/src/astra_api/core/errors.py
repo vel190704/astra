@@ -8,10 +8,55 @@ from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 PROBLEM_JSON = "application/problem+json"
 log = structlog.get_logger()
+
+
+class ValidationIssue(BaseModel):
+    loc: list[str | int]
+    msg: str
+    type: str
+
+
+class Problem(BaseModel):
+    """RFC 9457 problem details. ``errors`` is present only on 422 validation failures."""
+
+    type: str
+    title: str
+    status: int
+    detail: str | None = None
+    instance: str | None = None
+    errors: list[ValidationIssue] | None = None
+
+
+def problem_responses(*codes: int) -> dict[int | str, dict[str, Any]]:
+    """OpenAPI ``responses`` entries documenting problem+json bodies for ``codes``."""
+    return {
+        code: {
+            "model": Problem,
+            "description": HTTPStatus(code).phrase,
+        }
+        for code in codes
+    }
+
+
+def use_problem_media_type(spec: dict[str, Any]) -> dict[str, Any]:
+    """Rewrite OpenAPI responses whose body is ``Problem`` to ``application/problem+json``.
+
+    FastAPI always files ``responses={code: {"model": ...}}`` under application/json; the
+    server actually sends problem+json, and the contract must say so (ADR-008)."""
+    ref = "#/components/schemas/Problem"
+    for operations in spec.get("paths", {}).values():
+        for operation in operations.values():
+            for response in operation.get("responses", {}).values():
+                content = response.get("content", {})
+                if content.get("application/json", {}).get("schema", {}).get("$ref") == ref:
+                    content.pop("application/json")
+                    content[PROBLEM_JSON] = {"schema": {"$ref": ref}}
+    return spec
 
 
 class DomainError(Exception):
