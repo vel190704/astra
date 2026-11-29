@@ -121,7 +121,7 @@ def main() -> int:
             "light-time; no aberration, no light deflection, no refraction"
         ),
         "skyfield_equivalent": "earth.at(t).observe(eph['jupiter barycenter']).radec()",
-        "tolerance_arcsec": 1.0,
+        "tolerance_arcsec": 0.01,
         "rows": rows,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

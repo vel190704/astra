@@ -82,7 +82,7 @@ def geocentric_astrometric_radec(eph: Ephemeris, body: str, when_utc: datetime) 
     observer quantity 1 ("Astrometric RA & DEC ... in the reference frame of the planetary
     ephemeris (ICRF). Compensated for down-leg light-time delay aberration"), site 500.
 
-    Validated against Horizons in ``tests/science/test_jupiter_golden.py`` to <= 1 arcsec.
+    Validated against Horizons to <= 0.01 arcsec (tests/science/test_jupiter_golden.py).
 
     Args:
         eph: loaded ephemeris.

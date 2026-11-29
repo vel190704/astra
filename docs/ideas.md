@@ -8,5 +8,3 @@
 - **httpx2 for TestClient**: Starlette now warns that `httpx` with `starlette.testclient` is
   deprecated. Switch when it stops being a warning.
 - **Dependabot (weekly)**: PLAN.md's mitigation for numpy/astropy/lightkurve drift; add with CI as the gate.
-- **Tighter golden tolerance**: Skyfield vs Horizons agree to ~1 µas for Jupiter, but a TT/UTC
-  mix-up only moves Jupiter 0.25–0.63″ — inside the 1″ tolerance. A 0.05″ tolerance would catch it.

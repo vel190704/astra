@@ -34,7 +34,7 @@
   },
   "quantity": "Astrometric RA/Dec w.r.t. the geocentre in the ICRF, compensated for down-leg light-time; no aberration, no light deflection, no refraction",
   "skyfield_equivalent": "earth.at(t).observe(eph['jupiter barycenter']).radec()",
-  "tolerance_arcsec": 1.0,
+  "tolerance_arcsec": 0.01,
   "rows": [
     {
       "utc": "2026-01-15T00:00:00Z",

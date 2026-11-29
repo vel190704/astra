@@ -1,4 +1,4 @@
-"""Golden-file test: Jupiter geocentric astrometric RA/Dec vs JPL Horizons, <= 1 arcsec.
+"""Golden-file test: Jupiter geocentric astrometric RA/Dec vs JPL Horizons, <= 0.01 arcsec.
 
 Which Skyfield quantity matches Horizons' "astrometric RA/Dec", and why
 ----------------------------------------------------------------------
@@ -13,15 +13,20 @@ an ``Astrometric`` position. ``.apparent()`` is the next step, adding deflection
 aberration (about 20 arcsec), so we stop before it. ``.radec()`` with no ``epoch`` returns
 ICRS coordinates. Site 500 is the geocentre, matching Skyfield's ``earth``.
 
-Remaining differences, all well below 1 arcsec: Horizons uses DE441 and we use DE440s,
-which agree closely over 2026-2027. Both use the Jupiter barycentre (target 5). Both
-convert UTC to TT with the same leap-second count (TAI-UTC = 37 s); geocentric astrometric
-RA/Dec does not depend on UT1 or Delta-T.
+Remaining differences: Horizons uses DE441 and we use DE440s; observed agreement is about
+1 microarcsecond (the precision of Horizons' printed digits). Both use the Jupiter
+barycentre (target 5; the planet centre, 599, is 6-47 mas away on these dates, see
+docs/science/sources.md). Both convert UTC to TT with the same leap-second count
+(TAI-UTC = 37 s); geocentric astrometric RA/Dec does not depend on UT1 or Delta-T.
+
+Why 0.01 arcsec: a TT/UTC confusion (69.184 s) moves Jupiter 0.25-0.63 arcsec on these dates,
+which a 1 arcsec tolerance would miss. ``test_tolerance_catches_tt_utc_mixup`` proves the
+tolerance bites.
 """
 
 import json
 import math
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -65,6 +70,19 @@ def test_jupiter_matches_horizons(row: dict[str, Any]) -> None:
     pos = geocentric_astrometric_radec(eph, "jupiter barycenter", when)
     sep = angular_separation_arcsec(pos.ra_deg, pos.dec_deg, row["ra_deg"], row["dec_deg"])
     assert sep <= TOLERANCE_ARCSEC, f"{row['utc']}: {sep:.4f} arcsec"
+
+
+TT_MINUS_UTC = timedelta(seconds=69.184)  # 32.184 s (TT - TAI) + 37 s (TAI - UTC since 2017)
+
+
+@pytest.mark.parametrize("row", GOLDEN["rows"], ids=lambda r: r["utc"])
+def test_tolerance_catches_tt_utc_mixup(row: dict[str, Any]) -> None:
+    """Negative control: reading the instant as TT instead of UTC must FAIL the comparison."""
+    eph = require_ephemeris()
+    when = datetime.fromisoformat(row["utc"]) + TT_MINUS_UTC
+    pos = geocentric_astrometric_radec(eph, "jupiter barycenter", when)
+    sep = angular_separation_arcsec(pos.ra_deg, pos.dec_deg, row["ra_deg"], row["dec_deg"])
+    assert sep > TOLERANCE_ARCSEC, f"{row['utc']}: a 69 s shift gave only {sep:.4f} arcsec"
 
 
 def test_naive_datetime_rejected() -> None:
