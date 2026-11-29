@@ -1,0 +1,41 @@
+import createClient from "openapi-fetch";
+import type { components, paths } from "./schema";
+
+export type Location = components["schemas"]["LocationRead"];
+export type LocationCreate = components["schemas"]["LocationCreate"];
+export type LocationUpdate = components["schemas"]["LocationUpdate"];
+export type Problem = components["schemas"]["Problem"];
+
+/** Typed client for the ASTRA API. Paths already include the /api/v1 prefix. */
+export const api = createClient<paths>({
+  baseUrl: globalThis.location?.origin ?? "http://127.0.0.1:5173",
+  // Look fetch up per call so tests can stub it after import.
+  fetch: (request) => globalThis.fetch(request),
+});
+
+/** An RFC 9457 problem returned by the API, as a throwable Error. */
+export class ApiError extends Error {
+  readonly problem: Problem;
+
+  constructor(problem: Problem) {
+    const issues = problem.errors?.map((e) => `${e.loc.slice(1).join(".")}: ${e.msg}`) ?? [];
+    super([problem.detail ?? problem.title, ...issues].join(" — "));
+    this.name = "ApiError";
+    this.problem = problem;
+  }
+}
+
+/** Unwrap an openapi-fetch result: return data, or throw ApiError for problem responses. */
+export function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
+  if (result.error !== undefined) {
+    const err = result.error as Partial<Problem>;
+    throw new ApiError({
+      type: err.type ?? "about:blank",
+      title: err.title ?? result.response.statusText,
+      status: err.status ?? result.response.status,
+      detail: err.detail ?? null,
+      errors: err.errors ?? null,
+    });
+  }
+  return result.data as T;
+}

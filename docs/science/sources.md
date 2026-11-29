@@ -17,3 +17,30 @@ From PLAN.md "Catalogues and external sources". Fill in the licence and set
 | NASA Exoplanet Archive | Reference periods for validation | `astroquery.ipac.nexsci` | M6 | | no |
 | Gaia DR3 | Positions, parallax, proper motion, photometry of comparison stars | `astroquery.gaia` (ADQL) | M7 | | no |
 | SDSS | Imaging and spectra | `astroquery.sdss` | After v1.0 | | no |
+
+## Notes on specific uses
+
+### JPL Horizons golden values: Jupiter barycentre, not Jupiter centre
+
+`backend/tests/science/golden/jupiter_radec.json` uses Horizons target **`5` (Jupiter system
+barycentre)**, not `599` (Jupiter's centre). DE440s contains only the barycentre for
+Mars–Pluto (NAIF 4–9); its planet-centre segments are limited to Mercury 199, Venus 299,
+Moon 301 and Earth 399. So target 5 compares like with like against Skyfield's
+`"jupiter barycenter"`.
+
+Size of the difference, measured from Horizons on 2026-11-29 (vectors of 599 relative to @5,
+and quantity-1 RA/Dec of 599 vs 5 from the geocentre, at the six golden instants):
+
+| UTC | ‖599 − 5‖ | Geocentric distance | Angular offset seen from Earth |
+| --- | --- | --- | --- |
+| 2026-01-15 | 167.5 km | 4.237 au | 47.0 mas |
+| 2026-04-15 | 179.6 km | 5.295 au | 44.1 mas |
+| 2026-08-15 | 154.1 km | 6.277 au | 32.1 mas |
+| 2026-11-15 | 191.2 km | 5.283 au | 15.7 mas |
+| 2027-03-15 | 115.2 km | 4.520 au | 6.0 mas |
+| 2027-09-15 | 89.4 km | 6.386 au | 18.7 mas |
+
+The offset is set mainly by the Galilean moons, so it changes over days. 0.01″ = 10 mas.
+With the golden tolerance at 0.01″, comparing against 599 would fail on 5 of 6 dates, so the
+barycentre choice is required, not just tidy. For observing (a ~0.05″ offset), the distinction
+does not matter.

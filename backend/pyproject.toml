@@ -1,0 +1,85 @@
+[project]
+name = "astra"
+version = "0.1.0"
+description = "ASTRA — personal astronomical research platform"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy>=2.0.36,<2.1",
+    "alembic>=1.14",
+    "psycopg[binary]>=3.2",
+    "structlog>=24.4",
+    "skyfield>=1.49",
+    "numpy>=2.0,<3",
+    "astropy>=7.0,<8",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-socket>=0.7",
+    "httpx>=0.27",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "import-linter>=2.1",
+    "pre-commit>=4.0",
+]
+golden = ["astroquery>=0.4.10"]
+
+[tool.uv]
+default-groups = ["dev", "golden"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/astra_science", "src/astra_api"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "PT"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+packages = ["astra_science", "astra_api"]
+plugins = ["pydantic.mypy"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = "astra_science.*"
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["skyfield.*", "jplephem.*", "astroquery.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: hits a live external service (excluded by default; run with make test-network)"]
+addopts = "-m 'not network' --disable-socket --allow-unix-socket --allow-hosts=127.0.0.1,localhost,::1"
+filterwarnings = ["error::DeprecationWarning:astra_science.*", "error::DeprecationWarning:astra_api.*"]
+
+# ---------------------------------------------------------------- import-linter
+[tool.importlinter]
+root_packages = ["astra_science", "astra_api"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "astra_science is pure (ADR-002)"
+type = "forbidden"
+source_modules = ["astra_science"]
+forbidden_modules = ["astra_api", "fastapi", "sqlalchemy", "pydantic_settings", "alembic"]
