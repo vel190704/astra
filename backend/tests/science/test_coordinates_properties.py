@@ -48,6 +48,7 @@ def test_altaz_ranges(
     assert 0.0 <= pos.az_deg < 360.0
 
 
+@settings(deadline=None)  # CI runners are slower; correctness, not speed, is tested here
 @given(ra=ra, dec=st.floats(-89.999, 89.999))
 def test_radec_unit_vector_round_trip(ra: float, dec: float) -> None:
     ra2, dec2 = unit_vector_to_radec(radec_to_unit_vector(ra, dec))
@@ -56,6 +57,7 @@ def test_radec_unit_vector_round_trip(ra: float, dec: float) -> None:
     assert 0.0 <= ra2 < 360.0
 
 
+@settings(deadline=None)
 @given(ra1=ra, dec1=dec, ra2=ra, dec2=dec)
 def test_separation_symmetric_and_matches_astropy(
     ra1: float, dec1: float, ra2: float, dec2: float
@@ -67,7 +69,7 @@ def test_separation_symmetric_and_matches_astropy(
     assert abs(s - float(ref.deg)) < 1e-9
 
 
-@settings(max_examples=300)
+@settings(max_examples=300, deadline=None)
 @given(ra=ra, dec=dec)
 def test_constellation_matches_astropy(ra: float, dec: float) -> None:
     ours = constellation_of(CMAP, ra, dec)
