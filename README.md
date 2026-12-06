@@ -15,6 +15,7 @@ git clone https://github.com/vel190704/astra.git && cd astra
 cp .env.example .env
 make install      # Python 3.12 venv (uv), frontend deps (pnpm), pre-commit hooks
 make fetch-data   # JPL DE440s ephemeris (~33 MB), SHA-256 verified
+make catalogue    # stars + deep-sky objects (~60 MB download, pinned checksums; ~1.5 min)
 make dev          # Postgres in Docker + API on :8000 + web on :5173, with reload
 ```
 
@@ -27,6 +28,12 @@ constellation, "visible tonight"), and the next 30 days of events. `?fmt=dec` sw
 to decimal; `?loc=<location id>` picks another saved location. The same data comes from
 `GET /api/v1/sky/summary`, `/sky/planets` and `/sky/events`; each response's `meta` states its
 frame, refraction and UT1 source (ADR-012).
+
+**Search** (sidebar) finds stars and deep-sky objects by name or designation: "M 42",
+"NGC1976", "Orion Nebula", "α Ori", "alf Ori", "58 Ori", "HIP 27989". Each object page shows
+its catalogue values (as published, with frame and epoch), its position moved to today by
+proper motion, its names and their sources and licences, and an altitude chart for tonight.
+Sources and licences: [docs/science/sources.md](docs/science/sources.md).
 
 Keep the Earth-orientation data fresh. Every card shows "IERS: measured to <date>, predicted
 to <date>": the last day with a measured UT1−UTC value and the end of the IERS predictions.
@@ -57,6 +64,7 @@ CI uses the same port. To change it, change all of them.
 | `make test-network` | Live archive checks (JPL Horizons); also runs nightly in CI |
 | `make lint` | ruff, import-linter contracts, ESLint, Prettier |
 | `make types` | Regenerates the OpenAPI spec + TypeScript client, then mypy + tsc |
+| `make catalogue` | Download (pinned, verified) and load Hipparcos, IAU star names, OpenNGC and d3-celestial into Postgres; safe to re-run |
 | `make golden` | Re-fetches golden values from Horizons — **review the diff** before committing |
 | `make migrate` | Apply Alembic migrations to the dev database |
 
