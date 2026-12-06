@@ -8,6 +8,7 @@ Generators (each writes JSON under tests/science/golden/):
   positions  planets_radec, planets_altaz_chennai, moon_illumination
   magnitudes planet_magnitudes
   mars_aspect mars_aspect
+  moon_topo  moon_illumination_chennai
   rts        sun_moon_rts_twilight_chennai
   events     events_2027
 The M2 generators live in scripts/golden/ and share golden/horizons.py.
@@ -151,6 +152,7 @@ GENERATORS = {
     "positions": positions.generate,
     "magnitudes": magnitudes.generate,
     "mars_aspect": magnitudes.generate_mars_aspect,
+    "moon_topo": positions.generate_moon_topo,
     "rts": rts.generate,
     "events": events.generate,
 }
