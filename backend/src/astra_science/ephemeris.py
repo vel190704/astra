@@ -16,8 +16,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from skyfield.api import load as _skyfield_load
 from skyfield.api import load_file as _skyfield_load_file
+
+from astra_science.earth_orientation import EarthOrientation, build_iers_timescale
 
 EPHEMERIS_FILENAME = "de440s.bsp"
 EPHEMERIS_NAME = "DE440s"
@@ -34,19 +35,21 @@ class Ephemeris:
     name: str
     path: Path
     kernel: Any  # skyfield.jpllib.SpiceKernel (Skyfield ships no type stubs)
-    timescale: Any  # skyfield.timelib.Timescale
+    timescale: Any  # skyfield.timelib.Timescale, IERS UT1 + polar motion (ADR-012)
+    earth_orientation: EarthOrientation
 
     @property
     def file_name(self) -> str:
         return self.path.name
 
 
-def load_ephemeris(ephemeris_dir: Path) -> Ephemeris:
-    """Load ``de440s.bsp`` from ``ephemeris_dir``.
+def load_ephemeris(ephemeris_dir: Path, iers_finals: Path | None = None) -> Ephemeris:
+    """Load ``de440s.bsp`` from ``ephemeris_dir`` and an IERS-based timescale.
 
-    The timescale uses Skyfield's bundled leap-second and Delta-T tables
-    (``builtin=True``), so nothing is downloaded. Those tables go stale for UT1 in the
-    far future; TT/TDB-based quantities (e.g. astrometric RA/Dec) are unaffected.
+    The timescale is built from IERS ``finals2000A.all`` (default: the copy bundled in
+    astropy-iers-data), giving measured/predicted UT1-UTC and polar motion offline
+    (ADR-012). Skyfield's own built-in Delta-T table is not used: it was 0.18 s off by
+    late 2026. TT/TDB-based quantities (e.g. astrometric RA/Dec) do not depend on UT1.
 
     Raises:
         EphemerisNotFoundError: if the file is absent.
@@ -57,8 +60,14 @@ def load_ephemeris(ephemeris_dir: Path) -> Ephemeris:
             f"{path} not found. Run `make fetch-data` to download and verify it."
         )
     kernel = _skyfield_load_file(str(path))
-    timescale = _skyfield_load.timescale(builtin=True)
-    return Ephemeris(name=EPHEMERIS_NAME, path=path, kernel=kernel, timescale=timescale)
+    timescale, earth_orientation = build_iers_timescale(iers_finals)
+    return Ephemeris(
+        name=EPHEMERIS_NAME,
+        path=path,
+        kernel=kernel,
+        timescale=timescale,
+        earth_orientation=earth_orientation,
+    )
 
 
 @dataclass(frozen=True)

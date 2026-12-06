@@ -99,6 +99,7 @@ default-groups = ["dev", "golden"]
 dependencies = [
     { name = "alembic" },
     { name = "astropy" },
+    { name = "astropy-iers-data" },
     { name = "fastapi" },
     { name = "numpy" },
     { name = "psycopg", extra = ["binary"] },
@@ -129,6 +130,7 @@ golden = [
 requires-dist = [
     { name = "alembic", specifier = ">=1.14" },
     { name = "astropy", specifier = ">=7.0,<8" },
+    { name = "astropy-iers-data", specifier = ">=0.2026.11.23" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "numpy", specifier = ">=2.0,<3" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
