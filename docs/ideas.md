@@ -11,8 +11,5 @@
 - **Meteor showers in /sky/events** (PLAN.md lists a static IMO-sourced table for v0.1 events;
   not in the M2 prompt). Needs the IMO calendar's licence checked and a source row in
   docs/science/sources.md.
-- **Dates on cross-midnight times**: the planets table shows rise/transit/set as clock times only;
-  a set before rise (e.g. Mercury: set 16:44, rise 05:18 next morning) can read oddly. Add a
-  "+1d" marker or a date tooltip.
 - **Mars magnitude beyond alpha 50 deg** (M&H 2018 Eq. 7) is implemented but only reachable from
   non-geocentric vantage points; untested against Horizons.

@@ -28,8 +28,10 @@ to decimal; `?loc=<location id>` picks another saved location. The same data com
 `GET /api/v1/sky/summary`, `/sky/planets` and `/sky/events`; each response's `meta` states its
 frame, refraction and UT1 source (ADR-012).
 
-Keep the Earth-orientation data fresh: when `/health` warns that the IERS data is older than
-90 days, run `cd backend && uv lock --upgrade-package astropy-iers-data && uv sync`, then
+Keep the Earth-orientation data fresh. Every card shows "IERS: measured to <date>, predicted
+to <date>": the last day with a measured UT1−UTC value and the end of the IERS predictions.
+`/health` counts staleness from the **measured** date (`iers_data_date`), not the file's
+release or the prediction end; when that is more than 90 days ago it warns. Then run `cd backend && uv lock --upgrade-package astropy-iers-data && uv sync`, then
 `make golden` and review the diff.
 
 ### Database port: 5433

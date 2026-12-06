@@ -33,8 +33,10 @@ relative to the crust, which changes alt/az by up to about 0.5″.
   - `iers-predicted`: inside the prediction window;
   - `skyfield-extrapolated`: beyond it.
 
-  `meta.iers_data_date` gives the last measured day in the file. `/health` reports the
-  same date and warns when it is more than 90 days old.
+  `meta.iers_data_date` gives the last measured day in the file and
+  `meta.iers_predicted_until` the end of the predictions; the UI shows both as
+  "IERS: measured to …, predicted to …". `/health` counts its 90-day staleness from
+  `iers_data_date` (the last *measured* day), because that is when predictions began.
 - Astropy, used as the cross-check engine in tests, reads the same bundled file. The
   cross-engine star test therefore checks the reduction chain, not UT1. UT1 itself is
   checked against JPL Horizons, which uses its own EOP file.
