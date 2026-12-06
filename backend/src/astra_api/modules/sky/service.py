@@ -36,8 +36,9 @@ from astra_science.visibility import (
     current_night,
     dark_window,
     max_alt_while_dark,
+    moon_illumination_pct,
     moon_phase,
-    rise_transit_set,
+    night_rise_set,
     twilight,
 )
 
@@ -125,7 +126,7 @@ def _meta(
 def _summary(eph: Ephemeris, obs: Observer, night: date, refr: Refraction | None) -> s.SkySummary:
     window = night_window(obs.lon_deg, night)
     tw = twilight(eph, obs, window)
-    moon = rise_transit_set(eph, obs, "moon", window)
+    moon = night_rise_set(eph, obs, "moon", night)
     midnight = window[0] + timedelta(hours=12)
     phase = moon_phase(eph, midnight)
     curve_start = (tw.sunset_utc or window[0]) - timedelta(hours=1)
@@ -151,11 +152,14 @@ def _summary(eph: Ephemeris, obs: Observer, night: date, refr: Refraction | None
             altitude_curve=[s.AltitudePoint(utc=p.utc, alt_deg=p.alt_deg) for p in sun_curve],
         ),
         moon=s.MoonNight(
+            up_at_sunset=moon.up_at_sunset,
+            rose_utc=moon.rose_utc,
             rise_utc=moon.rise_utc,
             transit_utc=moon.transit_utc,
             set_utc=moon.set_utc,
             phase_at_utc=midnight,
-            illumination_pct=phase.illumination_pct,
+            illumination_geocentric_pct=phase.illumination_pct,
+            illumination_topocentric_pct=moon_illumination_pct(eph, midnight, obs),
             elongation_deg=phase.elongation_deg,
             phase_name=phase.phase_name,
             waxing=phase.waxing,
@@ -178,8 +182,9 @@ def summary(
     data = _summary(eph, site.observer, night, refr)
     frame = (
         "rise/set/twilight: topocentric, USNO horizons (Sun -0.8333, Moon upper limb -34', "
-        f"twilight -6/-12/-18 deg); altitude curve: topocentric apparent, "
-        f"refraction={_describe(refr)}; Moon phase: geocentric"
+        "twilight -6/-12/-18 deg); Moon rise/transit/set anchored at the night's sunset; "
+        f"altitude curve: topocentric apparent, refraction={_describe(refr)}; "
+        "Moon phase geocentric; illumination geocentric and topocentric"
     )
     return s.SkySummaryResponse(data=data, meta=_meta(eph, site, frame, refr, data.window_end_utc))
 
@@ -189,6 +194,8 @@ def summary(
 
 @dataclass(frozen=True)
 class _PlanetNight:
+    up_at_sunset: bool
+    rose_utc: datetime | None
     rise_utc: datetime | None
     transit_utc: datetime | None
     set_utc: datetime | None
@@ -207,10 +214,12 @@ def _planets_night(
     sun = altitude_curve(eph, obs, "sun", *window, 5, refr)
     out = {}
     for name, key in PLANETS.items():
-        rts = rise_transit_set(eph, obs, key, window)
+        rts = night_rise_set(eph, obs, key, night)
         curve = altitude_curve(eph, obs, key, *window, 5, refr)
         best = max_alt_while_dark(curve, sun)
         out[name] = _PlanetNight(
+            up_at_sunset=rts.up_at_sunset,
+            rose_utc=rts.rose_utc,
             rise_utc=rts.rise_utc,
             transit_utc=rts.transit_utc,
             set_utc=rts.set_utc,

@@ -373,10 +373,15 @@ export interface components {
              */
             elongation_deg: number;
             /**
-             * Illumination Pct
-             * @description Geocentric illuminated fraction x 100
+             * Illumination Geocentric Pct
+             * @description Illuminated fraction x 100, geocentre
              */
-            illumination_pct: number;
+            illumination_geocentric_pct: number;
+            /**
+             * Illumination Topocentric Pct
+             * @description Illuminated fraction x 100 seen from the location (differs by <= ~0.9 pp)
+             */
+            illumination_topocentric_pct: number;
             /**
              * Phase At Utc
              * Format: date-time
@@ -385,12 +390,31 @@ export interface components {
             phase_at_utc: string;
             /** Phase Name */
             phase_name: string;
-            /** Rise Utc */
+            /**
+             * Rise Utc
+             * @description First rise after sunset (null when up at sunset or no rise in 2 days)
+             */
             rise_utc: string | null;
-            /** Set Utc */
+            /**
+             * Rose Utc
+             * @description When up at sunset: the rise before it
+             */
+            rose_utc: string | null;
+            /**
+             * Set Utc
+             * @description First set after the shown rise (or sunset)
+             */
             set_utc: string | null;
-            /** Transit Utc */
+            /**
+             * Transit Utc
+             * @description Upper transit between rise/sunset and set
+             */
             transit_utc: string | null;
+            /**
+             * Up At Sunset
+             * @description Already above the horizon at sunset
+             */
+            up_at_sunset: boolean;
             /** Waxing */
             waxing: boolean;
         };
@@ -455,19 +479,38 @@ export interface components {
              * @description Astrometric RA, ICRS (J2000 axes), geocentric
              */
             ra_deg: number;
-            /** Rise Utc */
+            /**
+             * Rise Utc
+             * @description First rise after sunset (null when up at sunset or no rise in 2 days)
+             */
             rise_utc: string | null;
-            /** Set Utc */
+            /**
+             * Rose Utc
+             * @description When up at sunset: the rise before it
+             */
+            rose_utc: string | null;
+            /**
+             * Set Utc
+             * @description First set after the shown rise (or sunset)
+             */
             set_utc: string | null;
             /** Transit Alt Deg */
             transit_alt_deg: number | null;
-            /** Transit Utc */
+            /**
+             * Transit Utc
+             * @description Upper transit between rise/sunset and set
+             */
             transit_utc: string | null;
             /**
              * Up After Dark
              * @description Geometry only: reaches 10 deg during astronomical darkness tonight
              */
             up_after_dark: boolean;
+            /**
+             * Up At Sunset
+             * @description Already above the horizon at sunset
+             */
+            up_at_sunset: boolean;
         };
         /**
          * Problem

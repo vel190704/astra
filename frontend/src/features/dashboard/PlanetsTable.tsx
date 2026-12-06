@@ -2,7 +2,7 @@ import type { PlanetRow, SkyPlanetsResponse } from "../../api/client";
 import { Card } from "./Card";
 import { afterDarkBadge } from "./badges";
 import { type AngleFormat, formatAz, formatRa, formatSigned, formatTime } from "./format";
-import { NightTime } from "./NightTime";
+import { NightTime, RiseTime } from "./NightTime";
 
 export function PlanetsTable({
   planets,
@@ -56,15 +56,14 @@ export function PlanetsTable({
                 </td>
                 <td className="pr-4 whitespace-nowrap">{formatAz(p.az_deg, fmt)}</td>
                 <td className="pr-4">
-                  {p.always_up ? (
-                    "up"
-                  ) : (
-                    <NightTime
-                      iso={p.rise_utc}
-                      timeZone={timeZone}
-                      nightDate={planets.data.night_date}
-                    />
-                  )}
+                  <RiseTime
+                    upAtSunset={p.up_at_sunset}
+                    roseIso={p.rose_utc}
+                    riseIso={p.rise_utc}
+                    alwaysUp={p.always_up}
+                    timeZone={timeZone}
+                    nightDate={planets.data.night_date}
+                  />
                 </td>
                 <td className="pr-4">
                   <NightTime

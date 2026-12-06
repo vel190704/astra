@@ -66,7 +66,10 @@ const summary: SkySummaryResponse = {
       transit_utc: "2026-12-07T04:40:00Z",
       set_utc: "2026-12-06T10:50:00Z",
       phase_at_utc: "2026-12-06T18:38:55Z",
-      illumination_pct: 4.9,
+      up_at_sunset: false,
+      rose_utc: null,
+      illumination_geocentric_pct: 4.9,
+      illumination_topocentric_pct: 4.72,
       elongation_deg: 334.5,
       phase_name: "waning crescent",
       waxing: false,
@@ -88,6 +91,8 @@ const planet = (p: Partial<PlanetRow>): PlanetRow => ({
   elongation_deg: 135,
   magnitude: { v_mag: 0.63, model: "M&H 2018", reason: null, phase_angle_deg: 4.2 },
   constellation: "Cet",
+  up_at_sunset: false,
+  rose_utc: null,
   rise_utc: "2026-12-06T08:00:00Z",
   transit_utc: "2026-12-06T14:10:00Z",
   set_utc: "2026-12-06T20:20:00Z", // 01:50 IST on the 7th
@@ -108,6 +113,9 @@ const planets: SkyPlanetsResponse = {
       planet({
         name: "neptune",
         ephemeris_body: "neptune barycenter",
+        up_at_sunset: true,
+        rose_utc: "2026-12-06T07:44:54Z",
+        rise_utc: null,
         magnitude: { v_mag: 7.73, model: "M&H", reason: null, phase_angle_deg: 1.5 },
       }),
       planet({
@@ -197,7 +205,8 @@ describe("DashboardPage", () => {
     expect(within(loc).getByText("Local (Asia/Kolkata)")).toBeInTheDocument();
     const moon = screen.getByRole("region", { name: "Moon" });
     expect(within(moon).getByText("waning crescent")).toBeInTheDocument();
-    expect(within(moon).getByText("4.9 %")).toBeInTheDocument();
+    expect(moon).toHaveTextContent("4.9 % geocentric");
+    expect(moon).toHaveTextContent("4.7 % from Chennai");
     expect(within(moon).getByRole("img", { name: "Moon, waning crescent" })).toBeInTheDocument();
   });
 
@@ -211,6 +220,7 @@ describe("DashboardPage", () => {
     expect(within(saturn).getByText("Mon 7 Dec")).toBeInTheDocument(); // set 01:50 next day
     // Neptune is up but fainter than the default NELM 6.0 (Chennai has none recorded).
     const neptune = within(table).getByText("neptune").closest("tr") as HTMLElement;
+    expect(within(neptune).getByText("up at sunset")).toHaveAttribute("title", "Rose 13:14");
     const faint = within(neptune).getByText("up after dark");
     expect(faint).toHaveClass("text-ink-dim");
     expect(faint.title).toContain("fainter than the naked-eye limit (NELM 6.0");

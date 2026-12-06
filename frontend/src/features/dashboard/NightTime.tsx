@@ -19,3 +19,31 @@ export function NightTime(props: {
     </span>
   );
 }
+
+/** The "Rise" cell for the observing night: "up at sunset" (with the earlier rise as a
+ * tooltip) when the body is already up, "up" when it never sets, else the next rise. */
+export function RiseTime(props: {
+  upAtSunset: boolean;
+  roseIso: string | null | undefined;
+  riseIso: string | null | undefined;
+  alwaysUp?: boolean;
+  timeZone: string;
+  nightDate: string;
+}) {
+  if (props.alwaysUp) return <span>up</span>;
+  if (props.upAtSunset) {
+    const rose = props.roseIso
+      ? `Rose ${formatTime(props.roseIso, props.timeZone)}${
+          nightDateChip(props.roseIso, props.timeZone, props.nightDate)
+            ? ` (${nightDateChip(props.roseIso, props.timeZone, props.nightDate)})`
+            : ""
+        }`
+      : "Already up at sunset";
+    return (
+      <span title={rose} className="whitespace-nowrap underline decoration-dotted">
+        up at sunset
+      </span>
+    );
+  }
+  return <NightTime iso={props.riseIso} timeZone={props.timeZone} nightDate={props.nightDate} />;
+}

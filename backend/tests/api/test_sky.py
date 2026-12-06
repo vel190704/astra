@@ -52,13 +52,19 @@ def test_summary_matches_golden_end_to_end(client: TestClient, row: dict[str, An
         (d["sun"]["sunset_utc"], "sunset"),
         (d["sun"]["sunrise_utc"], "sunrise"),
         (d["sun"]["astronomical"]["dusk_utc"], "astronomical_dusk"),
-        (d["moon"]["rise_utc"], "moonrise"),
-        (d["moon"]["set_utc"], "moonset"),
     ]:
-        if ev[key]:
-            assert abs((utc(ours) - utc(ev[key][0])).total_seconds()) <= RTS["tolerance_s"]
-        else:
-            assert ours is None
+        assert abs((utc(ours) - utc(ev[key][0])).total_seconds()) <= RTS["tolerance_s"]
+    # Moon: anchored at sunset (test_moon_night.py pins the rule). A golden moonrise after
+    # sunset is the night's moonrise; the set shown is never before sunset.
+    moon, sunset = d["moon"], utc(ev["sunset"][0])
+    later_rises = [utc(x) for x in ev["moonrise"] if utc(x) > sunset]
+    if moon["up_at_sunset"]:
+        assert moon["rise_utc"] is None
+        assert utc(moon["rose_utc"]) < sunset
+    elif later_rises:
+        assert abs((utc(moon["rise_utc"]) - later_rises[0]).total_seconds()) <= RTS["tolerance_s"]
+    assert utc(moon["set_utc"]) > max(sunset, utc(moon["rise_utc"] or ev["sunset"][0]))
+    assert abs(moon["illumination_topocentric_pct"] - moon["illumination_geocentric_pct"]) < 0.9
 
 
 def test_summary_ut1_regime_follows_date(client: TestClient) -> None:
