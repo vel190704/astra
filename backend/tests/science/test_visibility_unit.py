@@ -14,9 +14,10 @@ from astra_science.visibility import (
     SUN_HORIZON_DEG,
     AltitudeSample,
     altitude_curve,
+    max_alt_while_dark,
     moon_phase,
     phase_name,
-    visible_tonight,
+    up_after_dark,
 )
 from tests.ephemeris_required import require_ephemeris
 from tests.science.golden_files import load, utc
@@ -110,11 +111,17 @@ def _curve(alts: list[float]) -> list[AltitudeSample]:
 @pytest.mark.parametrize(
     ("target", "sun", "expected"),
     [
-        ([5, 12, 30], [-1, -7, -20], True),  # up while dark
-        ([30, 12, 5], [10, -3, -20], False),  # high only in daylight / civil twilight
+        ([5, 12, 30], [-1, -7, -20], True),  # up while astronomically dark
+        ([30, 12, 5], [10, -10, -20], False),  # high only before darkness
         ([9.9, 9.9], [-30, -30], False),  # never reaches 10 deg
-        ([10, 0], [-6, -6], True),  # boundaries are inclusive
+        ([10, 0], [-18, -18], True),  # boundaries are inclusive
+        ([40, 40], [-12, -17.9], False),  # nautical twilight is not dark
     ],
 )
-def test_visible_tonight(target: list[float], sun: list[float], expected: bool) -> None:
-    assert visible_tonight(_curve(target), _curve(sun)) is expected
+def test_up_after_dark(target: list[float], sun: list[float], expected: bool) -> None:
+    assert up_after_dark(_curve(target), _curve(sun)) is expected
+
+
+def test_max_alt_while_dark() -> None:
+    assert max_alt_while_dark(_curve([5, 12, 30]), _curve([-1, -19, -20])) == 30
+    assert max_alt_while_dark(_curve([5, 12]), _curve([-1, -10])) is None  # no darkness

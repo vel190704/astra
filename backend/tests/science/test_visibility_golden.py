@@ -17,7 +17,7 @@ Transits vs Astropy (cross-engine), |hour angle| <= 1 s of time
 """
 
 import dataclasses
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 import astropy.units as u
@@ -31,6 +31,7 @@ from astra_science.timescales import TWILIGHT_DEG
 from astra_science.visibility import (
     POINT_HORIZON_DEG,
     SUN_HORIZON_DEG,
+    current_night,
     dark_window,
     moon_phase,
     moon_upper_limb_up,
@@ -169,3 +170,26 @@ def test_dark_window_empty_when_no_darkness() -> None:
     tromso = dataclasses.replace(CHENNAI, lat_deg=69.65, lon_deg=18.96, elevation_m=0)
     start = datetime.fromisoformat("2026-06-21T10:44:00+00:00")
     assert dark_window(eph, tromso, (start, start + timedelta(days=1))) == []
+
+
+@pytest.mark.parametrize("row", NIGHTS, ids=lambda r: r["night_date"])
+def test_current_night_rolls_over_at_sunrise(row: dict[str, Any]) -> None:
+    """Before the morning sunrise it is still the previous evening's night; from sunrise on
+    the dashboard shows the coming night (the mean-noon window is only the search range)."""
+    eph = require_ephemeris()
+    night = date.fromisoformat(row["night_date"])
+    sunrise = utc(row["events"]["sunrise"][0])
+    sunset = utc(row["events"]["sunset"][0])
+    assert current_night(eph, CHENNAI, sunset + timedelta(hours=1)) == night
+    assert current_night(eph, CHENNAI, sunrise - timedelta(seconds=TOL_S)) == night
+    assert current_night(eph, CHENNAI, sunrise + timedelta(seconds=TOL_S)) == night + timedelta(1)
+    # Mid-morning, before local mean noon: already the coming night.
+    assert current_night(eph, CHENNAI, sunrise + timedelta(hours=3)) == night + timedelta(1)
+
+
+def test_current_night_without_sunrise_falls_back_to_noon_rule() -> None:
+    eph = require_ephemeris()
+    tromso = dataclasses.replace(CHENNAI, lat_deg=69.65, lon_deg=18.96, elevation_m=0)
+    # Polar night: no sunrise in the window, so the mean-noon rule decides.
+    morning = datetime.fromisoformat("2026-12-21T08:00:00+00:00")
+    assert current_night(eph, tromso, morning) == date(2026, 12, 20)

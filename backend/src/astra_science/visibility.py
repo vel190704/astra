@@ -19,7 +19,7 @@ References:
 """
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 import numpy as np
@@ -33,7 +33,7 @@ from astra_science.coordinates import (
     resolve,
 )
 from astra_science.ephemeris import Ephemeris
-from astra_science.timescales import TWILIGHT_DEG, to_skyfield_time
+from astra_science.timescales import TWILIGHT_DEG, night_window_containing, to_skyfield_time
 
 SUN_HORIZON_DEG = -50.0 / 60.0
 POINT_HORIZON_DEG = -34.0 / 60.0
@@ -270,17 +270,52 @@ def moon_phase(eph: Ephemeris, when_utc: datetime) -> MoonPhase:
     )
 
 
-def visible_tonight(
+def max_alt_while_dark(
+    target_curve: list[AltitudeSample],
+    sun_curve: list[AltitudeSample],
+    sun_max_alt_deg: float = TWILIGHT_DEG["astronomical"],
+) -> float | None:
+    """Highest sampled altitude of the target while the Sun is at or below
+    ``sun_max_alt_deg`` (default -18 deg: astronomical darkness); ``None`` if never dark."""
+    dark = [
+        t.alt_deg
+        for t, s in zip(target_curve, sun_curve, strict=True)
+        if s.alt_deg <= sun_max_alt_deg
+    ]
+    return max(dark) if dark else None
+
+
+def up_after_dark(
     target_curve: list[AltitudeSample],
     sun_curve: list[AltitudeSample],
     min_alt_deg: float = 10.0,
-    sun_max_alt_deg: float = TWILIGHT_DEG["civil"],
+    sun_max_alt_deg: float = TWILIGHT_DEG["astronomical"],
 ) -> bool:
-    """Geometric visibility: the target reaches ``min_alt_deg`` while the Sun is at or below
-    ``sun_max_alt_deg`` (default: end of civil twilight). Ignores brightness, clouds and
-    light pollution, which are observing conditions, not geometry (PLAN.md).
+    """Geometric "up after dark": the target reaches ``min_alt_deg`` while the Sun is at or
+    below -18 deg (astronomical darkness). Brightness, clouds and light pollution are
+    observing conditions, judged separately (PLAN.md)."""
+    best = max_alt_while_dark(target_curve, sun_curve, sun_max_alt_deg)
+    return best is not None and best >= min_alt_deg
+
+
+def current_night(eph: Ephemeris, observer: Observer, now_utc: datetime) -> date:
+    """The observing night to show at ``now``: it rolls over at the local sunrise.
+
+    Start from the mean-noon rule (``timescales.night_window_containing``), which gives the
+    previous evening for any morning instant; if that night's sunrise (Sun -0.8333 deg)
+    has already happened, the coming night is the current one. Without a sunrise in the
+    window (polar day or night) the mean-noon rule stands.
     """
-    return any(
-        t.alt_deg >= min_alt_deg and s.alt_deg <= sun_max_alt_deg
-        for t, s in zip(target_curve, sun_curve, strict=True)
+    night, window = night_window_containing(observer.lon_deg, now_utc)
+    ts = eph.timescale
+    sunrise = _first(
+        *almanac.find_risings(
+            observer_at(eph, observer),
+            eph.kernel["sun"],
+            to_skyfield_time(ts, window[0]),
+            to_skyfield_time(ts, window[1]),
+        )
     )
+    if sunrise is not None and now_utc >= sunrise:
+        return night + timedelta(days=1)
+    return night
