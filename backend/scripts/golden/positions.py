@@ -1,13 +1,20 @@
 """Point-sample golden files: positions, magnitudes and Moon illumination at fixed instants.
 
 - planets_radec.json: geocentric astrometric RA/Dec (quantity 1), Sun, Moon and 7 planets.
-- planets_altaz_chennai.json: topocentric apparent azimuth/elevation (quantity 4), AIRLESS.
+- planets_altaz_chennai.json: topocentric apparent azimuth/elevation (quantity 4), AIRLESS,
+  at ALTAZ_INSTANTS. Alt/az depends on UT1 (ADR-012), so each row is labelled by its Earth-
+  orientation regime: "final" (measured UT1 in both Horizons' EOP file and our IERS file;
+  never shifts beyond IERS revisions < 1 ms), "predicted" (inside both prediction windows)
+  or "extrapolation" (beyond Horizons' EOP predictions; separate, looser test).
 - planet_magnitudes.json: apparent visual magnitude (quantity 9, "APmag"), geocentric.
 - moon_illumination.json: illuminated fraction of the Moon (quantity 10), geocentric.
 """
 
+import re
+from datetime import date
 from typing import Any
 
+from astra_science.earth_orientation import build_iers_timescale
 from golden.horizons import (
     BODIES,
     CHENNAI,
@@ -47,12 +54,51 @@ def _geocentric() -> tuple[list[dict[str, Any]], dict[str, str], list[str]]:
     return rows, header, urls
 
 
+# Four past dates (measured UT1), two inside both prediction windows, one beyond Horizons'.
+ALTAZ_INSTANTS = [
+    "2025-06-15 16:00",
+    "2026-02-10 14:00",
+    "2026-08-15 00:00",
+    "2026-10-01 18:00",
+    "2026-12-20 15:00",
+    "2027-02-15 13:00",
+    "2027-09-15 00:00",
+]
+TOLERANCE_ARCSEC = {"final": 1.0, "predicted": 1.0, "extrapolation": 5.0}
+
+
+def _eop_windows(header: dict[str, str]) -> dict[str, str]:
+    """Horizons' EOP file name, e.g. eop.261204.p270302 = issued 2026-12-04, predicts to
+    2027-03-02; plus our IERS file's measured/predicted ends."""
+    m = re.fullmatch(r"eop\.(\d{6})\.p(\d{6}).*", header["EOP file"])
+    if m is None:
+        raise SystemExit(f"Cannot parse Horizons EOP file {header['EOP file']!r}")
+    as_date = lambda s: date(2000 + int(s[:2]), int(s[2:4]), int(s[4:]))  # noqa: E731
+    _, ours = build_iers_timescale()
+    return {
+        "horizons_eop_file": header["EOP file"],
+        "horizons_eop_issued": as_date(m.group(1)).isoformat(),
+        "horizons_eop_predicted_until": as_date(m.group(2)).isoformat(),
+        "astra_iers_source": ours.source,
+        "astra_iers_measured_until": ours.measured_until.isoformat(),
+        "astra_iers_predicted_until": ours.predicted_until.isoformat(),
+    }
+
+
+def _regime(day: str, w: dict[str, str]) -> str:
+    if day <= w["astra_iers_measured_until"]:
+        return "final"
+    if day <= min(w["horizons_eop_predicted_until"], w["astra_iers_predicted_until"]):
+        return "predicted"
+    return "extrapolation"
+
+
 def _topocentric() -> tuple[list[dict[str, Any]], dict[str, str], list[str]]:
     rows: list[dict[str, Any]] = []
     urls: list[str] = []
     header: dict[str, str] = {}
     for target, (name, _, key) in BODIES.items():
-        for instant in INSTANTS_UTC:
+        for instant in ALTAZ_INSTANTS:
             got = fetch_instant(target, CHENNAI, instant, "4")
             r = got.table[0]
             rows.append(
@@ -132,6 +178,9 @@ def generate() -> None:
     )
 
     topo, topo_header, topo_urls = _topocentric()
+    windows = _eop_windows(topo_header)
+    for row in topo:
+        row["eop_regime"] = _regime(row["utc"][:10], windows)
     write_golden(
         "planets_altaz_chennai.json",
         {
@@ -142,7 +191,8 @@ def generate() -> None:
             ),
             "site": {"lon_deg": CHENNAI["lon"], "lat_deg": CHENNAI["lat"], "elevation_m": 6.0},
             "skyfield_equivalent": "(earth + wgs84.latlon()).at(t).observe(b).apparent().altaz()",
-            "tolerance_arcsec": 5.0,
+            "tolerance_arcsec": TOLERANCE_ARCSEC,
+            "earth_orientation": windows,
             "query": {
                 "service": "JPL Horizons API",
                 "location": "coord@399 (geodetic) " + str(CHENNAI),

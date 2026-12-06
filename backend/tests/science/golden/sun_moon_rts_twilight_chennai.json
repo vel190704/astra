@@ -1,9 +1,10 @@
 {
   "generated_by": "backend/scripts/make_golden.py",
-  "retrieved_at_utc": "2026-12-06T04:57:59Z",
+  "retrieved_at_utc": "2026-12-06T05:19:12Z",
   "software": {
     "astroquery": "0.4.11",
-    "astropy": "7.2.4"
+    "astropy": "7.2.4",
+    "astropy-iers-data": "0.2026.11.23.0.35.53"
   },
   "data_class": "catalogue",
   "description": "Sun/Moon rise and set and twilight at Chennai, 6 nights",

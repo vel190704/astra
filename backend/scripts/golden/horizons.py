@@ -178,7 +178,11 @@ def write_golden(name: str, payload: dict[str, Any]) -> Path:
     payload = {
         "generated_by": "backend/scripts/make_golden.py",
         "retrieved_at_utc": datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z"),
-        "software": {"astroquery": version("astroquery"), "astropy": version("astropy")},
+        "software": {
+            "astroquery": version("astroquery"),
+            "astropy": version("astropy"),
+            "astropy-iers-data": version("astropy-iers-data"),
+        },
         "data_class": "catalogue",
         **payload,
     }

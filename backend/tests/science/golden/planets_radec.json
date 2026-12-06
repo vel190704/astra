@@ -1,9 +1,10 @@
 {
   "generated_by": "backend/scripts/make_golden.py",
-  "retrieved_at_utc": "2026-12-06T04:58:49Z",
+  "retrieved_at_utc": "2026-12-06T05:18:01Z",
   "software": {
     "astroquery": "0.4.11",
-    "astropy": "7.2.4"
+    "astropy": "7.2.4",
+    "astropy-iers-data": "0.2026.11.23.0.35.53"
   },
   "data_class": "catalogue",
   "description": "Geocentric astrometric RA/Dec (ICRF), Sun, Moon and 7 planets",

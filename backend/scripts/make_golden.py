@@ -115,7 +115,10 @@ def generate_jupiter() -> None:
         "data_class": "catalogue",
         "generated_by": "backend/scripts/make_golden.py",
         "retrieved_at_utc": datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z"),
-        "software": {"astroquery": version("astroquery")},
+        "software": {
+            "astroquery": version("astroquery"),
+            "astropy-iers-data": version("astropy-iers-data"),
+        },
         "query": {
             "service": "JPL Horizons API",
             "id": TARGET_ID,
