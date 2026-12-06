@@ -17,6 +17,8 @@ From PLAN.md "Catalogues and external sources". Fill in the licence and set
 | NASA Exoplanet Archive | Reference periods for validation | `astroquery.ipac.nexsci` | M6 | | no |
 | Gaia DR3 | Positions, parallax, proper motion, photometry of comparison stars | `astroquery.gaia` (ADQL) | M7 | | no |
 | SDSS | Imaging and spectra | `astroquery.sdss` | After v1.0 | | no |
+| IERS finals2000A.all | UT1-UTC, polar motion (ADR-012) | `astropy-iers-data` package | M2 | | no |
+| Ap_Mag V3 (Mallama & Hilton 2018 reference code) | Mars L(λe), L(Ls) tables (Mallama 2007, Tables 6 and 8), test records | SourceForge project `planetary-magnitudes`, copied into `astra_science/magnitudes.py` | M2 | | no |
 
 ## Notes on specific uses
 
@@ -44,3 +46,22 @@ The offset is set mainly by the Galilean moons, so it changes over days. 0.01″
 With the golden tolerance at 0.01″, comparing against 599 would fail on 5 of 6 dates, so the
 barycentre choice is required, not just tidy. For observing (a ~0.05″ offset), the distinction
 does not matter.
+
+### Planet magnitudes: Mallama & Hilton (2018) and the Ap_Mag reference program
+
+`astra_science/magnitudes.py` ports Eqs. 2–4 and 6–7 of Mallama & Hilton (2018),
+Astronomy and Computing 25, 10 (arXiv:1808.01973). The Mars rotational and orbital tables
+are taken from the authors' program `Ap_Mag_V3.f90`, downloaded 2026-12-06 from
+https://sourceforge.net/projects/planetary-magnitudes/ (folder `Ap_Mag_Current_Version`).
+sha256 of the downloaded files:
+
+| File | sha256 |
+| --- | --- |
+| Ap_Mag_V3.f90 | 79aeb6fbc1bd50f19254b114a447f4d4c6069f93c476038fe638183c6abd1b5b |
+| Ap_Mag_Input_V3.txt | 01793127e2f35e0fb85dbac03fedee8b355c4099336d79814fa362061c458c94 |
+| Ap_Mag_Output_V3.txt | ec9c8634f86d57c076953753b0f5e66e676544416a413b65dbb08d4ff79b27ba |
+
+The tables are published values (Mallama 2007, Icarus 192, 404, Tables 6 and 8). The
+licence of the SourceForge files has **not** been checked yet. Their Stirling routine
+reads a 4th first difference that it never computes; we use the complete formula and
+reproduce the authors' published Mars test magnitudes to 0.001 mag.

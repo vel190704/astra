@@ -85,7 +85,7 @@ def generate() -> None:
             "method": __doc__,
             "site": {"lon_deg": CHENNAI["lon"], "lat_deg": CHENNAI["lat"], "elevation_m": 6.0},
             "thresholds_deg": {**SUN_LEVELS, "moon_upper_limb": MOON_UPPER_LIMB_DEG},
-            "tolerance_s": 60.0,
+            "tolerance_s": 5.0,
             "query": {
                 "service": "JPL Horizons API",
                 "quantities": "4 (Sun), 4,13 (Moon)",
