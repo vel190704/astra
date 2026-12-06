@@ -69,6 +69,33 @@ export interface components {
             /** Ok */
             ok: boolean;
         };
+        /**
+         * EarthOrientationStatus
+         * @description IERS data behind UT1 and polar motion (ADR-012).
+         */
+        EarthOrientationStatus: {
+            /** Age Days */
+            age_days: number;
+            /**
+             * Iers Data Date
+             * Format: date
+             * @description Last day with a measured UT1-UTC value
+             */
+            iers_data_date: string;
+            /**
+             * Predicted Until
+             * Format: date
+             * @description Last day covered by IERS predictions
+             */
+            predicted_until: string;
+            /** Source */
+            source: string;
+            /**
+             * Stale
+             * @description True when older than 90 days
+             */
+            stale: boolean;
+        };
         /** EphemerisStatus */
         EphemerisStatus: {
             /** File */
@@ -79,6 +106,7 @@ export interface components {
         /** Health */
         Health: {
             database: components["schemas"]["DatabaseStatus"];
+            earth_orientation?: components["schemas"]["EarthOrientationStatus"] | null;
             ephemeris: components["schemas"]["EphemerisStatus"];
             /**
              * Status
@@ -87,6 +115,8 @@ export interface components {
             status: "ok" | "degraded";
             /** Version */
             version: string;
+            /** Warnings */
+            warnings?: string[];
         };
         /** LocationCreate */
         LocationCreate: {

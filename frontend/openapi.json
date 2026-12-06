@@ -25,6 +25,45 @@
         "title": "DatabaseStatus",
         "type": "object"
       },
+      "EarthOrientationStatus": {
+        "description": "IERS data behind UT1 and polar motion (ADR-012).",
+        "properties": {
+          "age_days": {
+            "title": "Age Days",
+            "type": "integer"
+          },
+          "iers_data_date": {
+            "description": "Last day with a measured UT1-UTC value",
+            "format": "date",
+            "title": "Iers Data Date",
+            "type": "string"
+          },
+          "predicted_until": {
+            "description": "Last day covered by IERS predictions",
+            "format": "date",
+            "title": "Predicted Until",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "stale": {
+            "description": "True when older than 90 days",
+            "title": "Stale",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "source",
+          "iers_data_date",
+          "predicted_until",
+          "age_days",
+          "stale"
+        ],
+        "title": "EarthOrientationStatus",
+        "type": "object"
+      },
       "EphemerisStatus": {
         "properties": {
           "file": {
@@ -54,6 +93,16 @@
           "database": {
             "$ref": "#/components/schemas/DatabaseStatus"
           },
+          "earth_orientation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EarthOrientationStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "ephemeris": {
             "$ref": "#/components/schemas/EphemerisStatus"
           },
@@ -68,6 +117,13 @@
           "version": {
             "title": "Version",
             "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
           }
         },
         "required": [
