@@ -16,6 +16,7 @@ dependencies = [
     "numpy>=2.0,<3",
     "astropy>=7.0,<8",
     "astropy-iers-data>=0.2026.11.23",
+    "pandas>=2.2",
 ]
 
 [dependency-groups]
@@ -49,6 +50,11 @@ src = ["src", "tests", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "PT"]
+
+[tool.ruff.lint.per-file-ignores]
+# Greek letters are the subject matter here (Bayer designations), not look-alikes.
+"src/astra_science/designations.py" = ["RUF001", "RUF002", "RUF003"]
+"tests/science/test_designations.py" = ["RUF001", "RUF002", "RUF003"]
 
 # ---------------------------------------------------------------- mypy
 [tool.mypy]
