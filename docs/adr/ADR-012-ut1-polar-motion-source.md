@@ -50,7 +50,13 @@ relative to the crust, which changes alt/az by up to about 0.5″.
 
 ## Consequences
 - Alt/az agrees with Horizons to ≤ 1″ and with Astropy to ≤ 0.05″. The tests enforce
-  both tolerances.
+  both tolerances. The measured agreement is 0.46″ and 0.001″ respectively.
+- Most of the remaining ~0.4″ against Horizons comes from polar motion. With IERS UT1 but
+  polar motion turned off, we match Horizons to ≤ 0.06″. So Horizons' topocentric
+  quantity 4 behaves as if polar motion were not applied. We keep polar motion because
+  the IERS Conventions (2010, ch. 5) require it and Astropy agrees with it. This conclusion
+  is inferred from the residuals; confirm it in the Horizons manual before citing it. A
+  diagnostic test (`test_horizons_residual_is_polar_motion`) keeps the explanation honest.
 - Results for a given instant can change slightly when the IERS data is updated, because
   predictions get replaced by measurements. `meta` makes this visible.
 - One more direct dependency to keep fresh. It is a data-only package with no code risk.

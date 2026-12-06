@@ -85,8 +85,13 @@ def scan_finals(path: Path) -> tuple[date, date]:
     return measured, predicted
 
 
-def build_iers_timescale(path: Path | None = None) -> tuple[Any, EarthOrientation]:
-    """Skyfield ``Timescale`` with IERS UT1-UTC, leap seconds and polar motion.
+def build_iers_timescale(
+    path: Path | None = None, *, polar_motion: bool = True
+) -> tuple[Any, EarthOrientation]:
+    """Skyfield ``Timescale`` with IERS UT1-UTC, leap seconds and (by default) polar motion.
+
+    ``polar_motion=False`` exists only for diagnostics: JPL Horizons' topocentric
+    quantity 4 behaves as if polar motion were not applied (tests/science).
 
     Method: Skyfield's ``parse_x_y_dut1_from_finals_all`` / ``build_timescale_arrays``
     (daily UT1-UTC, interpolated; leap seconds inferred from UT1-UTC jumps) and
@@ -100,7 +105,8 @@ def build_iers_timescale(path: Path | None = None) -> tuple[Any, EarthOrientatio
         data["utc_mjd"], data["dut1"]
     )
     ts = Timescale((daily_tt, daily_delta_t), leap_dates, leap_offsets)
-    _sf_iers.install_polar_motion_table(ts, data)
+    if polar_motion:
+        _sf_iers.install_polar_motion_table(ts, data)
     measured, predicted = scan_finals(path)
     pkg = version("astropy-iers-data")
     info = EarthOrientation(
