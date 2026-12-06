@@ -8,7 +8,7 @@ Read first: `docs/PLAN.md` (architecture, schema, API, milestones) and `docs/adr
 (decisions). Do not contradict an ADR; if you think one is wrong, propose a new ADR and stop.
 
 ## Current milestone
-M2 — Sky engine + Dashboard  <!-- update this line when a milestone's exit criteria pass -->
+M3 — Sky Explorer  <!-- update this line when a milestone's exit criteria pass -->
 
 ## Architecture
 - `backend/src/astra_science` is PURE: no fastapi, sqlalchemy, pydantic-settings or astra_api imports. All astronomy lives there.
