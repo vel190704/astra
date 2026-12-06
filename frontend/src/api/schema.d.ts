@@ -58,10 +58,71 @@ export interface paths {
         patch: operations["updateLocation"];
         trace?: never;
     };
+    "/api/v1/sky/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sky Events */
+        get: operations["getSkyEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sky/planets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sky Planets */
+        get: operations["getSkyPlanets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sky/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sky Summary */
+        get: operations["getSkySummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AltitudePoint */
+        AltitudePoint: {
+            /** Alt Deg */
+            alt_deg: number;
+            /**
+             * Utc
+             * Format: date-time
+             */
+            utc: string;
+        };
         /** DatabaseStatus */
         DatabaseStatus: {
             /** Error */
@@ -117,6 +178,19 @@ export interface components {
             version: string;
             /** Warnings */
             warnings?: string[];
+        };
+        /** Interval */
+        Interval: {
+            /**
+             * End Utc
+             * Format: date-time
+             */
+            end_utc: string;
+            /**
+             * Start Utc
+             * Format: date-time
+             */
+            start_utc: string;
         };
         /** LocationCreate */
         LocationCreate: {
@@ -209,6 +283,183 @@ export interface components {
             /** Tz */
             tz?: string | null;
         };
+        /** Magnitude */
+        Magnitude: {
+            /** Model */
+            model: string;
+            /** Phase Angle Deg */
+            phase_angle_deg: number | null;
+            /**
+             * Reason
+             * @description Why v_mag is null, if it is
+             */
+            reason: string | null;
+            /** V Mag */
+            v_mag: number | null;
+        };
+        /**
+         * Meta
+         * @description Provenance of every value in ``data`` (ADR-007, ADR-012).
+         */
+        Meta: {
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /**
+             * Data Class
+             * @default derived
+             * @constant
+             */
+            data_class: "derived";
+            /** Ephemeris */
+            ephemeris: string;
+            /** Frame */
+            frame: string;
+            /**
+             * Iers Data Date
+             * Format: date
+             * @description Last day with a measured UT1-UTC value
+             */
+            iers_data_date: string;
+            location: components["schemas"]["MetaLocation"];
+            /**
+             * Refraction
+             * @description none | standard(10C,1010mbar)
+             */
+            refraction: string;
+            /** Software */
+            software: {
+                [key: string]: string;
+            };
+            /**
+             * Ut1 Source
+             * @description Earth-rotation data behind topocentric values (worst case in the range)
+             * @enum {string}
+             */
+            ut1_source: "iers-final" | "iers-predicted" | "skyfield-extrapolated";
+        };
+        /** MetaLocation */
+        MetaLocation: {
+            /** Elevation M */
+            elevation_m: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Lat Deg */
+            lat_deg: number;
+            /** Lon Deg */
+            lon_deg: number;
+            /** Name */
+            name: string;
+        };
+        /** MoonNight */
+        MoonNight: {
+            /**
+             * Elongation Deg
+             * @description Moon-Sun ecliptic longitude, 0 new, 180 full
+             */
+            elongation_deg: number;
+            /**
+             * Illumination Pct
+             * @description Geocentric illuminated fraction x 100
+             */
+            illumination_pct: number;
+            /**
+             * Phase At Utc
+             * Format: date-time
+             * @description Instant of the phase values (local midnight)
+             */
+            phase_at_utc: string;
+            /** Phase Name */
+            phase_name: string;
+            /** Rise Utc */
+            rise_utc: string | null;
+            /** Set Utc */
+            set_utc: string | null;
+            /** Transit Utc */
+            transit_utc: string | null;
+            /** Waxing */
+            waxing: boolean;
+        };
+        /** PlanetRow */
+        PlanetRow: {
+            /**
+             * Alt Deg
+             * @description Topocentric apparent altitude; refraction per meta
+             */
+            alt_deg: number;
+            /** Always Up */
+            always_up: boolean;
+            /**
+             * Apparent Dec Deg
+             * @description Apparent Dec of date, topocentric
+             */
+            apparent_dec_deg: number;
+            /**
+             * Apparent Ra Deg
+             * @description Apparent RA of date, topocentric
+             */
+            apparent_ra_deg: number;
+            /**
+             * Az Deg
+             * @description Azimuth from north through east
+             */
+            az_deg: number;
+            /**
+             * Constellation
+             * @description IAU abbreviation (Roman 1987 boundaries)
+             */
+            constellation: string;
+            /**
+             * Dec Deg
+             * @description Astrometric Dec, ICRS (J2000 axes), geocentric
+             */
+            dec_deg: number;
+            /** Distance Au */
+            distance_au: number;
+            /**
+             * Elongation Deg
+             * @description Geocentric angular distance from the Sun
+             */
+            elongation_deg: number;
+            /**
+             * Ephemeris Body
+             * @description DE440s target (barycentre for Mars-Neptune)
+             */
+            ephemeris_body: string;
+            magnitude: components["schemas"]["Magnitude"];
+            /**
+             * Max Alt Dark Deg
+             * @description Highest altitude while the Sun is <= -6 deg tonight (5-min samples)
+             */
+            max_alt_dark_deg: number | null;
+            /** Name */
+            name: string;
+            /** Never Up */
+            never_up: boolean;
+            /**
+             * Ra Deg
+             * @description Astrometric RA, ICRS (J2000 axes), geocentric
+             */
+            ra_deg: number;
+            /** Rise Utc */
+            rise_utc: string | null;
+            /** Set Utc */
+            set_utc: string | null;
+            /** Transit Alt Deg */
+            transit_alt_deg: number | null;
+            /** Transit Utc */
+            transit_utc: string | null;
+            /**
+             * Visible Tonight
+             * @description Geometry only: reaches 10 deg while the Sun is <= -6 deg
+             */
+            visible_tonight: boolean;
+        };
         /**
          * Problem
          * @description RFC 9457 problem details. ``errors`` is present only on 422 validation failures.
@@ -226,6 +477,131 @@ export interface components {
             title: string;
             /** Type */
             type: string;
+        };
+        /** SkyEvent */
+        SkyEvent: {
+            /** Bodies */
+            bodies: string[];
+            /**
+             * Detail
+             * @description Phase name, or east/west for elongations
+             */
+            detail: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "moon_phase" | "opposition" | "greatest_elongation" | "conjunction";
+            /**
+             * Utc
+             * Format: date-time
+             */
+            utc: string;
+            /**
+             * Value Deg
+             * @description Elongation or separation, where meaningful
+             */
+            value_deg: number | null;
+        };
+        /** SkyEvents */
+        SkyEvents: {
+            /** Conjunction Max Sep Deg */
+            conjunction_max_sep_deg: number;
+            /** Events */
+            events: components["schemas"]["SkyEvent"][];
+            /**
+             * From Utc
+             * Format: date-time
+             */
+            from_utc: string;
+            /**
+             * To Utc
+             * Format: date-time
+             */
+            to_utc: string;
+        };
+        /** SkyEventsResponse */
+        SkyEventsResponse: {
+            data: components["schemas"]["SkyEvents"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** SkyPlanets */
+        SkyPlanets: {
+            /**
+             * At Utc
+             * Format: date-time
+             */
+            at_utc: string;
+            /**
+             * Night Date
+             * Format: date
+             */
+            night_date: string;
+            /** Planets */
+            planets: components["schemas"]["PlanetRow"][];
+        };
+        /** SkyPlanetsResponse */
+        SkyPlanetsResponse: {
+            data: components["schemas"]["SkyPlanets"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** SkySummary */
+        SkySummary: {
+            /**
+             * Dark Window
+             * @description Sun below -18 deg
+             */
+            dark_window: components["schemas"]["Interval"][];
+            /**
+             * Dark Window Moon Down
+             * @description ...and the Moon below horizon
+             */
+            dark_window_moon_down: components["schemas"]["Interval"][];
+            moon: components["schemas"]["MoonNight"];
+            /**
+             * Night Date
+             * Format: date
+             */
+            night_date: string;
+            sun: components["schemas"]["SunNight"];
+            /**
+             * Window End Utc
+             * Format: date-time
+             */
+            window_end_utc: string;
+            /**
+             * Window Start Utc
+             * Format: date-time
+             * @description Local mean noon on night_date
+             */
+            window_start_utc: string;
+        };
+        /** SkySummaryResponse */
+        SkySummaryResponse: {
+            data: components["schemas"]["SkySummary"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** SunNight */
+        SunNight: {
+            /**
+             * Altitude Curve
+             * @description Sun altitude every 5 min, 1 h before sunset to 1 h after sunrise
+             */
+            altitude_curve: components["schemas"]["AltitudePoint"][];
+            astronomical: components["schemas"]["TwilightPair"];
+            civil: components["schemas"]["TwilightPair"];
+            nautical: components["schemas"]["TwilightPair"];
+            /** Sunrise Utc */
+            sunrise_utc: string | null;
+            /** Sunset Utc */
+            sunset_utc: string | null;
+        };
+        /** TwilightPair */
+        TwilightPair: {
+            /** Dawn Utc */
+            dawn_utc: string | null;
+            /** Dusk Utc */
+            dusk_utc: string | null;
         };
         /** ValidationIssue */
         ValidationIssue: {
@@ -503,6 +879,168 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSkyEvents: {
+        parameters: {
+            query?: {
+                /** @description Saved location; default location if omitted */
+                location_id?: string | null;
+                /** @description Default: now */
+                from?: string | null;
+                /** @description Default: from + 30 days; max 400 */
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkyEventsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSkyPlanets: {
+        parameters: {
+            query?: {
+                /** @description Saved location; default location if omitted */
+                location_id?: string | null;
+                /** @description UTC instant; default: now */
+                at?: string | null;
+                /** @description Refraction for alt/az: standard (10 C, 1010 mbar) */
+                refraction?: "standard" | "none";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkyPlanetsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSkySummary: {
+        parameters: {
+            query?: {
+                /** @description Saved location; default location if omitted */
+                location_id?: string | null;
+                /** @description Local date of the evening; default: tonight */
+                date?: string | null;
+                /** @description Refraction for alt/az: standard (10 C, 1010 mbar) */
+                refraction?: "standard" | "none";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkySummaryResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

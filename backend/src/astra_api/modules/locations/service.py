@@ -26,6 +26,13 @@ def get_location(session: Session, location_id: uuid.UUID) -> Location:
     return location
 
 
+def get_default_location(session: Session) -> Location:
+    location = session.scalar(select(Location).where(Location.is_default))
+    if location is None:
+        raise NotFoundError("No default location is set; create one first.")
+    return location
+
+
 def create_location(session: Session, data: LocationCreate) -> Location:
     _ensure_name_free(session, data.name)
     is_first = session.scalar(select(func.count()).select_from(Location)) == 0

@@ -1,0 +1,154 @@
+"""Response schemas for /sky. Every response is ``{data, meta}`` (PLAN.md, API contracts).
+
+Times are UTC (ISO-8601 with Z); angles in degrees; every coordinate names its frame.
+"""
+
+import uuid
+from datetime import date, datetime
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+Ut1Source = Literal["iers-final", "iers-predicted", "skyfield-extrapolated"]
+RefractionParam = Literal["standard", "none"]
+
+
+class MetaLocation(BaseModel):
+    id: uuid.UUID
+    name: str
+    lat_deg: float
+    lon_deg: float
+    elevation_m: float
+
+
+class Meta(BaseModel):
+    """Provenance of every value in ``data`` (ADR-007, ADR-012)."""
+
+    data_class: Literal["derived"] = "derived"
+    computed_at: datetime
+    location: MetaLocation
+    ephemeris: str
+    frame: str
+    refraction: str = Field(description="none | standard(10C,1010mbar)")
+    ut1_source: Ut1Source = Field(
+        description="Earth-rotation data behind topocentric values (worst case in the range)"
+    )
+    iers_data_date: date = Field(description="Last day with a measured UT1-UTC value")
+    software: dict[str, str]
+
+
+class Interval(BaseModel):
+    start_utc: datetime
+    end_utc: datetime
+
+
+class TwilightPair(BaseModel):
+    dusk_utc: datetime | None
+    dawn_utc: datetime | None
+
+
+class AltitudePoint(BaseModel):
+    utc: datetime
+    alt_deg: float
+
+
+class SunNight(BaseModel):
+    sunset_utc: datetime | None
+    sunrise_utc: datetime | None
+    civil: TwilightPair
+    nautical: TwilightPair
+    astronomical: TwilightPair
+    altitude_curve: list[AltitudePoint] = Field(
+        description="Sun altitude every 5 min, 1 h before sunset to 1 h after sunrise"
+    )
+
+
+class MoonNight(BaseModel):
+    rise_utc: datetime | None
+    transit_utc: datetime | None
+    set_utc: datetime | None
+    phase_at_utc: datetime = Field(description="Instant of the phase values (local midnight)")
+    illumination_pct: float = Field(description="Geocentric illuminated fraction x 100")
+    elongation_deg: float = Field(description="Moon-Sun ecliptic longitude, 0 new, 180 full")
+    phase_name: str
+    waxing: bool
+
+
+class SkySummary(BaseModel):
+    night_date: date
+    window_start_utc: datetime = Field(description="Local mean noon on night_date")
+    window_end_utc: datetime
+    sun: SunNight
+    moon: MoonNight
+    dark_window: list[Interval] = Field(description="Sun below -18 deg")
+    dark_window_moon_down: list[Interval] = Field(description="...and the Moon below horizon")
+
+
+class SkySummaryResponse(BaseModel):
+    data: SkySummary
+    meta: Meta
+
+
+class Magnitude(BaseModel):
+    v_mag: float | None
+    model: str
+    reason: str | None = Field(description="Why v_mag is null, if it is")
+    phase_angle_deg: float | None
+
+
+class PlanetRow(BaseModel):
+    name: str
+    ephemeris_body: str = Field(description="DE440s target (barycentre for Mars-Neptune)")
+    ra_deg: float = Field(description="Astrometric RA, ICRS (J2000 axes), geocentric")
+    dec_deg: float = Field(description="Astrometric Dec, ICRS (J2000 axes), geocentric")
+    apparent_ra_deg: float = Field(description="Apparent RA of date, topocentric")
+    apparent_dec_deg: float = Field(description="Apparent Dec of date, topocentric")
+    alt_deg: float = Field(description="Topocentric apparent altitude; refraction per meta")
+    az_deg: float = Field(description="Azimuth from north through east")
+    distance_au: float
+    elongation_deg: float = Field(description="Geocentric angular distance from the Sun")
+    magnitude: Magnitude
+    constellation: str = Field(description="IAU abbreviation (Roman 1987 boundaries)")
+    rise_utc: datetime | None
+    transit_utc: datetime | None
+    set_utc: datetime | None
+    transit_alt_deg: float | None
+    always_up: bool
+    never_up: bool
+    max_alt_dark_deg: float | None = Field(
+        description="Highest altitude while the Sun is <= -6 deg tonight (5-min samples)"
+    )
+    visible_tonight: bool = Field(
+        description="Geometry only: reaches 10 deg while the Sun is <= -6 deg"
+    )
+
+
+class SkyPlanets(BaseModel):
+    at_utc: datetime
+    night_date: date
+    planets: list[PlanetRow]
+
+
+class SkyPlanetsResponse(BaseModel):
+    data: SkyPlanets
+    meta: Meta
+
+
+class SkyEvent(BaseModel):
+    kind: Literal["moon_phase", "opposition", "greatest_elongation", "conjunction"]
+    utc: datetime
+    bodies: list[str]
+    value_deg: float | None = Field(description="Elongation or separation, where meaningful")
+    detail: str | None = Field(description="Phase name, or east/west for elongations")
+
+
+class SkyEvents(BaseModel):
+    from_utc: datetime
+    to_utc: datetime
+    conjunction_max_sep_deg: float
+    events: list[SkyEvent]
+
+
+class SkyEventsResponse(BaseModel):
+    data: SkyEvents
+    meta: Meta
