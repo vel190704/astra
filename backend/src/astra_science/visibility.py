@@ -9,7 +9,7 @@ Conventions (USNO, https://aa.usno.navy.mil/faq/RST_defs), all as Skyfield's def
 - Other bodies and stars: centre at -34' = -0.5667 deg.
 - Twilight: Sun's centre at -6 / -12 / -18 deg, no refraction.
 Times are found by Skyfield's hour-angle prediction and refinement (Rhodes, Skyfield docs,
-"Almanac computation"). Validated against JPL Horizons crossings to <= 60 s (observed
+"Almanac computation"). Validated against JPL Horizons crossings to <= 5 s (observed
 <= 0.05 s) and transits against Astropy's hour angle (tests/science/test_visibility*.py).
 
 References:

@@ -1,12 +1,13 @@
 """Golden and cross-engine tests for visibility.
 
-Rise/set and twilight vs Horizons (sun_moon_rts_twilight_chennai.json), <= 60 s
+Rise/set and twilight vs Horizons (sun_moon_rts_twilight_chennai.json), <= 5 s
     Golden times are crossings of Horizons' 1-min airless topocentric elevation at the
-    USNO thresholds (scripts/golden/rts.py). Observed agreement ~0.05 s. A 0.3 s UT1 error
-    (e.g. the 2027-09-15 extrapolated night) would move these by ~0.3 s, far inside 60 s.
-    Negative control: the point-source horizon (-0.5667 deg) for the Sun shifts sunset by
-    65-71 s here and must fail. At Chennai's latitude the Sun sets almost vertically, so a
-    16' horizon change is only ~1 min: 60 s barely separates the two conventions.
+    USNO thresholds (scripts/golden/rts.py). Observed agreement ~0.05 s; the golden
+    interpolation itself is good to ~0.1 s. A 0.3 s UT1 error (e.g. the 2027-09-15
+    extrapolated night) would move these by ~0.3 s. Tightened from PLAN.md's 60 s, which
+    at Chennai barely separated the Sun's upper-limb (-0.8333 deg) and centre (-0.5667 deg)
+    conventions: the Sun sets almost vertically here, so 16' of horizon is only 66-71 s.
+    Guard: the point-source horizon for the Sun must fail (sunset and sunrise).
 
 Moon illumination vs Horizons quantity 10 (moon_illumination.json), <= 0.5 pp.
 
@@ -97,19 +98,15 @@ def test_sun_rise_set_via_rise_transit_set(row: dict[str, Any]) -> None:
 
 @pytest.mark.parametrize("row", NIGHTS, ids=lambda r: r["night_date"])
 def test_wrong_sun_horizon_fails(row: dict[str, Any]) -> None:
-    """Negative control: Sun's centre at -0.5667 deg (no semi-diameter) must miss by > 60 s."""
+    """Guard: Sun's centre at -0.5667 deg (no semi-diameter) must FAIL the 5 s tolerance."""
     eph = require_ephemeris()
     ts = eph.timescale
     w = _window(row)
-    t, _ = almanac.find_settings(
-        observer_at(eph, CHENNAI),
-        eph.kernel["sun"],
-        ts.from_datetime(w[0]),
-        ts.from_datetime(w[1]),
-        horizon_degrees=POINT_HORIZON_DEG,
-    )
-    wrong = t[0].utc_datetime()
-    assert abs((wrong - utc(row["events"]["sunset"][0])).total_seconds()) > TOL_S
+    args = (observer_at(eph, CHENNAI), eph.kernel["sun"], ts.from_datetime(w[0]))
+    for finder, key in ((almanac.find_settings, "sunset"), (almanac.find_risings, "sunrise")):
+        t, _ = finder(*args, ts.from_datetime(w[1]), horizon_degrees=POINT_HORIZON_DEG)
+        wrong = t[0].utc_datetime()
+        assert abs((wrong - utc(row["events"][key][0])).total_seconds()) > TOL_S, key
 
 
 @pytest.mark.parametrize("row", ILLUM["rows"], ids=lambda r: r["utc"])

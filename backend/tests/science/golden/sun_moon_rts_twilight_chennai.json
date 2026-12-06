@@ -21,7 +21,7 @@
     "astronomical": -18.0,
     "moon_upper_limb": -0.5666666666666667
   },
-  "tolerance_s": 60.0,
+  "tolerance_s": 5.0,
   "query": {
     "service": "JPL Horizons API",
     "quantities": "4 (Sun), 4,13 (Moon)",
