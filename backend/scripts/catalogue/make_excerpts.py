@@ -24,7 +24,7 @@ OUT = BACKEND / "tests" / "fixtures" / "catalogue"
 HIP_IDS = [1, 27989, 32349, 30438, 11767, 87937, 24436, 26727, 13847, 21421, 101421]
 NO_ASTROMETRY_HIP = 421  # first entry without a position in hip_main.dat
 NGC_NAMES = ["NGC1976", "NGC1982", "NGC0224", "NGC0221", "NGC1952", "IC0434", "NGC0185",
-             "IC0011", "NGC0281", "NGC5457", "NGC1432"]  # fmt: skip
+             "IC0011", "NGC0281", "NGC5457", "IC0067"]  # fmt: skip
 ADDENDUM_NAMES = ["M040", "M102", "Mel022"]
 CONSTELLATIONS = ["Ori", "CMa", "Car", "UMi", "Oph", "Eri", "Tau", "Del", "And", "Cas", "Per"]
 

@@ -55,6 +55,7 @@ select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "PT"]
 # Greek letters are the subject matter here (Bayer designations), not look-alikes.
 "src/astra_science/designations.py" = ["RUF001", "RUF002", "RUF003"]
 "tests/science/test_designations.py" = ["RUF001", "RUF002", "RUF003"]
+"tests/api/test_objects.py" = ["RUF001"]
 
 # ---------------------------------------------------------------- mypy
 [tool.mypy]

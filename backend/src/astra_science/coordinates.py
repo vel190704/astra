@@ -244,3 +244,17 @@ def constellation_of(constellation_map: Any, ra_deg: float, dec_deg: float) -> s
     boundary table. Cross-checked against Astropy ``get_constellation``.
     """
     return str(constellation_map(position_of_radec(ra_deg / 15.0, dec_deg)))
+
+
+def constellations_of(constellation_map: Any, ra_deg: Any, dec_deg: Any) -> list[str]:
+    """Vectorised :func:`constellation_of` for arrays of ICRS RA/Dec (degrees).
+
+    Same method (Skyfield precesses to B1875 and looks up Roman 1987); one call for many
+    positions, e.g. a whole catalogue.
+    """
+    ra = np.asarray(ra_deg, dtype=float)
+    dec = np.asarray(dec_deg, dtype=float)
+    if ra.size == 0:
+        return []
+    names = constellation_map(position_of_radec(ra / 15.0, dec))
+    return [str(n) for n in np.atleast_1d(names)]
