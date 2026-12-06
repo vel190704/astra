@@ -1,8 +1,14 @@
 """Fetch golden reference values from JPL Horizons (network) and write them to JSON.
 
-Usage:  make golden      (then REVIEW THE DIFF before committing)
+Usage:  make golden                    (all files; then REVIEW THE DIFF before committing)
+        uv run python scripts/make_golden.py --only rts events
 
-Writes tests/science/golden/jupiter_radec.json: geocentric astrometric RA/Dec of the Jupiter
+Generators (each writes JSON under tests/science/golden/):
+  jupiter    jupiter_radec.json (M1; documented below)
+  positions  planets_radec, planets_altaz_chennai, planet_magnitudes, moon_illumination
+The M2 generators live in scripts/golden/ and share golden/horizons.py.
+
+jupiter_radec.json: geocentric astrometric RA/Dec of the Jupiter
 system barycentre at 6 fixed UTC instants in 2026-2027.
 
 Choices, and why:
@@ -15,6 +21,7 @@ Choices, and why:
   because a TDB/UTC mix-up (69 s) would shift Jupiter by up to ~0.5 arcsec.
 """
 
+import argparse
 import json
 import sys
 from datetime import UTC, datetime
@@ -22,6 +29,9 @@ from importlib.metadata import version
 from pathlib import Path
 
 from astroquery.jplhorizons import Horizons
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from golden import positions
 
 OUT = Path(__file__).resolve().parents[1] / "tests/science/golden/jupiter_radec.json"
 TARGET_ID = "5"
@@ -89,7 +99,7 @@ def fetch_one(instant: str) -> tuple[dict[str, object], dict[str, str], str]:
     )
 
 
-def main() -> int:
+def generate_jupiter() -> None:
     rows, headers, urls = [], [], []
     for instant in INSTANTS_UTC:
         row, header, url = fetch_one(instant)
@@ -126,7 +136,21 @@ def main() -> int:
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(golden, indent=2) + "\n")
-    print(f"Wrote {OUT}. Review the diff before committing.")
+    print(f"Wrote {OUT}.")
+
+
+GENERATORS = {
+    "jupiter": generate_jupiter,
+    "positions": positions.generate,
+}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--only", nargs="+", choices=sorted(GENERATORS), default=list(GENERATORS))
+    for name in parser.parse_args().only:
+        GENERATORS[name]()
+    print("Review the diff before committing: git diff backend/tests/science/golden/")
     return 0
 
 
