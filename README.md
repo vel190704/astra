@@ -21,6 +21,19 @@ make dev          # Postgres in Docker + API on :8000 + web on :5173, with reloa
 Open <http://127.0.0.1:5173>. API docs: <http://127.0.0.1:8000/api/v1/docs>.
 Health: `curl 127.0.0.1:8000/api/v1/health`.
 
+The **Dashboard** shows tonight at the default location: local/UTC clock, Sun and twilight
+timeline, Moon phase and rise/set, planets (alt/az now, rise/transit/set, magnitude,
+constellation, "visible tonight"), and the next 30 days of events. `?fmt=dec` switches angles
+to decimal; `?loc=<location id>` picks another saved location. The same data comes from
+`GET /api/v1/sky/summary`, `/sky/planets` and `/sky/events`; each response's `meta` states its
+frame, refraction and UT1 source (ADR-012).
+
+Keep the Earth-orientation data fresh. Every card shows "IERS: measured to <date>, predicted
+to <date>": the last day with a measured UT1−UTC value and the end of the IERS predictions.
+`/health` counts staleness from the **measured** date (`iers_data_date`), not the file's
+release or the prediction end; when that is more than 90 days ago it warns. Then run `cd backend && uv lock --upgrade-package astropy-iers-data && uv sync`, then
+`make golden` and review the diff.
+
 ### Database port: 5433
 
 The Docker Postgres is published on **`127.0.0.1:5433`**, not the default 5432, so it can run
@@ -53,5 +66,5 @@ CI uses the same port. To change it, change all of them.
 backend/   uv project: src/astra_science (pure astronomy), src/astra_api (FastAPI), migrations/, scripts/, tests/
 frontend/  Vite + React + TypeScript; src/api/ is generated from the OpenAPI spec
 data/      git-ignored: ephemeris/, later blobs/, catalogue/, cache/
-docs/      plan, ADRs, science sources
+docs/      plan, ADRs, science sources, upstream/ (reports for upstream libraries)
 ```

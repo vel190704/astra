@@ -1,0 +1,267 @@
+{
+  "generated_by": "backend/scripts/make_golden.py",
+  "retrieved_at_utc": "2026-12-06T05:19:12Z",
+  "software": {
+    "astroquery": "0.4.11",
+    "astropy": "7.2.4",
+    "astropy-iers-data": "0.2026.11.23.0.35.53"
+  },
+  "data_class": "catalogue",
+  "description": "Sun/Moon rise and set and twilight at Chennai, 6 nights",
+  "method": "sun_moon_rts_twilight_chennai.json: rise/set and twilight crossings for 6 nights at Chennai.\n\nMethod: Horizons topocentric AIRLESS elevation (quantity 4; plus quantity 13, angular\ndiameter, for the Moon) sampled every minute across one \"night\" window, then each threshold\ncrossing is located with a cubic through the 4 surrounding samples (~0.1 s precision).\n\nThe night of date D runs from local mean solar noon on D to the next mean noon\n(mean noon = 12:00 UTC - lon/15 h), the same rule as ``astra_science.timescales``.\n\nThresholds (USNO conventions, https://aa.usno.navy.mil/faq/RST_defs):\n- Sun rise/set: centre at -0.8333 deg (16' semi-diameter + 34' refraction).\n- Civil / nautical / astronomical twilight: centre at -6 / -12 / -18 deg.\n- Moon rise/set: upper limb at -34' (topocentric, so parallax is included), i.e.\n  centre elevation + semi-diameter (= quantity 13 / 2) = -0.5667 deg.\n",
+  "site": {
+    "lon_deg": 80.2707,
+    "lat_deg": 13.0827,
+    "elevation_m": 6.0
+  },
+  "thresholds_deg": {
+    "sun": -0.8333333333333334,
+    "civil": -6.0,
+    "nautical": -12.0,
+    "astronomical": -18.0,
+    "moon_upper_limb": -0.5666666666666667
+  },
+  "tolerance_s": 5.0,
+  "query": {
+    "service": "JPL Horizons API",
+    "quantities": "4 (Sun), 4,13 (Moon)",
+    "step": "1m",
+    "refraction": "AIRLESS",
+    "urls": [
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%274%27&COMMAND=%2210%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=coord%40399&COORD_TYPE=GEODETIC&SITE_COORD=%2780.2707%2C13.0827%2C0.006%27&START_TIME=%222026-01-15+06%3A36%22&STOP_TIME=%222026-01-16+06%3A41%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%274%2C13%27&COMMAND=%22301%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=coord%40399&COORD_TYPE=GEODETIC&SITE_COORD=%2780.2707%2C13.0827%2C0.006%27&START_TIME=%222026-01-15+06%3A36%22&STOP_TIME=%222026-01-16+06%3A41%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%274%27&COMMAND=%2210%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=coord%40399&COORD_TYPE=GEODETIC&SITE_COORD=%2780.2707%2C13.0827%2C0.006%27&START_TIME=%222026-04-15+06%3A36%22&STOP_TIME=%222026-04-16+06%3A41%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%274%2C13%27&COMMAND=%22301%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=coord%40399&COORD_TYPE=GEODETIC&SITE_COORD=%2780.2707%2C13.0827%2C0.006%27&START_TIME=%222026-04-15+06%3A36%22&STOP_TIME=%222026-04-16+06%3A41%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%274%27&COMMAND=%2210%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=coord%40399&COORD_TYPE=GEODETIC&SITE_COORD=%2780.2707%2C13.0827%2C0.006%27&START_TIME=%222026-08-15+06%3A36%22&STOP_TIME=%222026-08-16+06%3A41%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%274%2C13%27&COMMAND=%22301%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=coord%40399&COORD_TYPE=GEODETIC&SITE_COORD=%2780.2707%2C13.0827%2C0.006%27&START_TIME=%222026-08-15+06%3A36%22&STOP_TIME=%222026-08-16+06%3A41%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%274%27&COMMAND=%2210%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=coord%40399&COORD_TYPE=GEODETIC&SITE_COORD=%2780.2707%2C13.0827%2C0.006%27&START_TIME=%222026-11-15+06%3A36%22&STOP_TIME=%222026-11-16+06%3A41%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%274%2C13%27&COMMAND=%22301%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=coord%40399&COORD_TYPE=GEODETIC&SITE_COORD=%2780.2707%2C13.0827%2C0.006%27&START_TIME=%222026-11-15+06%3A36%22&STOP_TIME=%222026-11-16+06%3A41%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%274%27&COMMAND=%2210%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=coord%40399&COORD_TYPE=GEODETIC&SITE_COORD=%2780.2707%2C13.0827%2C0.006%27&START_TIME=%222027-03-15+06%3A36%22&STOP_TIME=%222027-03-16+06%3A41%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%274%2C13%27&COMMAND=%22301%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=coord%40399&COORD_TYPE=GEODETIC&SITE_COORD=%2780.2707%2C13.0827%2C0.006%27&START_TIME=%222027-03-15+06%3A36%22&STOP_TIME=%222027-03-16+06%3A41%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%274%27&COMMAND=%2210%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=coord%40399&COORD_TYPE=GEODETIC&SITE_COORD=%2780.2707%2C13.0827%2C0.006%27&START_TIME=%222027-09-15+06%3A36%22&STOP_TIME=%222027-09-16+06%3A41%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%274%2C13%27&COMMAND=%22301%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=coord%40399&COORD_TYPE=GEODETIC&SITE_COORD=%2780.2707%2C13.0827%2C0.006%27&START_TIME=%222027-09-15+06%3A36%22&STOP_TIME=%222027-09-16+06%3A41%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO"
+    ]
+  },
+  "rows": [
+    {
+      "night_date": "2026-01-15",
+      "window_start_utc": "2026-01-15T06:38:55.032Z",
+      "window_end_utc": "2026-01-16T06:38:55.032Z",
+      "events": {
+        "sunrise": [
+          "2026-01-16T01:05:16.078Z"
+        ],
+        "sunset": [
+          "2026-01-15T12:31:26.637Z"
+        ],
+        "civil_dawn": [
+          "2026-01-16T00:42:34.545Z"
+        ],
+        "civil_dusk": [
+          "2026-01-15T12:54:09.400Z"
+        ],
+        "nautical_dawn": [
+          "2026-01-16T00:16:25.042Z"
+        ],
+        "nautical_dusk": [
+          "2026-01-15T13:20:20.131Z"
+        ],
+        "astronomical_dawn": [
+          "2026-01-15T23:50:25.262Z"
+        ],
+        "astronomical_dusk": [
+          "2026-01-15T13:46:20.962Z"
+        ],
+        "moonrise": [
+          "2026-01-15T22:57:13.827Z"
+        ],
+        "moonset": [
+          "2026-01-15T09:31:24.253Z"
+        ]
+      }
+    },
+    {
+      "night_date": "2026-04-15",
+      "window_start_utc": "2026-04-15T06:38:55.032Z",
+      "window_end_utc": "2026-04-16T06:38:55.032Z",
+      "events": {
+        "sunrise": [
+          "2026-04-16T00:25:52.968Z"
+        ],
+        "sunset": [
+          "2026-04-15T12:51:39.819Z"
+        ],
+        "civil_dawn": [
+          "2026-04-16T00:04:15.911Z"
+        ],
+        "civil_dusk": [
+          "2026-04-15T13:13:16.755Z"
+        ],
+        "nautical_dawn": [
+          "2026-04-15T23:39:01.605Z"
+        ],
+        "nautical_dusk": [
+          "2026-04-15T13:38:30.924Z"
+        ],
+        "astronomical_dawn": [
+          "2026-04-15T23:13:36.278Z"
+        ],
+        "astronomical_dusk": [
+          "2026-04-15T14:03:56.115Z"
+        ],
+        "moonrise": [
+          "2026-04-15T23:15:06.954Z"
+        ],
+        "moonset": [
+          "2026-04-15T10:55:07.290Z"
+        ]
+      }
+    },
+    {
+      "night_date": "2026-08-15",
+      "window_start_utc": "2026-08-15T06:38:55.032Z",
+      "window_end_utc": "2026-08-16T06:38:55.032Z",
+      "events": {
+        "sunrise": [
+          "2026-08-16T00:26:43.387Z"
+        ],
+        "sunset": [
+          "2026-08-15T13:00:09.872Z"
+        ],
+        "civil_dawn": [
+          "2026-08-16T00:04:45.168Z"
+        ],
+        "civil_dusk": [
+          "2026-08-15T13:22:08.414Z"
+        ],
+        "nautical_dawn": [
+          "2026-08-15T23:39:02.652Z"
+        ],
+        "nautical_dusk": [
+          "2026-08-15T13:47:51.275Z"
+        ],
+        "astronomical_dawn": [
+          "2026-08-15T23:13:04.075Z"
+        ],
+        "astronomical_dusk": [
+          "2026-08-15T14:13:50.166Z"
+        ],
+        "moonrise": [
+          "2026-08-16T03:28:23.131Z"
+        ],
+        "moonset": [
+          "2026-08-15T14:56:48.270Z"
+        ]
+      }
+    },
+    {
+      "night_date": "2026-11-15",
+      "window_start_utc": "2026-11-15T06:38:55.032Z",
+      "window_end_utc": "2026-11-16T06:38:55.032Z",
+      "events": {
+        "sunrise": [
+          "2026-11-16T00:38:01.570Z"
+        ],
+        "sunset": [
+          "2026-11-15T12:09:13.395Z"
+        ],
+        "civil_dawn": [
+          "2026-11-16T00:15:39.469Z"
+        ],
+        "civil_dusk": [
+          "2026-11-15T12:31:34.025Z"
+        ],
+        "nautical_dawn": [
+          "2026-11-15T23:49:51.145Z"
+        ],
+        "nautical_dusk": [
+          "2026-11-15T12:57:20.875Z"
+        ],
+        "astronomical_dawn": [
+          "2026-11-15T23:24:11.589Z"
+        ],
+        "astronomical_dusk": [
+          "2026-11-15T13:22:59.167Z"
+        ],
+        "moonrise": [
+          "2026-11-16T06:08:33.948Z"
+        ],
+        "moonset": [
+          "2026-11-15T17:05:00.480Z"
+        ]
+      }
+    },
+    {
+      "night_date": "2027-03-15",
+      "window_start_utc": "2027-03-15T06:38:55.032Z",
+      "window_end_utc": "2027-03-16T06:38:55.032Z",
+      "events": {
+        "sunrise": [
+          "2027-03-16T00:46:06.034Z"
+        ],
+        "sunset": [
+          "2027-03-15T12:49:20.593Z"
+        ],
+        "civil_dawn": [
+          "2027-03-16T00:24:53.271Z"
+        ],
+        "civil_dusk": [
+          "2027-03-15T13:10:34.096Z"
+        ],
+        "nautical_dawn": [
+          "2027-03-16T00:00:15.510Z"
+        ],
+        "nautical_dusk": [
+          "2027-03-15T13:35:12.599Z"
+        ],
+        "astronomical_dawn": [
+          "2027-03-15T23:35:37.220Z"
+        ],
+        "astronomical_dusk": [
+          "2027-03-15T13:59:51.524Z"
+        ],
+        "moonrise": [],
+        "moonset": [
+          "2027-03-15T19:17:53.088Z"
+        ]
+      }
+    },
+    {
+      "night_date": "2027-09-15",
+      "window_start_utc": "2027-09-15T06:38:55.032Z",
+      "window_end_utc": "2027-09-16T06:38:55.032Z",
+      "events": {
+        "sunrise": [
+          "2027-09-16T00:27:59.926Z"
+        ],
+        "sunset": [
+          "2027-09-15T12:40:23.957Z"
+        ],
+        "civil_dawn": [
+          "2027-09-16T00:06:44.215Z"
+        ],
+        "civil_dusk": [
+          "2027-09-15T13:01:39.297Z"
+        ],
+        "nautical_dawn": [
+          "2027-09-15T23:42:00.033Z"
+        ],
+        "nautical_dusk": [
+          "2027-09-15T13:26:23.112Z"
+        ],
+        "astronomical_dawn": [
+          "2027-09-15T23:17:11.751Z"
+        ],
+        "astronomical_dusk": [
+          "2027-09-15T13:51:11.085Z"
+        ],
+        "moonrise": [
+          "2027-09-15T12:13:06.805Z"
+        ],
+        "moonset": [
+          "2027-09-16T00:31:14.454Z"
+        ]
+      }
+    }
+  ]
+}

@@ -2,9 +2,10 @@
   "description": "Geocentric astrometric RA/Dec (ICRF) of the Jupiter system barycentre",
   "data_class": "catalogue",
   "generated_by": "backend/scripts/make_golden.py",
-  "retrieved_at_utc": "2026-11-29T03:21:06Z",
+  "retrieved_at_utc": "2026-12-06T05:17:18Z",
   "software": {
-    "astroquery": "0.4.11"
+    "astroquery": "0.4.11",
+    "astropy-iers-data": "0.2026.11.23.0.35.53"
   },
   "query": {
     "service": "JPL Horizons API",
@@ -30,7 +31,7 @@
     "Center-site name": "GEOCENTRIC",
     "Start time": "A.D. 2026-Jan-15 00:00:00.0000 UT",
     "Atmos refraction": "NO (AIRLESS)",
-    "EOP file": "eop.261127.p270223"
+    "EOP file": "eop.261204.p270302"
   },
   "quantity": "Astrometric RA/Dec w.r.t. the geocentre in the ICRF, compensated for down-leg light-time; no aberration, no light deflection, no refraction",
   "skyfield_equivalent": "earth.at(t).observe(eph['jupiter barycenter']).radec()",

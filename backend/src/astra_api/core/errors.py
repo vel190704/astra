@@ -80,6 +80,11 @@ class ConflictError(DomainError):
     type_slug = "conflict"
 
 
+class ServiceUnavailableError(DomainError):
+    status = 503
+    type_slug = "service-unavailable"
+
+
 def problem(
     status: int,
     detail: str | None = None,

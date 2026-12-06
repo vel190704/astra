@@ -65,6 +65,7 @@ Each row becomes an Architecture Decision Record in `docs/adr/` (about one page:
 | 009 | Sky map on canvas with d3-geo (stereographic projection); Plotly only for charts | Plotly is not built for a pannable planisphere with about 9,000 stars plus lines | WebGL is needed (more than \~100k objects) |
 | 010 | Single user, no auth, bound to 127.0.0.1 | Auth is cost with no benefit until someone else uses it | You expose it beyond your laptop |
 | 011 | `uv` for Python, `pnpm` for frontend, Python 3.12 | Fast and locked. 3.12 is the safe floor for Lightkurve, Astropy and NumPy 2 together. | Lightkurve supports 3.13 cleanly |
+| 012 | UT1 and polar motion from IERS `finals2000A.all` via `astropy-iers-data`; `meta.ut1_source` states the regime | Skyfield's built-in ΔT drifted 0.18 s (2.7″) from IERS | A runtime IERS refresh is needed |
 
 ## Repository layout
 
@@ -126,7 +127,7 @@ The engine is a set of plain functions that take explicit inputs (location, UTC 
 **Time**
 
 - API input and output use ISO-8601 UTC (`2026-11-29T14:30:00Z`). The UI converts to the location's IANA zone (`Asia/Kolkata`).
-- Skyfield's `Timescale` is built from its bundled leap-second and ΔT data, with network download turned off. Astropy IERS auto-download is off in tests and on (cached) in dev.
+- Skyfield's `Timescale` is built from the IERS `finals2000A.all` shipped in `astropy-iers-data` (UT1, leap seconds, polar motion), with no runtime download (ADR-012; Skyfield's built-in ΔT table was 0.18 s stale by late 2026). Astropy IERS auto-download is off in tests and on (cached) in dev.
 - Twilight thresholds: civil −6°, nautical −12°, astronomical −18° solar altitude. “Dark window” = Sun below −18° and, optionally, Moon below the horizon.
 
 **Ephemeris and coordinates**

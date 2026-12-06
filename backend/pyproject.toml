@@ -15,6 +15,7 @@ dependencies = [
     "skyfield>=1.49",
     "numpy>=2.0,<3",
     "astropy>=7.0,<8",
+    "astropy-iers-data>=0.2026.11.23",
 ]
 
 [dependency-groups]
@@ -26,6 +27,7 @@ dev = [
     "mypy>=1.13",
     "import-linter>=2.1",
     "pre-commit>=4.0",
+    "hypothesis>=6.120",
 ]
 golden = ["astroquery>=0.4.10"]
 
@@ -63,7 +65,7 @@ module = "astra_science.*"
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["skyfield.*", "jplephem.*", "astroquery.*"]
+module = ["skyfield.*", "jplephem.*", "astroquery.*", "astropy_iers_data.*"]
 ignore_missing_imports = true
 
 # ---------------------------------------------------------------- pytest

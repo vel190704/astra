@@ -1,6 +1,25 @@
 {
   "components": {
     "schemas": {
+      "AltitudePoint": {
+        "properties": {
+          "alt_deg": {
+            "title": "Alt Deg",
+            "type": "number"
+          },
+          "utc": {
+            "format": "date-time",
+            "title": "Utc",
+            "type": "string"
+          }
+        },
+        "required": [
+          "utc",
+          "alt_deg"
+        ],
+        "title": "AltitudePoint",
+        "type": "object"
+      },
       "DatabaseStatus": {
         "properties": {
           "error": {
@@ -23,6 +42,46 @@
           "ok"
         ],
         "title": "DatabaseStatus",
+        "type": "object"
+      },
+      "EarthOrientationStatus": {
+        "description": "IERS data behind UT1 and polar motion (ADR-012).",
+        "properties": {
+          "age_days": {
+            "description": "Days from iers_data_date (last measured UT1) to today",
+            "title": "Age Days",
+            "type": "integer"
+          },
+          "iers_data_date": {
+            "description": "Last day with a measured UT1-UTC value",
+            "format": "date",
+            "title": "Iers Data Date",
+            "type": "string"
+          },
+          "predicted_until": {
+            "description": "Last day covered by IERS predictions",
+            "format": "date",
+            "title": "Predicted Until",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "stale": {
+            "description": "True when age_days > 90",
+            "title": "Stale",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "source",
+          "iers_data_date",
+          "predicted_until",
+          "age_days",
+          "stale"
+        ],
+        "title": "EarthOrientationStatus",
         "type": "object"
       },
       "EphemerisStatus": {
@@ -54,6 +113,16 @@
           "database": {
             "$ref": "#/components/schemas/DatabaseStatus"
           },
+          "earth_orientation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EarthOrientationStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "ephemeris": {
             "$ref": "#/components/schemas/EphemerisStatus"
           },
@@ -68,6 +137,13 @@
           "version": {
             "title": "Version",
             "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
           }
         },
         "required": [
@@ -77,6 +153,26 @@
           "ephemeris"
         ],
         "title": "Health",
+        "type": "object"
+      },
+      "Interval": {
+        "properties": {
+          "end_utc": {
+            "format": "date-time",
+            "title": "End Utc",
+            "type": "string"
+          },
+          "start_utc": {
+            "format": "date-time",
+            "title": "Start Utc",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_utc",
+          "end_utc"
+        ],
+        "title": "Interval",
         "type": "object"
       },
       "LocationCreate": {
@@ -350,6 +446,396 @@
         "title": "LocationUpdate",
         "type": "object"
       },
+      "Magnitude": {
+        "properties": {
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "phase_angle_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phase Angle Deg"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why v_mag is null, if it is",
+            "title": "Reason"
+          },
+          "v_mag": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "V Mag"
+          }
+        },
+        "required": [
+          "v_mag",
+          "model",
+          "reason",
+          "phase_angle_deg"
+        ],
+        "title": "Magnitude",
+        "type": "object"
+      },
+      "Meta": {
+        "description": "Provenance of every value in ``data`` (ADR-007, ADR-012).",
+        "properties": {
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "data_class": {
+            "const": "derived",
+            "default": "derived",
+            "title": "Data Class",
+            "type": "string"
+          },
+          "ephemeris": {
+            "title": "Ephemeris",
+            "type": "string"
+          },
+          "frame": {
+            "title": "Frame",
+            "type": "string"
+          },
+          "iers_data_date": {
+            "description": "Last day with a measured UT1-UTC value",
+            "format": "date",
+            "title": "Iers Data Date",
+            "type": "string"
+          },
+          "iers_predicted_until": {
+            "description": "Last day covered by IERS predictions",
+            "format": "date",
+            "title": "Iers Predicted Until",
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/MetaLocation"
+          },
+          "refraction": {
+            "description": "none | standard(10C,1010mbar)",
+            "title": "Refraction",
+            "type": "string"
+          },
+          "software": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Software",
+            "type": "object"
+          },
+          "ut1_source": {
+            "description": "Earth-rotation data behind topocentric values (worst case in the range)",
+            "enum": [
+              "iers-final",
+              "iers-predicted",
+              "skyfield-extrapolated"
+            ],
+            "title": "Ut1 Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "computed_at",
+          "location",
+          "ephemeris",
+          "frame",
+          "refraction",
+          "ut1_source",
+          "iers_data_date",
+          "iers_predicted_until",
+          "software"
+        ],
+        "title": "Meta",
+        "type": "object"
+      },
+      "MetaLocation": {
+        "properties": {
+          "elevation_m": {
+            "title": "Elevation M",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lat_deg": {
+            "title": "Lat Deg",
+            "type": "number"
+          },
+          "lon_deg": {
+            "title": "Lon Deg",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "lat_deg",
+          "lon_deg",
+          "elevation_m"
+        ],
+        "title": "MetaLocation",
+        "type": "object"
+      },
+      "MoonNight": {
+        "properties": {
+          "elongation_deg": {
+            "description": "Moon-Sun ecliptic longitude, 0 new, 180 full",
+            "title": "Elongation Deg",
+            "type": "number"
+          },
+          "illumination_pct": {
+            "description": "Geocentric illuminated fraction x 100",
+            "title": "Illumination Pct",
+            "type": "number"
+          },
+          "phase_at_utc": {
+            "description": "Instant of the phase values (local midnight)",
+            "format": "date-time",
+            "title": "Phase At Utc",
+            "type": "string"
+          },
+          "phase_name": {
+            "title": "Phase Name",
+            "type": "string"
+          },
+          "rise_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rise Utc"
+          },
+          "set_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Utc"
+          },
+          "transit_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transit Utc"
+          },
+          "waxing": {
+            "title": "Waxing",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rise_utc",
+          "transit_utc",
+          "set_utc",
+          "phase_at_utc",
+          "illumination_pct",
+          "elongation_deg",
+          "phase_name",
+          "waxing"
+        ],
+        "title": "MoonNight",
+        "type": "object"
+      },
+      "PlanetRow": {
+        "properties": {
+          "alt_deg": {
+            "description": "Topocentric apparent altitude; refraction per meta",
+            "title": "Alt Deg",
+            "type": "number"
+          },
+          "always_up": {
+            "title": "Always Up",
+            "type": "boolean"
+          },
+          "apparent_dec_deg": {
+            "description": "Apparent Dec of date, topocentric",
+            "title": "Apparent Dec Deg",
+            "type": "number"
+          },
+          "apparent_ra_deg": {
+            "description": "Apparent RA of date, topocentric",
+            "title": "Apparent Ra Deg",
+            "type": "number"
+          },
+          "az_deg": {
+            "description": "Azimuth from north through east",
+            "title": "Az Deg",
+            "type": "number"
+          },
+          "constellation": {
+            "description": "IAU abbreviation (Roman 1987 boundaries)",
+            "title": "Constellation",
+            "type": "string"
+          },
+          "dec_deg": {
+            "description": "Astrometric Dec, ICRS (J2000 axes), geocentric",
+            "title": "Dec Deg",
+            "type": "number"
+          },
+          "distance_au": {
+            "title": "Distance Au",
+            "type": "number"
+          },
+          "elongation_deg": {
+            "description": "Geocentric angular distance from the Sun",
+            "title": "Elongation Deg",
+            "type": "number"
+          },
+          "ephemeris_body": {
+            "description": "DE440s target (barycentre for Mars-Neptune)",
+            "title": "Ephemeris Body",
+            "type": "string"
+          },
+          "magnitude": {
+            "$ref": "#/components/schemas/Magnitude"
+          },
+          "max_alt_dark_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Highest altitude during astronomical darkness (Sun <= -18 deg), 5-min samples",
+            "title": "Max Alt Dark Deg"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "never_up": {
+            "title": "Never Up",
+            "type": "boolean"
+          },
+          "ra_deg": {
+            "description": "Astrometric RA, ICRS (J2000 axes), geocentric",
+            "title": "Ra Deg",
+            "type": "number"
+          },
+          "rise_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rise Utc"
+          },
+          "set_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Utc"
+          },
+          "transit_alt_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transit Alt Deg"
+          },
+          "transit_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transit Utc"
+          },
+          "up_after_dark": {
+            "description": "Geometry only: reaches 10 deg during astronomical darkness tonight",
+            "title": "Up After Dark",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "ephemeris_body",
+          "ra_deg",
+          "dec_deg",
+          "apparent_ra_deg",
+          "apparent_dec_deg",
+          "alt_deg",
+          "az_deg",
+          "distance_au",
+          "elongation_deg",
+          "magnitude",
+          "constellation",
+          "rise_utc",
+          "transit_utc",
+          "set_utc",
+          "transit_alt_deg",
+          "always_up",
+          "never_up",
+          "max_alt_dark_deg",
+          "up_after_dark"
+        ],
+        "title": "PlanetRow",
+        "type": "object"
+      },
       "Problem": {
         "description": "RFC 9457 problem details. ``errors`` is present only on 422 validation failures.",
         "properties": {
@@ -408,6 +894,316 @@
           "status"
         ],
         "title": "Problem",
+        "type": "object"
+      },
+      "SkyEvent": {
+        "properties": {
+          "bodies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Bodies",
+            "type": "array"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Phase name, or east/west for elongations",
+            "title": "Detail"
+          },
+          "kind": {
+            "enum": [
+              "moon_phase",
+              "opposition",
+              "greatest_elongation",
+              "conjunction"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "utc": {
+            "format": "date-time",
+            "title": "Utc",
+            "type": "string"
+          },
+          "value_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Elongation or separation, where meaningful",
+            "title": "Value Deg"
+          }
+        },
+        "required": [
+          "kind",
+          "utc",
+          "bodies",
+          "value_deg",
+          "detail"
+        ],
+        "title": "SkyEvent",
+        "type": "object"
+      },
+      "SkyEvents": {
+        "properties": {
+          "conjunction_max_sep_deg": {
+            "title": "Conjunction Max Sep Deg",
+            "type": "number"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/SkyEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "from_utc": {
+            "format": "date-time",
+            "title": "From Utc",
+            "type": "string"
+          },
+          "to_utc": {
+            "format": "date-time",
+            "title": "To Utc",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_utc",
+          "to_utc",
+          "conjunction_max_sep_deg",
+          "events"
+        ],
+        "title": "SkyEvents",
+        "type": "object"
+      },
+      "SkyEventsResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SkyEvents"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "SkyEventsResponse",
+        "type": "object"
+      },
+      "SkyPlanets": {
+        "properties": {
+          "at_utc": {
+            "format": "date-time",
+            "title": "At Utc",
+            "type": "string"
+          },
+          "night_date": {
+            "format": "date",
+            "title": "Night Date",
+            "type": "string"
+          },
+          "planets": {
+            "items": {
+              "$ref": "#/components/schemas/PlanetRow"
+            },
+            "title": "Planets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "at_utc",
+          "night_date",
+          "planets"
+        ],
+        "title": "SkyPlanets",
+        "type": "object"
+      },
+      "SkyPlanetsResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SkyPlanets"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "SkyPlanetsResponse",
+        "type": "object"
+      },
+      "SkySummary": {
+        "properties": {
+          "dark_window": {
+            "description": "Sun below -18 deg",
+            "items": {
+              "$ref": "#/components/schemas/Interval"
+            },
+            "title": "Dark Window",
+            "type": "array"
+          },
+          "dark_window_moon_down": {
+            "description": "...and the Moon below horizon",
+            "items": {
+              "$ref": "#/components/schemas/Interval"
+            },
+            "title": "Dark Window Moon Down",
+            "type": "array"
+          },
+          "moon": {
+            "$ref": "#/components/schemas/MoonNight"
+          },
+          "night_date": {
+            "format": "date",
+            "title": "Night Date",
+            "type": "string"
+          },
+          "sun": {
+            "$ref": "#/components/schemas/SunNight"
+          },
+          "window_end_utc": {
+            "format": "date-time",
+            "title": "Window End Utc",
+            "type": "string"
+          },
+          "window_start_utc": {
+            "description": "Local mean noon on night_date",
+            "format": "date-time",
+            "title": "Window Start Utc",
+            "type": "string"
+          }
+        },
+        "required": [
+          "night_date",
+          "window_start_utc",
+          "window_end_utc",
+          "sun",
+          "moon",
+          "dark_window",
+          "dark_window_moon_down"
+        ],
+        "title": "SkySummary",
+        "type": "object"
+      },
+      "SkySummaryResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SkySummary"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "SkySummaryResponse",
+        "type": "object"
+      },
+      "SunNight": {
+        "properties": {
+          "altitude_curve": {
+            "description": "Sun altitude every 5 min, 1 h before sunset to 1 h after sunrise",
+            "items": {
+              "$ref": "#/components/schemas/AltitudePoint"
+            },
+            "title": "Altitude Curve",
+            "type": "array"
+          },
+          "astronomical": {
+            "$ref": "#/components/schemas/TwilightPair"
+          },
+          "civil": {
+            "$ref": "#/components/schemas/TwilightPair"
+          },
+          "nautical": {
+            "$ref": "#/components/schemas/TwilightPair"
+          },
+          "sunrise_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sunrise Utc"
+          },
+          "sunset_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sunset Utc"
+          }
+        },
+        "required": [
+          "sunset_utc",
+          "sunrise_utc",
+          "civil",
+          "nautical",
+          "astronomical",
+          "altitude_curve"
+        ],
+        "title": "SunNight",
+        "type": "object"
+      },
+      "TwilightPair": {
+        "properties": {
+          "dawn_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dawn Utc"
+          },
+          "dusk_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dusk Utc"
+          }
+        },
+        "required": [
+          "dusk_utc",
+          "dawn_utc"
+        ],
+        "title": "TwilightPair",
         "type": "object"
       },
       "ValidationIssue": {
@@ -771,6 +1567,330 @@
         "summary": "Update Location",
         "tags": [
           "locations"
+        ]
+      }
+    },
+    "/api/v1/sky/events": {
+      "get": {
+        "operationId": "getSkyEvents",
+        "parameters": [
+          {
+            "description": "Saved location; default location if omitted",
+            "in": "query",
+            "name": "location_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Saved location; default location if omitted",
+              "title": "Location Id"
+            }
+          },
+          {
+            "description": "Default: now",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: now",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Default: from + 30 days; max 400",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: from + 30 days; max 400",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkyEventsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Sky Events",
+        "tags": [
+          "sky"
+        ]
+      }
+    },
+    "/api/v1/sky/planets": {
+      "get": {
+        "operationId": "getSkyPlanets",
+        "parameters": [
+          {
+            "description": "Saved location; default location if omitted",
+            "in": "query",
+            "name": "location_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Saved location; default location if omitted",
+              "title": "Location Id"
+            }
+          },
+          {
+            "description": "UTC instant; default: now",
+            "in": "query",
+            "name": "at",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "UTC instant; default: now",
+              "title": "At"
+            }
+          },
+          {
+            "description": "Refraction for alt/az: standard (10 C, 1010 mbar)",
+            "in": "query",
+            "name": "refraction",
+            "required": false,
+            "schema": {
+              "default": "standard",
+              "description": "Refraction for alt/az: standard (10 C, 1010 mbar)",
+              "enum": [
+                "standard",
+                "none"
+              ],
+              "title": "Refraction",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkyPlanetsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Sky Planets",
+        "tags": [
+          "sky"
+        ]
+      }
+    },
+    "/api/v1/sky/summary": {
+      "get": {
+        "operationId": "getSkySummary",
+        "parameters": [
+          {
+            "description": "Saved location; default location if omitted",
+            "in": "query",
+            "name": "location_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Saved location; default location if omitted",
+              "title": "Location Id"
+            }
+          },
+          {
+            "description": "Local date of the evening; default: tonight",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Local date of the evening; default: tonight",
+              "title": "Date"
+            }
+          },
+          {
+            "description": "Refraction for alt/az: standard (10 C, 1010 mbar)",
+            "in": "query",
+            "name": "refraction",
+            "required": false,
+            "schema": {
+              "default": "standard",
+              "description": "Refraction for alt/az: standard (10 C, 1010 mbar)",
+              "enum": [
+                "standard",
+                "none"
+              ],
+              "title": "Refraction",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkySummaryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Sky Summary",
+        "tags": [
+          "sky"
         ]
       }
     }

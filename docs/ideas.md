@@ -8,3 +8,8 @@
 - **httpx2 for TestClient**: Starlette now warns that `httpx` with `starlette.testclient` is
   deprecated. Switch when it stops being a warning.
 - **Dependabot (weekly)**: PLAN.md's mitigation for numpy/astropy/lightkurve drift; add with CI as the gate.
+- **Meteor showers in /sky/events** (PLAN.md lists a static IMO-sourced table for v0.1 events;
+  not in the M2 prompt). Needs the IMO calendar's licence checked and a source row in
+  docs/science/sources.md.
+- **Mars magnitude beyond alpha 50 deg** (M&H 2018 Eq. 7) is implemented but only reachable from
+  non-geocentric vantage points; untested against Horizons.

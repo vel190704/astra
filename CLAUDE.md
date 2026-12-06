@@ -33,6 +33,7 @@ M2 — Sky engine + Dashboard  <!-- update this line when a milestone's exit cri
 - Small commits (~300 lines max), each leaving `make lint types test` green.
 - Ask before adding a dependency, a service, or a new top-level folder.
 - Tests never hit the network unless marked `@pytest.mark.network`.
+- Never kill or restart processes you did not start. If a port is busy, use another port (8001/5174).
 - Never commit `data/`, `.env`, `.bsp`, FITS or files over 5 MB.
 - End each task with: what changed, how to run it, and what I should verify by hand.
 

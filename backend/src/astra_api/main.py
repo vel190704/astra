@@ -14,6 +14,8 @@ from astra_api.core.errors import install_error_handlers, use_problem_media_type
 from astra_api.core.logging import RequestIdMiddleware, configure_logging
 from astra_api.modules.health.router import router as health_router
 from astra_api.modules.locations.router import router as locations_router
+from astra_api.modules.sky.router import router as sky_router
+from astra_science.coordinates import load_constellation_map
 from astra_science.ephemeris import EphemerisNotFoundError, load_ephemeris
 
 API_PREFIX = "/api/v1"
@@ -25,6 +27,7 @@ def build_api_router() -> APIRouter:
     router = APIRouter(prefix=API_PREFIX)
     router.include_router(health_router)
     router.include_router(locations_router)
+    router.include_router(sky_router)
     return router
 
 
@@ -35,10 +38,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.settings = settings
+        app.state.constellation_map = load_constellation_map()
         try:
             app.state.ephemeris = load_ephemeris(settings.ephemeris_dir)
         except EphemerisNotFoundError as exc:
-            # Start anyway so /health can report it; sky endpoints will need it (M2).
+            # Start anyway so /health can report it; sky endpoints answer 503.
             log.warning("ephemeris_missing", detail=str(exc))
         log.info("startup", version=APP_VERSION, ephemeris=app.state.ephemeris is not None)
         yield
@@ -54,6 +58,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.ephemeris = None
+    app.state.constellation_map = None
     # The engine connects lazily, so creating it here needs no database.
     app.state.sessionmaker = make_sessionmaker(make_engine(settings.database_url))
     app.add_middleware(RequestIdMiddleware)

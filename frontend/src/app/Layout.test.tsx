@@ -1,11 +1,21 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NAV_ITEMS } from "./nav";
+import { makeQueryClient } from "./queryClient";
 import { routes } from "./routes";
 
+// Pages that fetch data stay in their loading state: this test is about navigation.
+beforeEach(() => vi.stubGlobal("fetch", () => new Promise<Response>(() => {})));
+afterEach(() => vi.unstubAllGlobals());
+
 function renderAt(path: string) {
-  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />);
+  render(
+    <QueryClientProvider client={makeQueryClient()}>
+      <RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />
+    </QueryClientProvider>,
+  );
 }
 
 describe("Layout", () => {

@@ -39,3 +39,11 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
   }
   return result.data as T;
 }
+
+export type SkySummaryResponse = components["schemas"]["SkySummaryResponse"];
+export type SkyPlanetsResponse = components["schemas"]["SkyPlanetsResponse"];
+export type SkyEventsResponse = components["schemas"]["SkyEventsResponse"];
+export type SkyMeta = components["schemas"]["Meta"];
+export type PlanetRow = components["schemas"]["PlanetRow"];
+export type SkyEvent = components["schemas"]["SkyEvent"];
+export type AltitudePoint = components["schemas"]["AltitudePoint"];

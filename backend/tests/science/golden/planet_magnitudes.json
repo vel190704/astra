@@ -1,0 +1,338 @@
+{
+  "generated_by": "backend/scripts/make_golden.py",
+  "retrieved_at_utc": "2026-12-06T05:29:40Z",
+  "software": {
+    "astroquery": "0.4.11",
+    "astropy": "7.2.4",
+    "astropy-iers-data": "0.2026.11.23.0.35.53"
+  },
+  "data_class": "catalogue",
+  "description": "Apparent visual magnitude of the planets (centres), geocentric",
+  "quantity": "Horizons quantity 9 (APmag; Mallama & Hilton 2018 for planets)",
+  "skyfield_equivalent": "magnitudelib.planetary_magnitude(earth.at(t).observe(body))",
+  "tolerance_mag": 0.05,
+  "query": {
+    "service": "JPL Horizons API",
+    "location": "500",
+    "targets": [
+      "199",
+      "299",
+      "499",
+      "599",
+      "699",
+      "799",
+      "899"
+    ],
+    "quantities": "9",
+    "extra_precision": true,
+    "time_scale": "UTC (Horizons 'UT', JDUT column)",
+    "urls": [
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22199%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-01-15+00%3A00%22&STOP_TIME=%222026-01-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22199%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-04-15+00%3A00%22&STOP_TIME=%222026-04-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22199%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-08-15+00%3A00%22&STOP_TIME=%222026-08-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22199%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-11-15+00%3A00%22&STOP_TIME=%222026-11-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22199%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-03-15+00%3A00%22&STOP_TIME=%222027-03-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22199%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-09-15+00%3A00%22&STOP_TIME=%222027-09-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22299%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-01-15+00%3A00%22&STOP_TIME=%222026-01-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22299%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-04-15+00%3A00%22&STOP_TIME=%222026-04-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22299%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-08-15+00%3A00%22&STOP_TIME=%222026-08-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22299%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-11-15+00%3A00%22&STOP_TIME=%222026-11-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22299%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-03-15+00%3A00%22&STOP_TIME=%222027-03-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22299%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-09-15+00%3A00%22&STOP_TIME=%222027-09-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22499%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-01-15+00%3A00%22&STOP_TIME=%222026-01-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22499%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-04-15+00%3A00%22&STOP_TIME=%222026-04-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22499%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-08-15+00%3A00%22&STOP_TIME=%222026-08-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22499%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-11-15+00%3A00%22&STOP_TIME=%222026-11-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22499%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-03-15+00%3A00%22&STOP_TIME=%222027-03-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22499%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-09-15+00%3A00%22&STOP_TIME=%222027-09-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22599%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-01-15+00%3A00%22&STOP_TIME=%222026-01-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22599%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-04-15+00%3A00%22&STOP_TIME=%222026-04-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22599%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-08-15+00%3A00%22&STOP_TIME=%222026-08-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22599%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-11-15+00%3A00%22&STOP_TIME=%222026-11-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22599%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-03-15+00%3A00%22&STOP_TIME=%222027-03-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22599%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-09-15+00%3A00%22&STOP_TIME=%222027-09-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22699%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-01-15+00%3A00%22&STOP_TIME=%222026-01-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22699%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-04-15+00%3A00%22&STOP_TIME=%222026-04-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22699%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-08-15+00%3A00%22&STOP_TIME=%222026-08-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22699%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-11-15+00%3A00%22&STOP_TIME=%222026-11-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22699%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-03-15+00%3A00%22&STOP_TIME=%222027-03-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22699%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-09-15+00%3A00%22&STOP_TIME=%222027-09-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22799%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-01-15+00%3A00%22&STOP_TIME=%222026-01-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22799%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-04-15+00%3A00%22&STOP_TIME=%222026-04-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22799%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-08-15+00%3A00%22&STOP_TIME=%222026-08-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22799%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-11-15+00%3A00%22&STOP_TIME=%222026-11-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22799%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-03-15+00%3A00%22&STOP_TIME=%222027-03-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22799%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-09-15+00%3A00%22&STOP_TIME=%222027-09-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22899%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-01-15+00%3A00%22&STOP_TIME=%222026-01-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22899%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-04-15+00%3A00%22&STOP_TIME=%222026-04-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22899%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-08-15+00%3A00%22&STOP_TIME=%222026-08-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22899%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222026-11-15+00%3A00%22&STOP_TIME=%222026-11-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22899%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-03-15+00%3A00%22&STOP_TIME=%222027-03-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO",
+      "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&EPHEM_TYPE=OBSERVER&QUANTITIES=%279%27&COMMAND=%22899%22&SOLAR_ELONG=%220%2C180%22&LHA_CUTOFF=0&CSV_FORMAT=YES&CAL_FORMAT=BOTH&ANG_FORMAT=DEG&APPARENT=AIRLESS&REF_SYSTEM=ICRF&EXTRA_PREC=YES&CENTER=%27500%27&START_TIME=%222027-09-15+00%3A00%22&STOP_TIME=%222027-09-15+00%3A01%22&STEP_SIZE=%221m%22&SKIP_DAYLT=NO"
+    ]
+  },
+  "horizons_header": {
+    "Target body name": "Mercury (199) {source: DE441}",
+    "Center body name": "Earth (399) {source: DE441}",
+    "Center-site name": "GEOCENTRIC",
+    "Start time": "A.D. 2026-Jan-15 00:00:00.0000 UT",
+    "Step-size": "1 minutes",
+    "Center geodetic": "0.0, 0.0, -6378.137 {E-lon(deg),Lat(deg),Alt(km)}",
+    "Atmos refraction": "NO (AIRLESS)",
+    "EOP file": "eop.261204.p270302"
+  },
+  "rows": [
+    {
+      "body": "mercury",
+      "skyfield_key": "mercury",
+      "utc": "2026-01-15T00:00:00Z",
+      "v_mag": -1.043
+    },
+    {
+      "body": "mercury",
+      "skyfield_key": "mercury",
+      "utc": "2026-04-15T00:00:00Z",
+      "v_mag": 0.043
+    },
+    {
+      "body": "mercury",
+      "skyfield_key": "mercury",
+      "utc": "2026-08-15T00:00:00Z",
+      "v_mag": -1.226
+    },
+    {
+      "body": "mercury",
+      "skyfield_key": "mercury",
+      "utc": "2026-11-15T00:00:00Z",
+      "v_mag": 0.067
+    },
+    {
+      "body": "mercury",
+      "skyfield_key": "mercury",
+      "utc": "2027-03-15T00:00:00Z",
+      "v_mag": 0.284
+    },
+    {
+      "body": "mercury",
+      "skyfield_key": "mercury",
+      "utc": "2027-09-15T00:00:00Z",
+      "v_mag": 0.001
+    },
+    {
+      "body": "venus",
+      "skyfield_key": "venus",
+      "utc": "2026-01-15T00:00:00Z",
+      "v_mag": -3.908
+    },
+    {
+      "body": "venus",
+      "skyfield_key": "venus",
+      "utc": "2026-04-15T00:00:00Z",
+      "v_mag": -3.902
+    },
+    {
+      "body": "venus",
+      "skyfield_key": "venus",
+      "utc": "2026-08-15T00:00:00Z",
+      "v_mag": -4.428
+    },
+    {
+      "body": "venus",
+      "skyfield_key": "venus",
+      "utc": "2026-11-15T00:00:00Z",
+      "v_mag": -4.805
+    },
+    {
+      "body": "venus",
+      "skyfield_key": "venus",
+      "utc": "2027-03-15T00:00:00Z",
+      "v_mag": -4.005
+    },
+    {
+      "body": "venus",
+      "skyfield_key": "venus",
+      "utc": "2027-09-15T00:00:00Z",
+      "v_mag": -3.905
+    },
+    {
+      "body": "mars",
+      "skyfield_key": "mars barycenter",
+      "utc": "2026-01-15T00:00:00Z",
+      "v_mag": 1.063
+    },
+    {
+      "body": "mars",
+      "skyfield_key": "mars barycenter",
+      "utc": "2026-04-15T00:00:00Z",
+      "v_mag": 1.249
+    },
+    {
+      "body": "mars",
+      "skyfield_key": "mars barycenter",
+      "utc": "2026-08-15T00:00:00Z",
+      "v_mag": 1.241
+    },
+    {
+      "body": "mars",
+      "skyfield_key": "mars barycenter",
+      "utc": "2026-11-15T00:00:00Z",
+      "v_mag": 0.713
+    },
+    {
+      "body": "mars",
+      "skyfield_key": "mars barycenter",
+      "utc": "2027-03-15T00:00:00Z",
+      "v_mag": -0.771
+    },
+    {
+      "body": "mars",
+      "skyfield_key": "mars barycenter",
+      "utc": "2027-09-15T00:00:00Z",
+      "v_mag": 1.384
+    },
+    {
+      "body": "jupiter",
+      "skyfield_key": "jupiter barycenter",
+      "utc": "2026-01-15T00:00:00Z",
+      "v_mag": -2.672
+    },
+    {
+      "body": "jupiter",
+      "skyfield_key": "jupiter barycenter",
+      "utc": "2026-04-15T00:00:00Z",
+      "v_mag": -2.106
+    },
+    {
+      "body": "jupiter",
+      "skyfield_key": "jupiter barycenter",
+      "utc": "2026-08-15T00:00:00Z",
+      "v_mag": -1.786
+    },
+    {
+      "body": "jupiter",
+      "skyfield_key": "jupiter barycenter",
+      "utc": "2026-11-15T00:00:00Z",
+      "v_mag": -2.084
+    },
+    {
+      "body": "jupiter",
+      "skyfield_key": "jupiter barycenter",
+      "utc": "2027-03-15T00:00:00Z",
+      "v_mag": -2.453
+    },
+    {
+      "body": "jupiter",
+      "skyfield_key": "jupiter barycenter",
+      "utc": "2027-09-15T00:00:00Z",
+      "v_mag": -1.704
+    },
+    {
+      "body": "saturn",
+      "skyfield_key": "saturn barycenter",
+      "utc": "2026-01-15T00:00:00Z",
+      "v_mag": 1.025
+    },
+    {
+      "body": "saturn",
+      "skyfield_key": "saturn barycenter",
+      "utc": "2026-04-15T00:00:00Z",
+      "v_mag": 0.933
+    },
+    {
+      "body": "saturn",
+      "skyfield_key": "saturn barycenter",
+      "utc": "2026-08-15T00:00:00Z",
+      "v_mag": 0.56
+    },
+    {
+      "body": "saturn",
+      "skyfield_key": "saturn barycenter",
+      "utc": "2026-11-15T00:00:00Z",
+      "v_mag": 0.53
+    },
+    {
+      "body": "saturn",
+      "skyfield_key": "saturn barycenter",
+      "utc": "2027-03-15T00:00:00Z",
+      "v_mag": 0.762
+    },
+    {
+      "body": "saturn",
+      "skyfield_key": "saturn barycenter",
+      "utc": "2027-09-15T00:00:00Z",
+      "v_mag": 0.253
+    },
+    {
+      "body": "uranus",
+      "skyfield_key": "uranus barycenter",
+      "utc": "2026-01-15T00:00:00Z",
+      "v_mag": 5.666
+    },
+    {
+      "body": "uranus",
+      "skyfield_key": "uranus barycenter",
+      "utc": "2026-04-15T00:00:00Z",
+      "v_mag": 5.813
+    },
+    {
+      "body": "uranus",
+      "skyfield_key": "uranus barycenter",
+      "utc": "2026-08-15T00:00:00Z",
+      "v_mag": 5.739
+    },
+    {
+      "body": "uranus",
+      "skyfield_key": "uranus barycenter",
+      "utc": "2026-11-15T00:00:00Z",
+      "v_mag": 5.601
+    },
+    {
+      "body": "uranus",
+      "skyfield_key": "uranus barycenter",
+      "utc": "2027-03-15T00:00:00Z",
+      "v_mag": 5.747
+    },
+    {
+      "body": "uranus",
+      "skyfield_key": "uranus barycenter",
+      "utc": "2027-09-15T00:00:00Z",
+      "v_mag": 5.671
+    },
+    {
+      "body": "neptune",
+      "skyfield_key": "neptune barycenter",
+      "utc": "2026-01-15T00:00:00Z",
+      "v_mag": 7.784
+    },
+    {
+      "body": "neptune",
+      "skyfield_key": "neptune barycenter",
+      "utc": "2026-04-15T00:00:00Z",
+      "v_mag": 7.82
+    },
+    {
+      "body": "neptune",
+      "skyfield_key": "neptune barycenter",
+      "utc": "2026-08-15T00:00:00Z",
+      "v_mag": 7.698
+    },
+    {
+      "body": "neptune",
+      "skyfield_key": "neptune barycenter",
+      "utc": "2026-11-15T00:00:00Z",
+      "v_mag": 7.707
+    },
+    {
+      "body": "neptune",
+      "skyfield_key": "neptune barycenter",
+      "utc": "2027-03-15T00:00:00Z",
+      "v_mag": 7.823
+    },
+    {
+      "body": "neptune",
+      "skyfield_key": "neptune barycenter",
+      "utc": "2027-09-15T00:00:00Z",
+      "v_mag": 7.68
+    }
+  ]
+}
