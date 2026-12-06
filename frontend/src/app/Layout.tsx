@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from "react-router";
+import { SearchBox } from "../components/SearchBox";
 import { NAV_ITEMS } from "./nav";
 
 export function Layout() {
@@ -9,6 +10,7 @@ export function Layout() {
           <span className="text-lg font-semibold tracking-[0.3em] text-ink">ASTRA</span>
           <p className="mt-1 text-xs text-ink-dim">astronomical research platform</p>
         </div>
+        <SearchBox />
         <nav aria-label="Main" className="flex flex-col gap-0.5 px-2">
           {NAV_ITEMS.map((item) => (
             <NavLink
