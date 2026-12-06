@@ -24,8 +24,8 @@ class EarthOrientationStatus(BaseModel):
     source: str
     iers_data_date: date = Field(description="Last day with a measured UT1-UTC value")
     predicted_until: date = Field(description="Last day covered by IERS predictions")
-    age_days: int
-    stale: bool = Field(description=f"True when older than {IERS_STALE_DAYS} days")
+    age_days: int = Field(description="Days from iers_data_date (last measured UT1) to today")
+    stale: bool = Field(description=f"True when age_days > {IERS_STALE_DAYS}")
 
 
 class Health(BaseModel):

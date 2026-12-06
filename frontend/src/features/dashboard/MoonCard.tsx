@@ -2,6 +2,7 @@ import type { SkySummaryResponse } from "../../api/client";
 import { Card } from "./Card";
 import { formatTime } from "./format";
 import { moonLitPath } from "./geometry";
+import { NightTime } from "./NightTime";
 
 export function MoonCard({ summary, timeZone }: { summary: SkySummaryResponse; timeZone: string }) {
   const m = summary.data.moon;
@@ -29,11 +30,21 @@ export function MoonCard({ summary, timeZone }: { summary: SkySummaryResponse; t
           <dt className="text-ink-dim">Illuminated</dt>
           <dd>{m.illumination_pct.toFixed(1)} %</dd>
           <dt className="text-ink-dim">Rise</dt>
-          <dd>{formatTime(m.rise_utc, timeZone)}</dd>
+          <dd>
+            <NightTime iso={m.rise_utc} timeZone={timeZone} nightDate={summary.data.night_date} />
+          </dd>
           <dt className="text-ink-dim">Transit</dt>
-          <dd>{formatTime(m.transit_utc, timeZone)}</dd>
+          <dd>
+            <NightTime
+              iso={m.transit_utc}
+              timeZone={timeZone}
+              nightDate={summary.data.night_date}
+            />
+          </dd>
           <dt className="text-ink-dim">Set</dt>
-          <dd>{formatTime(m.set_utc, timeZone)}</dd>
+          <dd>
+            <NightTime iso={m.set_utc} timeZone={timeZone} nightDate={summary.data.night_date} />
+          </dd>
         </dl>
       </div>
       <p className="mt-2 text-[11px] text-ink-dim">

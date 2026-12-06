@@ -1,6 +1,6 @@
 """/sky endpoints: envelope, defaults, errors, caching, and end-to-end agreement with golden."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -95,7 +95,7 @@ def test_planets_alt_az_match_science(client: TestClient) -> None:
         assert 0 <= r["az_deg"] < 360
         assert r["magnitude"]["v_mag"] is not None
         assert len(r["constellation"]) == 3
-        assert isinstance(r["visible_tonight"], bool)
+        assert isinstance(r["up_after_dark"], bool)
     assert body["data"]["night_date"] == "2026-12-06"
 
 
@@ -155,3 +155,21 @@ def test_nightly_results_are_cached() -> None:
     assert service._summary(eph, obs, night, STANDARD_REFRACTION) is first
     other = service._summary(eph, obs, night, None)  # different settings -> different entry
     assert other is not first
+
+
+def test_default_night_rolls_over_at_sunrise(client: TestClient) -> None:
+    """Planets for an instant just before/after the morning sunrise belong to different nights."""
+    row = RTS["rows"][3]  # night of 2026-11-15; sunrise 2026-11-16 ~00:38 UTC
+    sunrise = utc(row["events"]["sunrise"][0])
+    before = _get(client, "planets", at=(sunrise - timedelta(seconds=10)).isoformat())
+    after = _get(client, "planets", at=(sunrise + timedelta(seconds=10)).isoformat())
+    assert before["data"]["night_date"] == "2026-11-15"
+    assert after["data"]["night_date"] == "2026-11-16"
+    eph = require_ephemeris()
+    site = service.Site(
+        id=before["meta"]["location"]["id"],
+        name="Chennai",
+        observer=Observer(13.0827, 80.2707, 6.0),
+    )
+    late = service.summary(eph, site, None, "standard", now=sunrise + timedelta(seconds=10))
+    assert late.data.night_date.isoformat() == "2026-11-16"

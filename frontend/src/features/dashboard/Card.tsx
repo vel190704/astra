@@ -35,7 +35,8 @@ export function MetaNote({ meta }: { meta: SkyMeta }) {
         : "UT1 extrapolated (beyond IERS predictions)";
   return (
     <p className="mt-3 text-[11px] text-ink-dim" title={meta.frame}>
-      {meta.ephemeris} · refraction {meta.refraction} · {ut1} · IERS data to {meta.iers_data_date}
+      {meta.ephemeris} · refraction {meta.refraction} · {ut1} · IERS: measured to{" "}
+      {meta.iers_data_date}, predicted to {meta.iers_predicted_until}
     </p>
   );
 }

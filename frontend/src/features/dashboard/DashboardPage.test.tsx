@@ -38,6 +38,7 @@ const meta: SkyMeta = {
   refraction: "standard(10C,1010mbar)",
   ut1_source: "iers-predicted",
   iers_data_date: "2026-11-12",
+  iers_predicted_until: "2027-11-19",
   software: { astra: "0.1.0" },
 };
 const pair = (dusk: string, dawn: string) => ({ dusk_utc: dusk, dawn_utc: dawn });
@@ -89,12 +90,12 @@ const planet = (p: Partial<PlanetRow>): PlanetRow => ({
   constellation: "Cet",
   rise_utc: "2026-12-06T08:00:00Z",
   transit_utc: "2026-12-06T14:10:00Z",
-  set_utc: "2026-12-06T20:20:00Z",
+  set_utc: "2026-12-06T20:20:00Z", // 01:50 IST on the 7th
   transit_alt_deg: 80,
   always_up: false,
   never_up: false,
   max_alt_dark_deg: 77.7,
-  visible_tonight: true,
+  up_after_dark: true,
   ...p,
 });
 const planets: SkyPlanetsResponse = {
@@ -105,11 +106,16 @@ const planets: SkyPlanetsResponse = {
     planets: [
       planet({}),
       planet({
+        name: "neptune",
+        ephemeris_body: "neptune barycenter",
+        magnitude: { v_mag: 7.73, model: "M&H", reason: null, phase_angle_deg: 1.5 },
+      }),
+      planet({
         name: "mercury",
         ephemeris_body: "mercury",
         alt_deg: -53.3,
         constellation: "Lib",
-        visible_tonight: false,
+        up_after_dark: false,
         max_alt_dark_deg: 7.6,
         magnitude: {
           v_mag: null,
@@ -182,7 +188,9 @@ describe("DashboardPage", () => {
   it("shows location, twilight and Moon in the location's zone", async () => {
     renderPage();
     const sun = await screen.findByRole("region", { name: /Sun & twilight/ });
-    expect(within(sun).getByText("17:41 / 06:18")).toBeInTheDocument(); // IST = UTC+05:30
+    // IST = UTC+05:30; the morning time carries its date chip.
+    const sunRow = within(sun).getByText("Sunset / sunrise").closest("tr") as HTMLElement;
+    expect(sunRow).toHaveTextContent("17:41 / 06:18Mon 7 Dec");
     expect(within(sun).getByText("10 h 06 min")).toBeInTheDocument();
     const loc = screen.getByRole("region", { name: "Location" });
     expect(within(loc).getByText("Chennai")).toBeInTheDocument();
@@ -198,12 +206,22 @@ describe("DashboardPage", () => {
     const table = await screen.findByRole("region", { name: /Planets/ });
     const saturn = within(table).getByText("saturn").closest("tr") as HTMLElement;
     expect(within(saturn).getByText("05h 55m 10.3s")).toBeInTheDocument();
-    expect(within(saturn).getByText("visible tonight")).toBeInTheDocument();
+    expect(within(saturn).getByText("up after dark")).toHaveClass("text-emerald-300");
+    expect(within(saturn).getByText("19:40")).toBeInTheDocument(); // transit, same evening
+    expect(within(saturn).getByText("Mon 7 Dec")).toBeInTheDocument(); // set 01:50 next day
+    // Neptune is up but fainter than the default NELM 6.0 (Chennai has none recorded).
+    const neptune = within(table).getByText("neptune").closest("tr") as HTMLElement;
+    const faint = within(neptune).getByText("up after dark");
+    expect(faint).toHaveClass("text-ink-dim");
+    expect(faint.title).toContain("fainter than the naked-eye limit (NELM 6.0");
     const mercury = within(table).getByText("mercury").closest("tr") as HTMLElement;
-    expect(within(mercury).queryByText("visible tonight")).toBeNull();
+    expect(within(mercury).queryByText("up after dark")).toBeNull();
     expect(within(mercury).getByTitle("phase angle outside")).toHaveTextContent("—");
     expect(screen.getAllByLabelText("data class: derived").length).toBeGreaterThanOrEqual(4);
     expect(screen.getAllByText(/UT1 predicted/).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/IERS: measured to 2026-11-12, predicted to 2027-11-19/).length,
+    ).toBeGreaterThan(0);
 
     await userEvent.click(screen.getByRole("button", { name: "Decimal" }));
     expect(within(saturn).getByText("88.7929°")).toBeInTheDocument();

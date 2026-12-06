@@ -30,10 +30,12 @@ from astra_science.coordinates import (
 )
 from astra_science.ephemeris import Ephemeris
 from astra_science.magnitudes import planet_magnitude
-from astra_science.timescales import TWILIGHT_DEG, night_window, night_window_containing
+from astra_science.timescales import night_window
 from astra_science.visibility import (
     altitude_curve,
+    current_night,
     dark_window,
+    max_alt_while_dark,
     moon_phase,
     rise_transit_set,
     twilight,
@@ -42,8 +44,7 @@ from astra_science.visibility import (
 MAX_EVENT_RANGE = timedelta(days=400)
 DEFAULT_EVENT_RANGE = timedelta(days=30)
 CONJUNCTION_MAX_SEP_DEG = 2.0
-VISIBLE_MIN_ALT_DEG = 10.0
-VISIBLE_SUN_MAX_DEG = TWILIGHT_DEG["civil"]
+UP_AFTER_DARK_MIN_ALT_DEG = 10.0
 
 
 class BadRangeError(DomainError):
@@ -112,6 +113,7 @@ def _meta(
         refraction=_describe(refraction),
         ut1_source=eo.ut1_source(latest),
         iers_data_date=eo.iers_data_date,
+        iers_predicted_until=eo.predicted_until,
         software=_software(),
     )
 
@@ -172,7 +174,7 @@ def summary(
 ) -> s.SkySummaryResponse:
     refr = _refraction(refraction)
     if night is None:
-        night, _ = night_window_containing(site.observer.lon_deg, now or datetime.now(UTC))
+        night = current_night(eph, site.observer, now or datetime.now(UTC))
     data = _summary(eph, site.observer, night, refr)
     frame = (
         "rise/set/twilight: topocentric, USNO horizons (Sun -0.8333, Moon upper limb -34', "
@@ -194,7 +196,7 @@ class _PlanetNight:
     always_up: bool
     never_up: bool
     max_alt_dark_deg: float | None
-    visible_tonight: bool
+    up_after_dark: bool
 
 
 @lru_cache(maxsize=64)
@@ -207,10 +209,7 @@ def _planets_night(
     for name, key in PLANETS.items():
         rts = rise_transit_set(eph, obs, key, window)
         curve = altitude_curve(eph, obs, key, *window, 5, refr)
-        dark = [
-            p.alt_deg for p, q in zip(curve, sun, strict=True) if q.alt_deg <= VISIBLE_SUN_MAX_DEG
-        ]
-        best = max(dark) if dark else None
+        best = max_alt_while_dark(curve, sun)
         out[name] = _PlanetNight(
             rise_utc=rts.rise_utc,
             transit_utc=rts.transit_utc,
@@ -219,7 +218,7 @@ def _planets_night(
             always_up=rts.always_up,
             never_up=rts.never_up,
             max_alt_dark_deg=best,
-            visible_tonight=best is not None and best >= VISIBLE_MIN_ALT_DEG,
+            up_after_dark=best is not None and best >= UP_AFTER_DARK_MIN_ALT_DEG,
         )
     return out
 
@@ -234,7 +233,7 @@ def planets(
     refr = _refraction(refraction)
     at = (at or datetime.now(UTC)).astimezone(UTC)
     obs = site.observer
-    night, _ = night_window_containing(obs.lon_deg, at)
+    night = current_night(eph, obs, at)
     nightly = _planets_night(eph, obs, night, refr)
     sun = astrometric_radec(eph, "sun", at)
     rows = []

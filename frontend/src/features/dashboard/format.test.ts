@@ -6,6 +6,7 @@ import {
   formatRa,
   formatSigned,
   formatTime,
+  nightDateChip,
 } from "./format";
 
 describe("formatRa", () => {
@@ -53,5 +54,16 @@ describe("times", () => {
   it("formats a date and time and a duration", () => {
     expect(formatDateTime("2026-12-09T00:51:51Z", "Asia/Kolkata")).toBe("Wed 9 Dec, 06:21");
     expect(formatDuration("2026-12-06T13:27:09Z", "2026-12-06T23:32:57Z")).toBe("10 h 06 min");
+  });
+});
+
+describe("nightDateChip", () => {
+  it("marks times not on the evening's local date", () => {
+    // Night of 2026-12-06 in Chennai: 17:41 IST is that evening, 05:18 IST is next morning.
+    expect(nightDateChip("2026-12-06T12:11:31Z", "Asia/Kolkata", "2026-12-06")).toBeNull();
+    expect(nightDateChip("2026-12-06T23:48:16Z", "Asia/Kolkata", "2026-12-06")).toBe("Mon 7 Dec");
+    // 23:00 UTC is already the 7th in IST but still the 6th in UTC.
+    expect(nightDateChip("2026-12-06T23:00:00Z", "UTC", "2026-12-06")).toBeNull();
+    expect(nightDateChip(null, "UTC", "2026-12-06")).toBeNull();
   });
 });

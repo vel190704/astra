@@ -1,15 +1,19 @@
-import type { SkyPlanetsResponse } from "../../api/client";
+import type { PlanetRow, SkyPlanetsResponse } from "../../api/client";
 import { Card } from "./Card";
+import { afterDarkBadge } from "./badges";
 import { type AngleFormat, formatAz, formatRa, formatSigned, formatTime } from "./format";
+import { NightTime } from "./NightTime";
 
 export function PlanetsTable({
   planets,
   timeZone,
   fmt,
+  nelm,
 }: {
   planets: SkyPlanetsResponse;
   timeZone: string;
   fmt: AngleFormat;
+  nelm: number | null | undefined;
 }) {
   const headers = [
     "Planet",
@@ -51,22 +55,41 @@ export function PlanetsTable({
                   {formatSigned(p.alt_deg, fmt, false)}
                 </td>
                 <td className="pr-4 whitespace-nowrap">{formatAz(p.az_deg, fmt)}</td>
-                <td className="pr-4">{p.always_up ? "up" : formatTime(p.rise_utc, timeZone)}</td>
-                <td className="pr-4">{formatTime(p.transit_utc, timeZone)}</td>
-                <td className="pr-4">{p.always_up ? "up" : formatTime(p.set_utc, timeZone)}</td>
+                <td className="pr-4">
+                  {p.always_up ? (
+                    "up"
+                  ) : (
+                    <NightTime
+                      iso={p.rise_utc}
+                      timeZone={timeZone}
+                      nightDate={planets.data.night_date}
+                    />
+                  )}
+                </td>
+                <td className="pr-4">
+                  <NightTime
+                    iso={p.transit_utc}
+                    timeZone={timeZone}
+                    nightDate={planets.data.night_date}
+                  />
+                </td>
+                <td className="pr-4">
+                  {p.always_up ? (
+                    "up"
+                  ) : (
+                    <NightTime
+                      iso={p.set_utc}
+                      timeZone={timeZone}
+                      nightDate={planets.data.night_date}
+                    />
+                  )}
+                </td>
                 <td className="pr-4" title={p.magnitude.reason ?? p.magnitude.model}>
                   {p.magnitude.v_mag === null ? "—" : p.magnitude.v_mag.toFixed(1)}
                 </td>
                 <td className="pr-4">{p.constellation}</td>
                 <td>
-                  {p.visible_tonight && (
-                    <span
-                      className="rounded bg-emerald-400/15 px-1.5 py-0.5 text-xs whitespace-nowrap text-emerald-300"
-                      title={`Reaches ${p.max_alt_dark_deg?.toFixed(0)}° while the Sun is below −6° (geometry only; ignores clouds and light pollution)`}
-                    >
-                      visible tonight
-                    </span>
-                  )}
+                  <AfterDark row={p} nelm={nelm} />
                 </td>
               </tr>
             ))}
@@ -74,5 +97,16 @@ export function PlanetsTable({
         </table>
       </div>
     </Card>
+  );
+}
+
+function AfterDark({ row, nelm }: { row: PlanetRow; nelm: number | null | undefined }) {
+  const badge = afterDarkBadge(row, nelm);
+  if (!badge) return null;
+  const tone = badge.faint ? "bg-panel-edge text-ink-dim" : "bg-emerald-400/15 text-emerald-300";
+  return (
+    <span title={badge.title} className={`rounded px-1.5 py-0.5 text-xs whitespace-nowrap ${tone}`}>
+      up after dark
+    </span>
   );
 }

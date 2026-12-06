@@ -2,6 +2,7 @@ import type { SkySummaryResponse } from "../../api/client";
 import { Card } from "./Card";
 import { formatDuration, formatTime } from "./format";
 import { bandSegments, type SkyBand } from "./geometry";
+import { NightTime } from "./NightTime";
 
 const BAND_FILL: Record<SkyBand, string> = {
   day: "#4a6fa5",
@@ -74,7 +75,8 @@ export function SunTwilightCard({
                 {label}
               </th>
               <td className="text-right">
-                {formatTime(a, timeZone)} / {formatTime(b, timeZone)}
+                <NightTime iso={a} timeZone={timeZone} nightDate={summary.data.night_date} /> /{" "}
+                <NightTime iso={b} timeZone={timeZone} nightDate={summary.data.night_date} />
               </td>
             </tr>
           ))}

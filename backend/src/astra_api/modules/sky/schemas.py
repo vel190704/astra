@@ -34,6 +34,7 @@ class Meta(BaseModel):
         description="Earth-rotation data behind topocentric values (worst case in the range)"
     )
     iers_data_date: date = Field(description="Last day with a measured UT1-UTC value")
+    iers_predicted_until: date = Field(description="Last day covered by IERS predictions")
     software: dict[str, str]
 
 
@@ -116,10 +117,10 @@ class PlanetRow(BaseModel):
     always_up: bool
     never_up: bool
     max_alt_dark_deg: float | None = Field(
-        description="Highest altitude while the Sun is <= -6 deg tonight (5-min samples)"
+        description="Highest altitude during astronomical darkness (Sun <= -18 deg), 5-min samples"
     )
-    visible_tonight: bool = Field(
-        description="Geometry only: reaches 10 deg while the Sun is <= -6 deg"
+    up_after_dark: bool = Field(
+        description="Geometry only: reaches 10 deg during astronomical darkness tonight"
     )
 
 

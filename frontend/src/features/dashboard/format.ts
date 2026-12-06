@@ -99,3 +99,31 @@ export function formatDuration(startIso: string, endIso: string): string {
   const minutes = Math.round((Date.parse(endIso) - Date.parse(startIso)) / 60000);
   return `${Math.floor(minutes / 60)} h ${pad(minutes % 60)} min`;
 }
+
+/** Local calendar date "YYYY-MM-DD" of an instant in a zone. */
+export function localDate(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(iso));
+}
+
+/** A date chip such as "Mon 7 Dec" when the instant's local date is not the night's
+ * evening date (`nightDate`, "YYYY-MM-DD"); null when it is. */
+export function nightDateChip(
+  iso: string | null | undefined,
+  timeZone: string,
+  nightDate: string,
+): string | null {
+  if (!iso || localDate(iso, timeZone) === nightDate) return null;
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).formatToParts(new Date(iso));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return `${get("weekday")} ${get("day")} ${get("month")}`;
+}

@@ -135,7 +135,10 @@ export interface components {
          * @description IERS data behind UT1 and polar motion (ADR-012).
          */
         EarthOrientationStatus: {
-            /** Age Days */
+            /**
+             * Age Days
+             * @description Days from iers_data_date (last measured UT1) to today
+             */
             age_days: number;
             /**
              * Iers Data Date
@@ -153,7 +156,7 @@ export interface components {
             source: string;
             /**
              * Stale
-             * @description True when older than 90 days
+             * @description True when age_days > 90
              */
             stale: boolean;
         };
@@ -323,6 +326,12 @@ export interface components {
              * @description Last day with a measured UT1-UTC value
              */
             iers_data_date: string;
+            /**
+             * Iers Predicted Until
+             * Format: date
+             * @description Last day covered by IERS predictions
+             */
+            iers_predicted_until: string;
             location: components["schemas"]["MetaLocation"];
             /**
              * Refraction
@@ -434,7 +443,7 @@ export interface components {
             magnitude: components["schemas"]["Magnitude"];
             /**
              * Max Alt Dark Deg
-             * @description Highest altitude while the Sun is <= -6 deg tonight (5-min samples)
+             * @description Highest altitude during astronomical darkness (Sun <= -18 deg), 5-min samples
              */
             max_alt_dark_deg: number | null;
             /** Name */
@@ -455,10 +464,10 @@ export interface components {
             /** Transit Utc */
             transit_utc: string | null;
             /**
-             * Visible Tonight
-             * @description Geometry only: reaches 10 deg while the Sun is <= -6 deg
+             * Up After Dark
+             * @description Geometry only: reaches 10 deg during astronomical darkness tonight
              */
-            visible_tonight: boolean;
+            up_after_dark: boolean;
         };
         /**
          * Problem

@@ -48,6 +48,7 @@
         "description": "IERS data behind UT1 and polar motion (ADR-012).",
         "properties": {
           "age_days": {
+            "description": "Days from iers_data_date (last measured UT1) to today",
             "title": "Age Days",
             "type": "integer"
           },
@@ -68,7 +69,7 @@
             "type": "string"
           },
           "stale": {
-            "description": "True when older than 90 days",
+            "description": "True when age_days > 90",
             "title": "Stale",
             "type": "boolean"
           }
@@ -523,6 +524,12 @@
             "title": "Iers Data Date",
             "type": "string"
           },
+          "iers_predicted_until": {
+            "description": "Last day covered by IERS predictions",
+            "format": "date",
+            "title": "Iers Predicted Until",
+            "type": "string"
+          },
           "location": {
             "$ref": "#/components/schemas/MetaLocation"
           },
@@ -557,6 +564,7 @@
           "refraction",
           "ut1_source",
           "iers_data_date",
+          "iers_predicted_until",
           "software"
         ],
         "title": "Meta",
@@ -734,7 +742,7 @@
                 "type": "null"
               }
             ],
-            "description": "Highest altitude while the Sun is <= -6 deg tonight (5-min samples)",
+            "description": "Highest altitude during astronomical darkness (Sun <= -18 deg), 5-min samples",
             "title": "Max Alt Dark Deg"
           },
           "name": {
@@ -797,9 +805,9 @@
             ],
             "title": "Transit Utc"
           },
-          "visible_tonight": {
-            "description": "Geometry only: reaches 10 deg while the Sun is <= -6 deg",
-            "title": "Visible Tonight",
+          "up_after_dark": {
+            "description": "Geometry only: reaches 10 deg during astronomical darkness tonight",
+            "title": "Up After Dark",
             "type": "boolean"
           }
         },
@@ -823,7 +831,7 @@
           "always_up",
           "never_up",
           "max_alt_dark_deg",
-          "visible_tonight"
+          "up_after_dark"
         ],
         "title": "PlanetRow",
         "type": "object"

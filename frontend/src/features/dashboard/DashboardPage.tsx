@@ -22,7 +22,8 @@ export function DashboardPage() {
   const events = useSkyEvents(locationId);
 
   const metaLocationId = summary.data?.meta.location.id;
-  const timeZone = locations.data?.find((l) => l.id === metaLocationId)?.tz ?? "UTC";
+  const location = locations.data?.find((l) => l.id === metaLocationId);
+  const timeZone = location?.tz ?? "UTC";
 
   return (
     <section className="flex flex-col gap-5">
@@ -64,7 +65,14 @@ export function DashboardPage() {
           <SunTwilightCard summary={summary.data} timeZone={timeZone} />
           <MoonCard summary={summary.data} timeZone={timeZone} />
           {planets.isError && <Failed what="planets" error={planets.error} />}
-          {planets.data && <PlanetsTable planets={planets.data} timeZone={timeZone} fmt={fmt} />}
+          {planets.data && (
+            <PlanetsTable
+              planets={planets.data}
+              timeZone={timeZone}
+              fmt={fmt}
+              nelm={location?.nelm}
+            />
+          )}
           {events.isError && <Failed what="events" error={events.error} />}
           {events.data && (
             <div className="col-span-full">
