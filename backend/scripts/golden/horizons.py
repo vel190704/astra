@@ -45,6 +45,16 @@ BODIES: dict[str, tuple[str, str, str]] = {
     "8": ("neptune", "Neptune Barycenter (8)", "neptune barycenter"),
 }
 PLANET_IDS = ["199", "299", "4", "5", "6", "7", "8"]
+# Planet centres, for quantities a barycentre has none of (e.g. APmag, quantity 9).
+PLANET_CENTRES: dict[str, tuple[str, str, str]] = {
+    "199": BODIES["199"],
+    "299": BODIES["299"],
+    "499": ("mars", "Mars (499)", "mars barycenter"),
+    "599": ("jupiter", "Jupiter (599)", "jupiter barycenter"),
+    "699": ("saturn", "Saturn (699)", "saturn barycenter"),
+    "799": ("uranus", "Uranus (799)", "uranus barycenter"),
+    "899": ("neptune", "Neptune (899)", "neptune barycenter"),
+}
 HEADER_KEYS = (
     "Target body name",
     "Center body name",
@@ -102,7 +112,7 @@ def fetch(
     header = _header(text)
     if not header.get("Start time", "").endswith(" UT") or "JDUT" not in text:
         raise SystemExit(f"Horizons did not label {start!r} as UT; refusing to write.")
-    expected = BODIES[target][1]
+    expected = {**BODIES, **PLANET_CENTRES}[target][1]
     if not header.get("Target body name", "").startswith(expected):
         raise SystemExit(f"Unexpected target {header.get('Target body name')!r} for {target}")
     if not header.get("Atmos refraction", "").startswith("NO (AIRLESS)"):

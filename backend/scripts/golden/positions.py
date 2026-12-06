@@ -6,7 +6,6 @@
   orientation regime: "final" (measured UT1 in both Horizons' EOP file and our IERS file;
   never shifts beyond IERS revisions < 1 ms), "predicted" (inside both prediction windows)
   or "extrapolation" (beyond Horizons' EOP predictions; separate, looser test).
-- planet_magnitudes.json: apparent visual magnitude (quantity 9, "APmag"), geocentric.
 - moon_illumination.json: illuminated fraction of the Moon (quantity 10), geocentric.
 """
 
@@ -20,7 +19,6 @@ from golden.horizons import (
     CHENNAI,
     GEOCENTRE,
     INSTANTS_UTC,
-    PLANET_IDS,
     fetch_instant,
     instant_iso,
     write_golden,
@@ -33,7 +31,7 @@ def _geocentric() -> tuple[list[dict[str, Any]], dict[str, str], list[str]]:
     header: dict[str, str] = {}
     for target, (name, _, key) in BODIES.items():
         for instant in INSTANTS_UTC:
-            got = fetch_instant(target, GEOCENTRE, instant, "1,9,10")
+            got = fetch_instant(target, GEOCENTRE, instant, "1,10")
             r = got.table[0]
             rows.append(
                 {
@@ -42,7 +40,6 @@ def _geocentric() -> tuple[list[dict[str, Any]], dict[str, str], list[str]]:
                     "utc": instant_iso(instant),
                     "ra_deg": float(r["RA"]),
                     "dec_deg": float(r["DEC"]),
-                    "v_mag": None if hasattr(r["V"], "mask") and r["V"].mask else float(r["V"]),
                     "illumination_pct": float(r["illumination"]),
                 }
             )
@@ -123,7 +120,7 @@ def generate() -> None:
     query = {
         "service": "JPL Horizons API",
         "location": GEOCENTRE,
-        "quantities": "1,9,10",
+        "quantities": "1,10",
         "extra_precision": True,
         "epochs": "one {start, stop=start+1m, step=1m} range per instant; first row used",
         "time_scale": "UTC (Horizons 'UT', JDUT column)",
@@ -143,22 +140,6 @@ def generate() -> None:
             "horizons_header": geo_header,
             "rows": [
                 {k: r[k] for k in ("body", "skyfield_key", "utc", "ra_deg", "dec_deg")} for r in geo
-            ],
-        },
-    )
-    write_golden(
-        "planet_magnitudes.json",
-        {
-            "description": "Apparent visual magnitude of the planets, geocentric",
-            "quantity": "Horizons quantity 9 (APmag; Mallama & Hilton 2018 for planets)",
-            "skyfield_equivalent": "magnitudelib.planetary_magnitude(earth.at(t).observe(body))",
-            "tolerance_mag": 0.05,
-            "query": query,
-            "horizons_header": geo_header,
-            "rows": [
-                {k: r[k] for k in ("body", "skyfield_key", "utc", "v_mag")}
-                for r in geo
-                if r["body"] in {BODIES[i][0] for i in PLANET_IDS}
             ],
         },
     )

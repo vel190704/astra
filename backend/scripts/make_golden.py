@@ -5,7 +5,8 @@ Usage:  make golden                    (all files; then REVIEW THE DIFF before c
 
 Generators (each writes JSON under tests/science/golden/):
   jupiter    jupiter_radec.json (M1; documented below)
-  positions  planets_radec, planets_altaz_chennai, planet_magnitudes, moon_illumination
+  positions  planets_radec, planets_altaz_chennai, moon_illumination
+  magnitudes planet_magnitudes
   rts        sun_moon_rts_twilight_chennai
   events     events_2027
 The M2 generators live in scripts/golden/ and share golden/horizons.py.
@@ -33,7 +34,7 @@ from pathlib import Path
 from astroquery.jplhorizons import Horizons
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from golden import events, positions, rts
+from golden import events, magnitudes, positions, rts
 
 OUT = Path(__file__).resolve().parents[1] / "tests/science/golden/jupiter_radec.json"
 TARGET_ID = "5"
@@ -147,6 +148,7 @@ def generate_jupiter() -> None:
 GENERATORS = {
     "jupiter": generate_jupiter,
     "positions": positions.generate,
+    "magnitudes": magnitudes.generate,
     "rts": rts.generate,
     "events": events.generate,
 }
