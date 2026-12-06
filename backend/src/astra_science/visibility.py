@@ -33,7 +33,12 @@ from astra_science.coordinates import (
     resolve,
 )
 from astra_science.ephemeris import Ephemeris
-from astra_science.timescales import TWILIGHT_DEG, night_window_containing, to_skyfield_time
+from astra_science.timescales import (
+    TWILIGHT_DEG,
+    night_window,
+    night_window_containing,
+    to_skyfield_time,
+)
 
 SUN_HORIZON_DEG = -50.0 / 60.0
 POINT_HORIZON_DEG = -34.0 / 60.0
@@ -319,3 +324,125 @@ def current_night(eph: Ephemeris, observer: Observer, now_utc: datetime) -> date
     if sunrise is not None and now_utc >= sunrise:
         return night + timedelta(days=1)
     return night
+
+
+@dataclass(frozen=True)
+class NightRiseSet:
+    """Rise/transit/set for one observing night, anchored at that night's sunset.
+
+    - Up at sunset: ``up_at_sunset`` is True, ``rise_utc`` is None, ``rose_utc`` is the
+      rise before sunset, ``set_utc`` the first set after sunset.
+    - Otherwise: ``rise_utc`` is the first rise after sunset (possibly the next morning)
+      and ``set_utc`` the set that follows it, even beyond the 24 h window.
+    ``transit_utc`` is the upper transit between the shown rise (or sunset) and the set.
+    No rise or set within 2 days: ``always_up`` / ``never_up``.
+    """
+
+    sunset_utc: datetime | None
+    up_at_sunset: bool
+    rose_utc: datetime | None
+    rise_utc: datetime | None
+    transit_utc: datetime | None
+    set_utc: datetime | None
+    transit_alt_deg: float | None
+    always_up: bool
+    never_up: bool
+
+
+def _events(finder: Any, site: Any, body: Any, t0: Any, t1: Any) -> list[datetime]:
+    times, ok = finder(site, body, t0, t1)
+    return [t.utc_datetime() for t, flag in zip(times, ok, strict=True) if bool(flag)]
+
+
+def _is_up(eph: Ephemeris, observer: Observer, target: Target, when: datetime) -> bool:
+    """Above the body's rise/set horizon (Skyfield's conventions; see module docstring)."""
+    if target == "moon":
+        return moon_upper_limb_up(eph, observer, when)
+    t = to_skyfield_time(eph.timescale, when)
+    alt, _, _ = observer_at(eph, observer).at(t).observe(resolve(eph, target)).apparent().altaz()
+    horizon = SUN_HORIZON_DEG if target == "sun" else POINT_HORIZON_DEG
+    return bool(float(alt.degrees) > horizon)
+
+
+def night_rise_set(
+    eph: Ephemeris, observer: Observer, target: Target, night_date: date
+) -> NightRiseSet:
+    """Rise, transit and set to show for the night of ``night_date`` (see NightRiseSet).
+
+    Anchor: the night's sunset (Sun -0.8333 deg) inside the mean-noon window, or the
+    window start when the Sun does not set (polar). Events come from Skyfield's
+    ``find_risings``/``find_settings``/``find_transits`` with the same horizons as
+    :func:`rise_transit_set`, searched from 1.5 days before to 2 days after the anchor.
+    """
+    window = night_window(observer.lon_deg, night_date)
+    ts = eph.timescale
+    site = observer_at(eph, observer)
+    tw0, tw1 = to_skyfield_time(ts, window[0]), to_skyfield_time(ts, window[1])
+    sunset = _first(*almanac.find_settings(site, eph.kernel["sun"], tw0, tw1))
+    anchor = sunset or window[0]
+    body = resolve(eph, target)
+    t0 = to_skyfield_time(ts, anchor - timedelta(days=1.5))
+    t1 = to_skyfield_time(ts, anchor + timedelta(days=2))
+    rises = _events(almanac.find_risings, site, body, t0, t1)
+    sets = _events(almanac.find_settings, site, body, t0, t1)
+    up = _is_up(eph, observer, target, anchor)
+    if not rises and not sets:
+        return NightRiseSet(sunset, up, None, None, None, None, None, up, not up)
+    if up:
+        rose = max((r for r in rises if r <= anchor), default=None)
+        rise = None
+        start = anchor
+    else:
+        rose = None
+        rise = min((r for r in rises if r > anchor), default=None)
+        start = rise or anchor
+    sett = min((x for x in sets if x > start), default=None)
+    transit = transit_alt = None
+    end = sett or anchor + timedelta(days=2)
+    transits = almanac.find_transits(
+        site, body, to_skyfield_time(ts, start), to_skyfield_time(ts, end)
+    )
+    if len(transits):
+        transit = transits[0].utc_datetime()
+        alt, _, _ = site.at(transits[0]).observe(body).apparent().altaz()
+        transit_alt = float(alt.degrees)
+    return NightRiseSet(
+        sunset_utc=sunset,
+        up_at_sunset=up,
+        rose_utc=rose,
+        rise_utc=rise,
+        transit_utc=transit,
+        set_utc=sett,
+        transit_alt_deg=transit_alt,
+        always_up=False,
+        never_up=False,
+    )
+
+
+def moon_illumination_pct(
+    eph: Ephemeris, when_utc: datetime, observer: Observer | None = None
+) -> float:
+    """Illuminated fraction of the Moon's disc x 100, geocentric or seen from ``observer``.
+
+    Method: k = (1 + cos i) / 2 (Meeus ch. 48) with i the Sun-Moon-observer angle, the Moon
+    at t - tau (light-time) and the Sun at that same instant. Geocentric results equal
+    Skyfield's ``almanac.fraction_illuminated`` (to < 1e-4 pp over 2026-2027).
+
+    Topocentric vs geocentric: the observer's offset turns the Moon-observer direction by
+    up to the horizontal parallax HP (0.899-1.025 deg), so |Delta k| <= 0.5 sin(i) HP,
+    largest at a quarter Moon on the horizon. A 10-min scan of 2026-2027 from Chennai gave
+    a maximum of 0.860 pp (2027-10-22 18:30 UTC, 49.65 % lit, Moon at 0.7 deg altitude),
+    against a bound of 0.862 pp. Validated against JPL Horizons quantity 10 from the
+    Chennai site to <= 0.1 pp (test_moon_night.py).
+    """
+    t = to_skyfield_time(eph.timescale, when_utc)
+    origin = observer_at(eph, observer).at(t)
+    moon = origin.observe(eph.kernel["moon"])
+    moon_bcrs = origin.position.au + moon.position.au
+    sun = eph.kernel["sun"].at(eph.timescale.tt_jd(t.tt - moon.light_time)).position.au
+    to_sun = sun - moon_bcrs
+    to_observer = -moon.position.au
+    cos_i = float(
+        np.dot(to_sun, to_observer) / (np.linalg.norm(to_sun) * np.linalg.norm(to_observer))
+    )
+    return (1.0 + cos_i) / 2.0 * 100.0

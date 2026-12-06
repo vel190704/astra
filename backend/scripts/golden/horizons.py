@@ -10,7 +10,7 @@ Horizons' tabulated steps come from local polynomial interpolation (4 points for
 
 import json
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
@@ -123,8 +123,9 @@ def fetch(
 
 def fetch_instant(target: str, location: str | dict[str, float], instant: str, q: str) -> Fetched:
     """A single-row query at an exact UT minute (start, start+1m; first row is used)."""
-    got = fetch(target, location, instant, f"{instant[:-2]}01", "1m", q)
     utc = datetime.strptime(instant, "%Y-%m-%d %H:%M").replace(tzinfo=UTC)
+    stop = (utc + timedelta(minutes=1)).strftime("%Y-%m-%d %H:%M")
+    got = fetch(target, location, instant, stop, "1m", q)
     if not str(got.table["datetime_str"][0]).startswith(utc.strftime("%Y-%b-%d %H:%M")):
         raise SystemExit(f"Unexpected first row {got.table['datetime_str'][0]!r} for {instant!r}")
     return got

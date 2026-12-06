@@ -611,9 +611,14 @@
             "title": "Elongation Deg",
             "type": "number"
           },
-          "illumination_pct": {
-            "description": "Geocentric illuminated fraction x 100",
-            "title": "Illumination Pct",
+          "illumination_geocentric_pct": {
+            "description": "Illuminated fraction x 100, geocentre",
+            "title": "Illumination Geocentric Pct",
+            "type": "number"
+          },
+          "illumination_topocentric_pct": {
+            "description": "Illuminated fraction x 100 seen from the location (differs by <= ~0.9 pp)",
+            "title": "Illumination Topocentric Pct",
             "type": "number"
           },
           "phase_at_utc": {
@@ -636,7 +641,21 @@
                 "type": "null"
               }
             ],
+            "description": "First rise after sunset (null when up at sunset or no rise in 2 days)",
             "title": "Rise Utc"
+          },
+          "rose_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When up at sunset: the rise before it",
+            "title": "Rose Utc"
           },
           "set_utc": {
             "anyOf": [
@@ -648,6 +667,7 @@
                 "type": "null"
               }
             ],
+            "description": "First set after the shown rise (or sunset)",
             "title": "Set Utc"
           },
           "transit_utc": {
@@ -660,7 +680,13 @@
                 "type": "null"
               }
             ],
+            "description": "Upper transit between rise/sunset and set",
             "title": "Transit Utc"
+          },
+          "up_at_sunset": {
+            "description": "Already above the horizon at sunset",
+            "title": "Up At Sunset",
+            "type": "boolean"
           },
           "waxing": {
             "title": "Waxing",
@@ -668,11 +694,14 @@
           }
         },
         "required": [
+          "up_at_sunset",
+          "rose_utc",
           "rise_utc",
           "transit_utc",
           "set_utc",
           "phase_at_utc",
-          "illumination_pct",
+          "illumination_geocentric_pct",
+          "illumination_topocentric_pct",
           "elongation_deg",
           "phase_name",
           "waxing"
@@ -768,7 +797,21 @@
                 "type": "null"
               }
             ],
+            "description": "First rise after sunset (null when up at sunset or no rise in 2 days)",
             "title": "Rise Utc"
+          },
+          "rose_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When up at sunset: the rise before it",
+            "title": "Rose Utc"
           },
           "set_utc": {
             "anyOf": [
@@ -780,6 +823,7 @@
                 "type": "null"
               }
             ],
+            "description": "First set after the shown rise (or sunset)",
             "title": "Set Utc"
           },
           "transit_alt_deg": {
@@ -803,11 +847,17 @@
                 "type": "null"
               }
             ],
+            "description": "Upper transit between rise/sunset and set",
             "title": "Transit Utc"
           },
           "up_after_dark": {
             "description": "Geometry only: reaches 10 deg during astronomical darkness tonight",
             "title": "Up After Dark",
+            "type": "boolean"
+          },
+          "up_at_sunset": {
+            "description": "Already above the horizon at sunset",
+            "title": "Up At Sunset",
             "type": "boolean"
           }
         },
@@ -824,6 +874,8 @@
           "elongation_deg",
           "magnitude",
           "constellation",
+          "up_at_sunset",
+          "rose_utc",
           "rise_utc",
           "transit_utc",
           "set_utc",

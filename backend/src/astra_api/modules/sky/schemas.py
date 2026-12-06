@@ -65,11 +65,18 @@ class SunNight(BaseModel):
 
 
 class MoonNight(BaseModel):
-    rise_utc: datetime | None
-    transit_utc: datetime | None
-    set_utc: datetime | None
+    up_at_sunset: bool = Field(description="Already above the horizon at sunset")
+    rose_utc: datetime | None = Field(description="When up at sunset: the rise before it")
+    rise_utc: datetime | None = Field(
+        description="First rise after sunset (null when up at sunset or no rise in 2 days)"
+    )
+    transit_utc: datetime | None = Field(description="Upper transit between rise/sunset and set")
+    set_utc: datetime | None = Field(description="First set after the shown rise (or sunset)")
     phase_at_utc: datetime = Field(description="Instant of the phase values (local midnight)")
-    illumination_pct: float = Field(description="Geocentric illuminated fraction x 100")
+    illumination_geocentric_pct: float = Field(description="Illuminated fraction x 100, geocentre")
+    illumination_topocentric_pct: float = Field(
+        description="Illuminated fraction x 100 seen from the location (differs by <= ~0.9 pp)"
+    )
     elongation_deg: float = Field(description="Moon-Sun ecliptic longitude, 0 new, 180 full")
     phase_name: str
     waxing: bool
@@ -110,9 +117,13 @@ class PlanetRow(BaseModel):
     elongation_deg: float = Field(description="Geocentric angular distance from the Sun")
     magnitude: Magnitude
     constellation: str = Field(description="IAU abbreviation (Roman 1987 boundaries)")
-    rise_utc: datetime | None
-    transit_utc: datetime | None
-    set_utc: datetime | None
+    up_at_sunset: bool = Field(description="Already above the horizon at sunset")
+    rose_utc: datetime | None = Field(description="When up at sunset: the rise before it")
+    rise_utc: datetime | None = Field(
+        description="First rise after sunset (null when up at sunset or no rise in 2 days)"
+    )
+    transit_utc: datetime | None = Field(description="Upper transit between rise/sunset and set")
+    set_utc: datetime | None = Field(description="First set after the shown rise (or sunset)")
     transit_alt_deg: float | None
     always_up: bool
     never_up: bool

@@ -186,3 +186,48 @@ def generate() -> None:
             "rows": topo,
         },
     )
+
+
+# Instants where lunar parallax changes the illuminated fraction most: quarter Moon near the
+# Chennai horizon (|topo - geo| ~0.86 pp), plus a thin crescent with the Moon 50 deg below
+# the horizon. Chosen by a 10-min scan of 2026-2027; the values themselves are Horizons'.
+MOON_TOPO_EXTRA = [
+    "2026-06-13 16:20",
+    "2026-09-04 06:30",
+    "2026-11-01 18:20",
+    "2027-04-14 07:00",
+    "2027-10-22 18:30",
+]
+
+
+def generate_moon_topo() -> None:
+    """moon_illumination_chennai.json: Horizons quantity 10 seen from the Chennai site and
+    from the geocentre at the same instants (so the parallax effect itself is tested)."""
+    rows: list[dict[str, Any]] = []
+    urls: list[str] = []
+    header: dict[str, str] = {}
+    for instant in [*INSTANTS_UTC, *MOON_TOPO_EXTRA]:
+        topo = fetch_instant("301", CHENNAI, instant, "10")
+        geo = fetch_instant("301", GEOCENTRE, instant, "10")
+        rows.append(
+            {
+                "utc": instant_iso(instant),
+                "topocentric_pct": float(topo.table[0]["illumination"]),
+                "geocentric_pct": float(geo.table[0]["illumination"]),
+            }
+        )
+        urls += [topo.url, geo.url]
+        header = header or topo.header
+        print(instant, rows[-1])
+    write_golden(
+        "moon_illumination_chennai.json",
+        {
+            "description": "Moon illuminated fraction from the Chennai site and the geocentre",
+            "quantity": "Horizons quantity 10 (Illu%), observer = Chennai site and 500",
+            "site": {"lon_deg": CHENNAI["lon"], "lat_deg": CHENNAI["lat"], "elevation_m": 6.0},
+            "tolerance_pct_points": {"topocentric": 0.1, "geocentric": 0.5},
+            "query": {"service": "JPL Horizons API", "quantities": "10", "urls": urls},
+            "horizons_header": header,
+            "rows": rows,
+        },
+    )

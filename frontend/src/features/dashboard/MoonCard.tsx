@@ -2,7 +2,7 @@ import type { SkySummaryResponse } from "../../api/client";
 import { Card } from "./Card";
 import { formatTime } from "./format";
 import { moonLitPath } from "./geometry";
-import { NightTime } from "./NightTime";
+import { NightTime, RiseTime } from "./NightTime";
 
 export function MoonCard({ summary, timeZone }: { summary: SkySummaryResponse; timeZone: string }) {
   const m = summary.data.moon;
@@ -18,7 +18,7 @@ export function MoonCard({ summary, timeZone }: { summary: SkySummaryResponse; t
         >
           <circle r={r} fill="#1d2433" />
           <path
-            d={moonLitPath(m.illumination_pct / 100, r)}
+            d={moonLitPath(m.illumination_topocentric_pct / 100, r)}
             fill="#e8e4d4"
             transform={m.waxing ? undefined : "scale(-1 1)"}
           />
@@ -28,10 +28,24 @@ export function MoonCard({ summary, timeZone }: { summary: SkySummaryResponse; t
           <dt className="text-ink-dim">Phase</dt>
           <dd className="capitalize">{m.phase_name}</dd>
           <dt className="text-ink-dim">Illuminated</dt>
-          <dd>{m.illumination_pct.toFixed(1)} %</dd>
+          <dd>
+            {m.illumination_geocentric_pct.toFixed(1)} %{" "}
+            <span className="text-ink-dim">geocentric</span>
+          </dd>
+          <dt className="sr-only">Illuminated from {summary.meta.location.name}</dt>
+          <dd className="col-start-2">
+            {m.illumination_topocentric_pct.toFixed(1)} %{" "}
+            <span className="text-ink-dim">from {summary.meta.location.name}</span>
+          </dd>
           <dt className="text-ink-dim">Rise</dt>
           <dd>
-            <NightTime iso={m.rise_utc} timeZone={timeZone} nightDate={summary.data.night_date} />
+            <RiseTime
+              upAtSunset={m.up_at_sunset}
+              roseIso={m.rose_utc}
+              riseIso={m.rise_utc}
+              timeZone={timeZone}
+              nightDate={summary.data.night_date}
+            />
           </dd>
           <dt className="text-ink-dim">Transit</dt>
           <dd>
@@ -48,8 +62,9 @@ export function MoonCard({ summary, timeZone }: { summary: SkySummaryResponse; t
         </dl>
       </div>
       <p className="mt-2 text-[11px] text-ink-dim">
-        Phase at {formatTime(m.phase_at_utc, timeZone)} local; drawing as seen from the northern
-        hemisphere (lit side toward the Sun).
+        Phase and illumination at {formatTime(m.phase_at_utc, timeZone)} local; rise/set from
+        tonight&apos;s sunset; drawing as seen from the northern hemisphere (lit side toward the
+        Sun).
       </p>
     </Card>
   );
