@@ -12,10 +12,12 @@ from sqlalchemy.orm import Session
 
 from astra_api.core.db import get_session
 from astra_api.core.errors import problem_responses
-from astra_api.modules.sky import service
+from astra_api.modules.sky import map_service, service
+from astra_api.modules.sky.catalogue_cache import SkyCatalogue
 from astra_api.modules.sky.schemas import (
     RefractionParam,
     SkyEventsResponse,
+    SkyMapResponse,
     SkyPlanetsResponse,
     SkySummaryResponse,
 )
@@ -81,3 +83,29 @@ def sky_events(
     eph = _eph(request)
     site = service.resolve_site(session, location_id)
     return service.events(eph, site, from_utc, to_utc)
+
+
+def _sky_catalogue(request: Request, session: Session) -> SkyCatalogue:
+    """The map catalogue loaded at startup, or loaded now if it was built since."""
+    cat: SkyCatalogue | None = request.app.state.sky_catalogue
+    if cat is None:
+        cat = service.load_map_catalogue(session, request.app.state.settings)
+        request.app.state.sky_catalogue = cat
+    return cat
+
+
+@router.get("/map", response_model=SkyMapResponse, operation_id="getSkyMap")
+def sky_map(
+    request: Request,
+    session: SessionDep,
+    location_id: LocationParam = None,
+    at: Annotated[datetime | None, Query(description="UTC instant; default: now")] = None,
+    mag_limit: Annotated[
+        float, Query(ge=0, le=6.5, description="Faintest star drawn (V); catalogue goes to 6.5")
+    ] = 6.0,
+    refraction: Refraction = "standard",
+) -> SkyMapResponse:
+    eph = _eph(request)
+    cat = _sky_catalogue(request, session)
+    site = service.resolve_site(session, location_id)
+    return map_service.sky_map(eph, cat, site, at, mag_limit, refraction)

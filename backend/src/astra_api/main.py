@@ -7,6 +7,7 @@ from typing import Any
 
 import structlog
 from fastapi import APIRouter, FastAPI
+from fastapi.middleware.gzip import GZipMiddleware
 
 from astra_api.core.config import Settings, get_settings
 from astra_api.core.db import make_engine, make_sessionmaker
@@ -16,6 +17,7 @@ from astra_api.modules.catalogue.router import router as catalogue_router
 from astra_api.modules.health.router import router as health_router
 from astra_api.modules.locations.router import router as locations_router
 from astra_api.modules.sky.router import router as sky_router
+from astra_api.modules.sky.service import load_map_catalogue
 from astra_science.coordinates import load_constellation_map
 from astra_science.ephemeris import EphemerisNotFoundError, load_ephemeris
 
@@ -42,6 +44,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.settings = settings
         app.state.constellation_map = load_constellation_map()
         try:
+            with app.state.sessionmaker() as session:
+                app.state.sky_catalogue = load_map_catalogue(session, settings)
+            log.info("sky_catalogue_loaded", **app.state.sky_catalogue.counts)
+        except Exception as exc:  # start anyway; /sky/map retries and answers 503 until built
+            log.warning("sky_catalogue_unavailable", detail=str(exc))
+        try:
             app.state.ephemeris = load_ephemeris(settings.ephemeris_dir)
         except EphemerisNotFoundError as exc:
             # Start anyway so /health can report it; sky endpoints answer 503.
@@ -61,9 +69,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.ephemeris = None
     app.state.constellation_map = None
+    app.state.sky_catalogue = None
     # The engine connects lazily, so creating it here needs no database.
     app.state.sessionmaker = make_sessionmaker(make_engine(settings.database_url))
     app.add_middleware(RequestIdMiddleware)
+    # A sky-map step is ~130 kB of JSON, ~50 kB gzipped (measured 2026-12-07, V <= 6).
+    app.add_middleware(GZipMiddleware, minimum_size=2048)
     install_error_handlers(app)
     app.include_router(build_api_router())
 

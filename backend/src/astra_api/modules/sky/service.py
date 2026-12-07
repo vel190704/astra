@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
 from importlib.metadata import version
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy.orm import Session
 
@@ -41,6 +41,9 @@ from astra_science.visibility import (
     night_rise_set,
     twilight,
 )
+
+if TYPE_CHECKING:
+    from astra_api.modules.sky.catalogue_cache import SkyCatalogue
 
 MAX_EVENT_RANGE = timedelta(days=400)
 DEFAULT_EVENT_RANGE = timedelta(days=30)
@@ -327,3 +330,19 @@ def events(
         ),
         meta=build_meta(eph, site, frame, None, end),
     )
+
+
+def load_map_catalogue(session: Session, settings: Any) -> "SkyCatalogue":
+    """Load the sky-map catalogue, or 503 if ``make catalogue`` has not been run."""
+    from astra_api.modules.sky.catalogue_cache import GeometryPaths, load_sky_catalogue
+
+    paths = GeometryPaths.in_dir(settings.resolved_data_dir / "catalogue")
+    missing = [p.name for p in vars(paths).values() if not p.is_file()]
+    if missing:
+        raise ServiceUnavailableError(
+            f"Sky catalogue files missing ({', '.join(missing)}); run `make catalogue`."
+        )
+    cat = load_sky_catalogue(session, paths)
+    if cat.counts.get("stars", 0) == 0:
+        raise ServiceUnavailableError("The star catalogue is empty; run `make catalogue`.")
+    return cat

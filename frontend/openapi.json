@@ -560,6 +560,300 @@
         "title": "Magnitude",
         "type": "object"
       },
+      "MapBody": {
+        "properties": {
+          "alt_deg": {
+            "title": "Alt Deg",
+            "type": "number"
+          },
+          "az_deg": {
+            "title": "Az Deg",
+            "type": "number"
+          },
+          "mag": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mag"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "alt_deg",
+          "az_deg",
+          "mag"
+        ],
+        "title": "MapBody",
+        "type": "object"
+      },
+      "MapDsos": {
+        "properties": {
+          "alt_deg": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Alt Deg",
+            "type": "array"
+          },
+          "az_deg": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Az Deg",
+            "type": "array"
+          },
+          "id": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Id",
+            "type": "array"
+          },
+          "mag": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Mag",
+            "type": "array"
+          },
+          "name": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Name",
+            "type": "array"
+          },
+          "size_arcmin": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Size Arcmin",
+            "type": "array"
+          },
+          "type": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Type",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "mag",
+          "size_arcmin",
+          "alt_deg",
+          "az_deg"
+        ],
+        "title": "MapDsos",
+        "type": "object"
+      },
+      "MapLabel": {
+        "properties": {
+          "alt_deg": {
+            "title": "Alt Deg",
+            "type": "number"
+          },
+          "az_deg": {
+            "title": "Az Deg",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "alt_deg",
+          "az_deg"
+        ],
+        "title": "MapLabel",
+        "type": "object"
+      },
+      "MapLine": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "polylines": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Polylines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "polylines"
+        ],
+        "title": "MapLine",
+        "type": "object"
+      },
+      "MapMilkyWay": {
+        "properties": {
+          "level": {
+            "description": "1 faintest outline .. 5 brightest",
+            "title": "Level",
+            "type": "integer"
+          },
+          "rings": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Rings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "level",
+          "rings"
+        ],
+        "title": "MapMilkyWay",
+        "type": "object"
+      },
+      "MapMoon": {
+        "properties": {
+          "alt_deg": {
+            "title": "Alt Deg",
+            "type": "number"
+          },
+          "angular_diameter_deg": {
+            "title": "Angular Diameter Deg",
+            "type": "number"
+          },
+          "az_deg": {
+            "title": "Az Deg",
+            "type": "number"
+          },
+          "illumination_pct": {
+            "description": "Topocentric illuminated fraction x 100",
+            "title": "Illumination Pct",
+            "type": "number"
+          },
+          "limb_alt_deg": {
+            "description": "Point 1 deg from the Moon toward the Sun",
+            "title": "Limb Alt Deg",
+            "type": "number"
+          },
+          "limb_az_deg": {
+            "title": "Limb Az Deg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "alt_deg",
+          "az_deg",
+          "illumination_pct",
+          "angular_diameter_deg",
+          "limb_alt_deg",
+          "limb_az_deg"
+        ],
+        "title": "MapMoon",
+        "type": "object"
+      },
+      "MapStars": {
+        "properties": {
+          "alt_deg": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Alt Deg",
+            "type": "array"
+          },
+          "az_deg": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Az Deg",
+            "type": "array"
+          },
+          "bv": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Bv",
+            "type": "array"
+          },
+          "hip": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Hip",
+            "type": "array"
+          },
+          "mag": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Mag",
+            "type": "array"
+          },
+          "names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "HIP -> proper name, for stars bright enough to label",
+            "title": "Names",
+            "type": "object"
+          }
+        },
+        "required": [
+          "hip",
+          "alt_deg",
+          "az_deg",
+          "mag",
+          "bv",
+          "names"
+        ],
+        "title": "MapStars",
+        "type": "object"
+      },
       "Meta": {
         "description": "Provenance of every value in ``data`` (ADR-007, ADR-012).",
         "properties": {
@@ -1596,6 +1890,100 @@
         "title": "SkyEventsResponse",
         "type": "object"
       },
+      "SkyMap": {
+        "properties": {
+          "at_utc": {
+            "format": "date-time",
+            "title": "At Utc",
+            "type": "string"
+          },
+          "constellation_borders": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Constellation Borders",
+            "type": "array"
+          },
+          "constellation_labels": {
+            "items": {
+              "$ref": "#/components/schemas/MapLabel"
+            },
+            "title": "Constellation Labels",
+            "type": "array"
+          },
+          "constellation_lines": {
+            "items": {
+              "$ref": "#/components/schemas/MapLine"
+            },
+            "title": "Constellation Lines",
+            "type": "array"
+          },
+          "dsos": {
+            "$ref": "#/components/schemas/MapDsos"
+          },
+          "mag_limit": {
+            "title": "Mag Limit",
+            "type": "number"
+          },
+          "milky_way": {
+            "items": {
+              "$ref": "#/components/schemas/MapMilkyWay"
+            },
+            "title": "Milky Way",
+            "type": "array"
+          },
+          "moon": {
+            "$ref": "#/components/schemas/MapMoon"
+          },
+          "planets": {
+            "items": {
+              "$ref": "#/components/schemas/MapBody"
+            },
+            "title": "Planets",
+            "type": "array"
+          },
+          "stars": {
+            "$ref": "#/components/schemas/MapStars"
+          },
+          "sun": {
+            "$ref": "#/components/schemas/MapBody"
+          }
+        },
+        "required": [
+          "at_utc",
+          "mag_limit",
+          "stars",
+          "planets",
+          "sun",
+          "moon",
+          "dsos",
+          "constellation_lines",
+          "constellation_borders",
+          "constellation_labels",
+          "milky_way"
+        ],
+        "title": "SkyMap",
+        "type": "object"
+      },
+      "SkyMapResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SkyMap"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "SkyMapResponse",
+        "type": "object"
+      },
       "SkyPlanets": {
         "properties": {
           "at_utc": {
@@ -2546,6 +2934,127 @@
           }
         },
         "summary": "Sky Events",
+        "tags": [
+          "sky"
+        ]
+      }
+    },
+    "/api/v1/sky/map": {
+      "get": {
+        "operationId": "getSkyMap",
+        "parameters": [
+          {
+            "description": "Saved location; default location if omitted",
+            "in": "query",
+            "name": "location_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Saved location; default location if omitted",
+              "title": "Location Id"
+            }
+          },
+          {
+            "description": "UTC instant; default: now",
+            "in": "query",
+            "name": "at",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "UTC instant; default: now",
+              "title": "At"
+            }
+          },
+          {
+            "description": "Faintest star drawn (V); catalogue goes to 6.5",
+            "in": "query",
+            "name": "mag_limit",
+            "required": false,
+            "schema": {
+              "default": 6.0,
+              "description": "Faintest star drawn (V); catalogue goes to 6.5",
+              "maximum": 6.5,
+              "minimum": 0,
+              "title": "Mag Limit",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Refraction for alt/az: standard (10 C, 1010 mbar)",
+            "in": "query",
+            "name": "refraction",
+            "required": false,
+            "schema": {
+              "default": "standard",
+              "description": "Refraction for alt/az: standard (10 C, 1010 mbar)",
+              "enum": [
+                "standard",
+                "none"
+              ],
+              "title": "Refraction",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkyMapResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Sky Map",
         "tags": [
           "sky"
         ]
