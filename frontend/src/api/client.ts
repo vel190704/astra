@@ -51,3 +51,5 @@ export type AltitudePoint = components["schemas"]["AltitudePoint"];
 export type SearchHit = components["schemas"]["SearchHit"];
 export type ObjectDetail = components["schemas"]["ObjectDetail"];
 export type ObjectVisibilityResponse = components["schemas"]["ObjectVisibilityResponse"];
+export type SkyMapResponse = components["schemas"]["SkyMapResponse"];
+export type SkyMapData = components["schemas"]["SkyMap"];

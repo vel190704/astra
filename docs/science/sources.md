@@ -91,6 +91,7 @@ licence ('#' lines in text files, an `"_attribution"` member in JSON files).
 | `IAU-CSN.excerpt.txt` | IAU WGSN, IAU-CSN | CC BY (version not stated) | 9 names, with the file's own header |
 | `NGC.excerpt.csv`, `addendum.excerpt.csv` | OpenNGC (Mattia Verga) | CC-BY-SA-4.0 | 11 + 3 rows (incl. a `Dup` and a `NonEx` entry) |
 | `starnames.excerpt.json`, `constellations.excerpt.json` | d3-celestial (Olaf Frohn) | BSD-3-Clause | 10 star entries, 11 constellations |
+| `constellations.lines.excerpt.json`, `constellations.borders.excerpt.json`, `mw.excerpt.json` | d3-celestial (Olaf Frohn) | BSD-3-Clause | lines of Ori, CMa, UMi; 12 boundary features; Milky Way level 5 (whole features) |
 
 The Hipparcos licence is non-commercial. ASTRA is a personal, non-commercial project; if that
 ever changes, the Hipparcos-derived data and its excerpt must be reconsidered.
@@ -116,3 +117,9 @@ Consequences as I read them:
   file or a dataset in a release), that export must be released under CC BY-SA 4.0 (or a
   compatible licence) with attribution.
 - The repository has no LICENSE file yet. If one is added, the excerpts keep their own licences.
+
+### Milky Way outline on the sky map
+
+The sky map draws d3-celestial's `mw.json` (5 brightness levels) after Ramer-Douglas-Peucker
+simplification at 0.3° (30,676 → 2,225 vertices). This is a display simplification of a
+decorative outline; the source file is unchanged.

@@ -1,8 +1,11 @@
 import { NavLink, Outlet } from "react-router";
+import { NightOverlay } from "../components/NightMode";
+import { useNightMode } from "../components/useNightMode";
 import { SearchBox } from "../components/SearchBox";
 import { NAV_ITEMS } from "./nav";
 
 export function Layout() {
+  const [night, setNight] = useNightMode();
   return (
     <div className="flex h-full">
       <aside className="flex w-60 shrink-0 flex-col border-r border-panel-edge bg-panel">
@@ -30,10 +33,20 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
+        <div className="mt-auto px-3 pb-4">
+          <button
+            aria-pressed={night}
+            onClick={() => setNight(!night)}
+            className={`w-full rounded px-3 py-1.5 text-xs ${night ? "bg-red-900/60 text-red-200" : "text-ink-dim hover:text-ink"}`}
+          >
+            Night mode {night ? "on" : "off"}
+          </button>
+        </div>
       </aside>
       <main className="min-w-0 flex-1 overflow-y-auto p-8">
         <Outlet />
       </main>
+      <NightOverlay on={night} />
     </div>
   );
 }

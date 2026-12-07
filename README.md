@@ -35,6 +35,22 @@ its catalogue values (as published, with frame and epoch), its position moved to
 proper motion, its names and their sources and licences, and an altitude chart for tonight.
 Sources and licences: [docs/science/sources.md](docs/science/sources.md).
 
+The **Sky Explorer** draws the sky above the location as a zenith-centred map (north up,
+east left, as a planisphere held overhead): stars to V 6.5 coloured by B−V, planets, the Moon
+with its lit side toward the Sun, Messier and bright NGC/IC objects, constellation lines and
+boundaries, and the Milky Way. Drag to pan, scroll to zoom, double-click to reset, click for
+details. The slider moves ±12 h in 10-minute steps; neighbouring steps are prefetched.
+**Night mode** (sidebar) turns the whole app red. `?fps=1` shows a frame-rate overlay.
+
+Measure the map's frame rate (needs a running API and web with the catalogue built; this runs
+a second pair on 8001/5174 so `make dev` is untouched):
+
+```bash
+(cd backend && uv run uvicorn astra_api.main:create_app --factory --port 8001) &
+(cd frontend && ASTRA_WEB_PORT=5174 ASTRA_API_URL=http://127.0.0.1:8001 pnpm exec vite) &
+cd frontend && ASTRA_PERF_URL=http://127.0.0.1:5174 pnpm exec playwright test -c perf/playwright.perf.config.ts
+```
+
 Keep the Earth-orientation data fresh. Every card shows "IERS: measured to <date>, predicted
 to <date>": the last day with a measured UT1−UTC value and the end of the IERS predictions.
 `/health` counts staleness from the **measured** date (`iers_data_date`), not the file's

@@ -164,3 +164,81 @@ class SkyEvents(BaseModel):
 class SkyEventsResponse(BaseModel):
     data: SkyEvents
     meta: Meta
+
+
+# ----------------------------------------------------------------- sky map (M3b)
+# Compact parallel arrays: the map draws ~9k stars and ~1k polylines per time step.
+# Alt/az are topocentric apparent degrees; polylines are flat [az0, alt0, az1, alt1, ...].
+
+
+class MapStars(BaseModel):
+    hip: list[int]
+    alt_deg: list[float]
+    az_deg: list[float]
+    mag: list[float]
+    bv: list[float | None]
+    names: dict[str, str] = Field(
+        description="HIP -> proper name, for stars bright enough to label"
+    )
+
+
+class MapBody(BaseModel):
+    name: str
+    alt_deg: float
+    az_deg: float
+    mag: float | None
+
+
+class MapMoon(BaseModel):
+    alt_deg: float
+    az_deg: float
+    illumination_pct: float = Field(description="Topocentric illuminated fraction x 100")
+    angular_diameter_deg: float
+    limb_alt_deg: float = Field(description="Point 1 deg from the Moon toward the Sun")
+    limb_az_deg: float
+
+
+class MapDsos(BaseModel):
+    id: list[str]
+    name: list[str]
+    type: list[str]
+    mag: list[float | None]
+    size_arcmin: list[float | None]
+    alt_deg: list[float]
+    az_deg: list[float]
+
+
+class MapLine(BaseModel):
+    id: str
+    polylines: list[list[float]]
+
+
+class MapLabel(BaseModel):
+    id: str
+    name: str
+    alt_deg: float
+    az_deg: float
+
+
+class MapMilkyWay(BaseModel):
+    level: int = Field(description="1 faintest outline .. 5 brightest")
+    rings: list[list[float]]
+
+
+class SkyMap(BaseModel):
+    at_utc: datetime
+    mag_limit: float
+    stars: MapStars
+    planets: list[MapBody]
+    sun: MapBody
+    moon: MapMoon
+    dsos: MapDsos
+    constellation_lines: list[MapLine]
+    constellation_borders: list[list[float]]
+    constellation_labels: list[MapLabel]
+    milky_way: list[MapMilkyWay]
+
+
+class SkyMapResponse(BaseModel):
+    data: SkyMap
+    meta: Meta

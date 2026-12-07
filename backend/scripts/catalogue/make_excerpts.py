@@ -90,6 +90,27 @@ def main() -> int:
         json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
     )
     print(f"constellations.excerpt.json: {len(feats)} features")
+
+    # Sky-map geometry (M3b): whole, unmodified features.
+    geo = [
+        ("d3_lines", "constellations.lines.json", lambda f: f.get("id") in ("Ori", "CMa", "UMi")),
+        ("d3_borders", "constellations.borders.json", lambda f: True),
+        ("d3_milkyway", "mw.json", lambda f: f.get("id") == "ol5"),
+    ]
+    for key, filename, pick in geo:
+        src = BY_KEY[key]
+        data = json.loads((DATA / filename).read_text(encoding="utf-8"))
+        feats = [f for f in data["features"] if pick(f)]
+        if key == "d3_borders":
+            feats = feats[:12]
+        doc = {
+            "type": "FeatureCollection",
+            "_attribution": header_lines(src, "", "selected features"),
+            "features": feats,
+        }
+        out_name = filename.replace(".json", ".excerpt.json")
+        (OUT / out_name).write_text(json.dumps(doc, ensure_ascii=False) + "\n")
+        print(f"{out_name}: {len(feats)} features")
     return 0
 
 

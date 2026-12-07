@@ -126,6 +126,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sky/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sky Map */
+        get: operations["getSkyMap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sky/planets": {
         parameters: {
             query?: never;
@@ -385,6 +402,103 @@ export interface components {
             reason: string | null;
             /** V Mag */
             v_mag: number | null;
+        };
+        /** MapBody */
+        MapBody: {
+            /** Alt Deg */
+            alt_deg: number;
+            /** Az Deg */
+            az_deg: number;
+            /** Mag */
+            mag: number | null;
+            /** Name */
+            name: string;
+        };
+        /** MapDsos */
+        MapDsos: {
+            /** Alt Deg */
+            alt_deg: number[];
+            /** Az Deg */
+            az_deg: number[];
+            /** Id */
+            id: string[];
+            /** Mag */
+            mag: (number | null)[];
+            /** Name */
+            name: string[];
+            /** Size Arcmin */
+            size_arcmin: (number | null)[];
+            /** Type */
+            type: string[];
+        };
+        /** MapLabel */
+        MapLabel: {
+            /** Alt Deg */
+            alt_deg: number;
+            /** Az Deg */
+            az_deg: number;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** MapLine */
+        MapLine: {
+            /** Id */
+            id: string;
+            /** Polylines */
+            polylines: number[][];
+        };
+        /** MapMilkyWay */
+        MapMilkyWay: {
+            /**
+             * Level
+             * @description 1 faintest outline .. 5 brightest
+             */
+            level: number;
+            /** Rings */
+            rings: number[][];
+        };
+        /** MapMoon */
+        MapMoon: {
+            /** Alt Deg */
+            alt_deg: number;
+            /** Angular Diameter Deg */
+            angular_diameter_deg: number;
+            /** Az Deg */
+            az_deg: number;
+            /**
+             * Illumination Pct
+             * @description Topocentric illuminated fraction x 100
+             */
+            illumination_pct: number;
+            /**
+             * Limb Alt Deg
+             * @description Point 1 deg from the Moon toward the Sun
+             */
+            limb_alt_deg: number;
+            /** Limb Az Deg */
+            limb_az_deg: number;
+        };
+        /** MapStars */
+        MapStars: {
+            /** Alt Deg */
+            alt_deg: number[];
+            /** Az Deg */
+            az_deg: number[];
+            /** Bv */
+            bv: (number | null)[];
+            /** Hip */
+            hip: number[];
+            /** Mag */
+            mag: number[];
+            /**
+             * Names
+             * @description HIP -> proper name, for stars bright enough to label
+             */
+            names: {
+                [key: string]: string;
+            };
         };
         /**
          * Meta
@@ -824,6 +938,35 @@ export interface components {
         /** SkyEventsResponse */
         SkyEventsResponse: {
             data: components["schemas"]["SkyEvents"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** SkyMap */
+        SkyMap: {
+            /**
+             * At Utc
+             * Format: date-time
+             */
+            at_utc: string;
+            /** Constellation Borders */
+            constellation_borders: number[][];
+            /** Constellation Labels */
+            constellation_labels: components["schemas"]["MapLabel"][];
+            /** Constellation Lines */
+            constellation_lines: components["schemas"]["MapLine"][];
+            dsos: components["schemas"]["MapDsos"];
+            /** Mag Limit */
+            mag_limit: number;
+            /** Milky Way */
+            milky_way: components["schemas"]["MapMilkyWay"][];
+            moon: components["schemas"]["MapMoon"];
+            /** Planets */
+            planets: components["schemas"]["MapBody"][];
+            stars: components["schemas"]["MapStars"];
+            sun: components["schemas"]["MapBody"];
+        };
+        /** SkyMapResponse */
+        SkyMapResponse: {
+            data: components["schemas"]["SkyMap"];
             meta: components["schemas"]["Meta"];
         };
         /** SkyPlanets */
@@ -1364,6 +1507,62 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SkyEventsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSkyMap: {
+        parameters: {
+            query?: {
+                /** @description Saved location; default location if omitted */
+                location_id?: string | null;
+                /** @description UTC instant; default: now */
+                at?: string | null;
+                /** @description Faintest star drawn (V); catalogue goes to 6.5 */
+                mag_limit?: number;
+                /** @description Refraction for alt/az: standard (10 C, 1010 mbar) */
+                refraction?: "standard" | "none";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkyMapResponse"];
                 };
             };
             /** @description Not Found */
