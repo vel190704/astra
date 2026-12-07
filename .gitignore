@@ -35,3 +35,7 @@ data/*
 
 # Notebooks
 notebooks/.ipynb_checkpoints/
+
+# Playwright output
+frontend/test-results/
+frontend/playwright-report/
