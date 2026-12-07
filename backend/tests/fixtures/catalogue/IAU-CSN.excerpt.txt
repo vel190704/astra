@@ -1,0 +1,30 @@
+# ASTRA test excerpt of: IAU Catalog of Star Names (IAU-CSN.txt)
+# Source: https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt
+# sha256 of the full file: 84fac0c90f1b19abc491c2793469e0caa7b003ad1bc93a790ca41147010d0eb0
+# Attribution: IAU Working Group on Star Names (WGSN), IAU Catalog of Star Names (IAU-CSN); official version: https://www.iau.org/public/themes/naming_stars/
+# Licence: CC-BY (version not stated) (https://www.iau.org/public/themes/naming_stars/)
+# Changes: selected names; original header lines kept; rows themselves unmodified; this header added.
+# This excerpt remains under the licence above.
+# "IAU Catalog of Star Names (IAU-CSN)"
+# IAU Division C Working Group on Star Names (WGSN) https://www.iau.org/science/scientific_bodies/working_groups/280/
+# WGSN Chair: Susanne Hoffmann. WGSN Secretary: Eric Mamajek. Email questions or comments to: starnames@exopla.net
+# Last updated 2022-04-04 (see notes on latest edits at end of file)
+#
+# For use of the contents of the data of this file, we encourage users to cite the official IAU version of the data at:
+$ https://www.iau.org/public/themes/naming_stars/. At times there may be a time delay between the posting of names in this file and what
+# is posted on the IAU website. All IAU-produced products (Images, Videos, Texts) are released under Creative Commons Attribution
+# (i.e. free to use in all perpetuity, world-wide, as long as the source is mentioned). Rows (2) and (5) require UTF-8 encoding
+# (For Firefox browser, set > View > Repair Text Encoding).  WGSN is working to add brief summaries of etymological information
+# to future editions of this table.
+#(1)              (2)               (3)          (4)   (5)   (6) (7)  (8)         (9)  (10) (11)   (12) (13)       (14)       (15)       (16)    
+#Name/ASCII       Name/Diacritics   Designation  ID    ID    Con #    WDS_J       mag  bnd  HIP     HD  RA(J2000)  Dec(J2000) Date       Notes
+Acamar            Acamar            HR 897       tet01 θ1    Eri A    02583-4018  2.88  V  13847  18622  44.565311 -40.304672 2016-07-20 *
+Aldebaran         Aldebaran         HR 1457      alf   α     Tau _    04359+1631  0.87  V  21421  29139  68.980163  16.509302 2016-06-30 
+Aldulfin          Aldulfin          HR 7852      eps   ε     Del _    _           4.03  V 101421 195810 308.303216  11.303261 2017-09-05 
+Alnitak           Alnitak           HR 1948      zet   ζ     Ori Aa   05407-0157  1.74  V  26727  37742  85.189694  -1.942574 2016-07-20 
+Betelgeuse        Betelgeuse        HR 2061      alf   α     Ori Aa   05552+0724  0.45  V  27989  39801  88.792939   7.407064 2016-06-30 
+Canopus           Canopus           HR 2326      alf   α     Car A    06240-5242 -0.62  V  30438  45348  95.987958 -52.695661 2016-06-30 
+Polaris           Polaris           HR 424       alf   α     UMi Aa   02318+8916  2.13  V  11767   8890  37.954561  89.264109 2016-06-30 
+Polaris Australis Polaris Australis HR 7228      sig   σ     Oct _    _           5.45  V 104382 177482 317.195164 -88.956499 2017-09-05 
+Rigel             Rigel             HR 1713      bet   β     Ori A    05145-0812  0.18  V  24436  34085  78.634467  -8.201638 2016-06-30 
+Sirius            Sirius            HR 2491      alf   α     CMa A    06451-1643 -1.45  V  32349  48915 101.287155 -16.716116 2016-06-30 

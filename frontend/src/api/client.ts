@@ -47,3 +47,7 @@ export type SkyMeta = components["schemas"]["Meta"];
 export type PlanetRow = components["schemas"]["PlanetRow"];
 export type SkyEvent = components["schemas"]["SkyEvent"];
 export type AltitudePoint = components["schemas"]["AltitudePoint"];
+
+export type SearchHit = components["schemas"]["SearchHit"];
+export type ObjectDetail = components["schemas"]["ObjectDetail"];
+export type ObjectVisibilityResponse = components["schemas"]["ObjectVisibilityResponse"];

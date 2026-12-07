@@ -3,6 +3,7 @@ import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { DatasetsPage } from "../features/datasets/DatasetsPage";
 import { ImagingPage } from "../features/imaging/ImagingPage";
 import { JournalPage } from "../features/journal/JournalPage";
+import { ObjectPage } from "../features/objects/ObjectPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { SkyExplorerPage } from "../features/sky/SkyExplorerPage";
 import { StellarLabPage } from "../features/stellar-lab/StellarLabPage";
@@ -20,6 +21,7 @@ export const routes: RouteObject[] = [
       { path: "stellar-lab", element: <StellarLabPage /> },
       { path: "datasets", element: <DatasetsPage /> },
       { path: "settings", element: <SettingsPage /> },
+      { path: "objects/:id", element: <ObjectPage /> },
     ],
   },
 ];

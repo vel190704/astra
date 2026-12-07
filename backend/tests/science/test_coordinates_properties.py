@@ -20,6 +20,7 @@ from astra_science.coordinates import (
     altaz,
     angular_separation_deg,
     constellation_of,
+    constellations_of,
     load_constellation_map,
     radec_to_unit_vector,
     unit_vector_to_radec,
@@ -90,3 +91,11 @@ def test_known_constellations() -> None:
     assert constellation_of(CMAP, 37.955, 89.264) == "UMi"  # Polaris
     assert constellation_of(CMAP, 95.988, -52.696) == "Car"  # Canopus
     assert constellation_of(CMAP, 88.793, 7.407) == "Ori"  # Betelgeuse
+
+
+@settings(max_examples=20, deadline=None)
+@given(st.lists(st.tuples(ra, dec), min_size=1, max_size=50))
+def test_vectorised_constellations_match_scalar(points: list[tuple[float, float]]) -> None:
+    ras, decs = zip(*points, strict=True)
+    many = constellations_of(CMAP, list(ras), list(decs))
+    assert many == [constellation_of(CMAP, r, d) for r, d in points]

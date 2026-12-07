@@ -7,7 +7,7 @@ FRONTEND := frontend
 UV := cd $(BACKEND) && uv run
 PNPM := cd $(FRONTEND) && pnpm
 
-.PHONY: help install dev db migrate lint types test test-network fetch-data golden openapi check-contract
+.PHONY: help install dev db migrate lint types test test-network fetch-data catalogue golden openapi check-contract
 
 help:
 	@echo "install       uv sync + pnpm install + pre-commit hooks"
@@ -16,6 +16,7 @@ help:
 	@echo "test-network  live archive tests (JPL Horizons)"
 	@echo "lint | types  linters | mypy + tsc + OpenAPI client regeneration"
 	@echo "fetch-data    download and verify DE440s into data/ephemeris"
+	@echo "catalogue     download (pinned, verified) and load stars + deep-sky objects into Postgres"
 	@echo "golden        regenerate golden files from Horizons (review the diff!)"
 
 install:
@@ -68,6 +69,9 @@ test-network:
 
 fetch-data:
 	$(UV) python scripts/fetch_ephemeris.py
+
+catalogue: migrate
+	$(UV) python scripts/build_catalogue.py
 
 golden:
 	$(UV) python scripts/make_golden.py

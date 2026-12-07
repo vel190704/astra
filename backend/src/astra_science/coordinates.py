@@ -63,9 +63,11 @@ STANDARD_REFRACTION = Refraction()
 
 @dataclass(frozen=True)
 class StarRecord:
-    """A catalogue star: ICRS position at epoch J2000.0 plus space motion.
+    """A catalogue object: ICRS position at its catalogue epoch plus space motion.
 
     ``pm_ra_cosdec_mas_yr`` includes the cos(dec) factor (Hipparcos convention).
+    ``epoch_tdb_jd`` is the epoch of the position (default J2000.0; Hipparcos is J1991.25,
+    see ``astra_science.catalogue.HIPPARCOS_EPOCH_TDB_JD``).
     """
 
     ra_deg: float
@@ -74,6 +76,7 @@ class StarRecord:
     pm_dec_mas_yr: float
     parallax_mas: float
     rv_km_s: float
+    epoch_tdb_jd: float = 2451545.0
 
 
 @dataclass(frozen=True)
@@ -107,6 +110,7 @@ def resolve(eph: Ephemeris, target: Target) -> Any:
             dec_mas_per_year=target.pm_dec_mas_yr,
             parallax_mas=target.parallax_mas,
             radial_km_per_s=target.rv_km_s,
+            epoch=target.epoch_tdb_jd,
         )
     return eph.kernel[target]
 
@@ -240,3 +244,17 @@ def constellation_of(constellation_map: Any, ra_deg: float, dec_deg: float) -> s
     boundary table. Cross-checked against Astropy ``get_constellation``.
     """
     return str(constellation_map(position_of_radec(ra_deg / 15.0, dec_deg)))
+
+
+def constellations_of(constellation_map: Any, ra_deg: Any, dec_deg: Any) -> list[str]:
+    """Vectorised :func:`constellation_of` for arrays of ICRS RA/Dec (degrees).
+
+    Same method (Skyfield precesses to B1875 and looks up Roman 1987); one call for many
+    positions, e.g. a whole catalogue.
+    """
+    ra = np.asarray(ra_deg, dtype=float)
+    dec = np.asarray(dec_deg, dtype=float)
+    if ra.size == 0:
+        return []
+    names = constellation_map(position_of_radec(ra / 15.0, dec))
+    return [str(n) for n in np.atleast_1d(names)]

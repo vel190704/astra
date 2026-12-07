@@ -1,0 +1,476 @@
+{
+ "type": "FeatureCollection",
+ "_attribution": [
+  " ASTRA test excerpt of: d3-celestial constellations.json",
+  " Source: https://raw.githubusercontent.com/ofrohn/d3-celestial/7e720a3de062059d4c5400a379146a601d9010e0/data/constellations.json",
+  " sha256 of the full file: ab4ae692027cbc042c0d6791a84456a65eb7c55656107fd00c58ff6e55d4d8b2",
+  " Attribution: d3-celestial, Copyright (c) 2015 Olaf Frohn, https://github.com/ofrohn/d3-celestial",
+  " Licence: BSD-3-Clause (https://github.com/ofrohn/d3-celestial/blob/7e720a3de062059d4c5400a379146a601d9010e0/LICENSE)",
+  " Changes: selected features; rows themselves unmodified; this header added.",
+  " This excerpt remains under the licence above."
+ ],
+ "features": [
+  {
+   "type": "Feature",
+   "id": "And",
+   "properties": {
+    "name": "Andromeda",
+    "desig": "And",
+    "gen": "Andromedae",
+    "rank": "1",
+    "en": "Andromeda",
+    "la": "Andromeda",
+    "ar": "المرأة المسلسلة",
+    "zh": "仙女座",
+    "cz": "Andromeda",
+    "fa": "زن به زنجیر بسته",
+    "ee": "Andromeeda",
+    "fi": "Andromeda",
+    "fr": "Andromède",
+    "de": "Andromeda",
+    "el": "Ανδρομέδα",
+    "it": "Andromeda",
+    "ja": "アンドロメダ座",
+    "ko": "안드로메다자리",
+    "hi": "देवयानी",
+    "ru": "Андромеда",
+    "es": "Andrómeda",
+    "tr": "Andromeda",
+    "he": "אנדרומדה",
+    "sw": "Mara",
+    "display": [
+     -350,
+     37,
+     115
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     0.75,
+     43
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "CMa",
+   "properties": {
+    "name": "Canis Major",
+    "desig": "CMa",
+    "gen": "Canis Majoris",
+    "rank": "1",
+    "en": "Great Dog",
+    "la": "Canis Maior",
+    "ar": "الكلب الأكبر",
+    "zh": "大犬座",
+    "cz": "Velký pes",
+    "fa": "سگِ مِهتَر",
+    "ee": "Suur Peni",
+    "fi": "Iso koira",
+    "fr": "Grand Chien",
+    "de": "Großer Hund",
+    "el": "Κύων Μέγας",
+    "it": "Cane Maggiore",
+    "ja": "おおいぬ座",
+    "ko": "큰개자리",
+    "hi": "बृहद् लुब्धक",
+    "ru": "Большой Пёс",
+    "es": "Perro Mayor",
+    "tr": "Büyük Köpek",
+    "he": "כלב גדול",
+    "sw": "Mbwa Mkubwa",
+    "display": [
+     102.4362,
+     -22.1403,
+     54
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     97.5,
+     -26
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Car",
+   "properties": {
+    "name": "Carina",
+    "desig": "Car",
+    "gen": "Carinae",
+    "rank": "1",
+    "en": "Keel",
+    "la": "Carina",
+    "ar": "القاعدة",
+    "zh": "船底座",
+    "cz": "Lodní kýl",
+    "fa": "شاه‌تخته",
+    "ee": "Kiil",
+    "fi": "Köli",
+    "fr": "Carène",
+    "de": "Kiel des Schiffs",
+    "el": "Τρόπις",
+    "it": "Carena",
+    "ja": "りゅうこつ座",
+    "ko": "용골자리",
+    "hi": "नौकातल",
+    "ru": "Киль",
+    "es": "Carina",
+    "tr": "Karina",
+    "he": "שדרית",
+    "sw": "Mkuku",
+    "display": [
+     130.4248,
+     -63.2193,
+     114
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     144,
+     -66
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Cas",
+   "properties": {
+    "name": "Cassiopeia",
+    "desig": "Cas",
+    "gen": "Cassiopeiae",
+    "rank": "1",
+    "en": "Cassiopeia",
+    "la": "Cassiopeia",
+    "ar": "الكرسي",
+    "zh": "仙后座",
+    "cz": "Kasiopeja",
+    "fa": "خداوندِ اورُنگ",
+    "ee": "Kassiopeia",
+    "fi": "Kassiopeia",
+    "fr": "Cassiopée",
+    "de": "Kassiopeia",
+    "el": "Κασσιόπη",
+    "it": "Cassiopeia",
+    "ja": "カシオペヤ座",
+    "ko": "카시오페이아자리",
+    "hi": "शर्मिष्ठा",
+    "ru": "Кассиопея",
+    "es": "Casiopea",
+    "tr": "Koltuk",
+    "he": "קסיופאה",
+    "sw": "Mke wa Kurusi",
+    "display": [
+     -340.2111,
+     62.184,
+     106
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -6,
+     55.5
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Del",
+   "properties": {
+    "name": "Delphinus",
+    "desig": "Del",
+    "gen": "Delphini",
+    "rank": "3",
+    "en": "Dolphin",
+    "la": "Delphinus",
+    "ar": "الدلفين",
+    "zh": "海豚座",
+    "cz": "Delfín",
+    "fa": "دُلفین",
+    "ee": "Delfiin",
+    "fi": "Delfiini",
+    "fr": "Dauphin",
+    "de": "Delphin",
+    "el": "Δελφίν",
+    "it": "Delfino",
+    "ja": "いるか座",
+    "ko": "돌고래자리",
+    "hi": "तिमि",
+    "ru": "Дельфин",
+    "es": "Delfín",
+    "tr": "Yunus",
+    "he": "דולפין",
+    "sw": "Dalufnin",
+    "display": [
+     -49.5963,
+     11.671,
+     49
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -51,
+     6
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Eri",
+   "properties": {
+    "name": "Eridanus",
+    "desig": "Eri",
+    "gen": "Eridani",
+    "rank": "1",
+    "en": "Eridanus",
+    "la": "Eridanus",
+    "ar": "النهر",
+    "zh": "波江座",
+    "cz": "Eridanus",
+    "fa": "رودخانه",
+    "ee": "Eriidanus",
+    "fi": "Eridanus",
+    "fr": "Eridan",
+    "de": "Eridanus",
+    "el": "Ηριδανός",
+    "it": "Fiume Eridano",
+    "ja": "エリダヌス座",
+    "ko": "에리다누스자리",
+    "hi": "यमुना",
+    "ru": "Эридан",
+    "es": "Erídano",
+    "tr": "Irmak",
+    "he": "ארידנוס",
+    "sw": "Nahari",
+    "display": [
+     50,
+     -28,
+     129
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.5,
+     -18
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Oph",
+   "properties": {
+    "name": "Ophiuchus",
+    "desig": "Oph",
+    "gen": "Ophiuchi",
+    "rank": "2",
+    "en": "Ophiuchus",
+    "la": "Ophiuchus",
+    "ar": "الحواء",
+    "zh": "蛇夫座",
+    "cz": "Hadonoš",
+    "fa": "ماراَفسای",
+    "ee": "Maokandja",
+    "fi": "Käärmeenkantaja",
+    "fr": "Ophiuchus",
+    "de": "Schlangenträger",
+    "el": "Οφιούχος",
+    "it": "Ofiucho",
+    "ja": "へびつかい座",
+    "ko": "뱀주인자리",
+    "hi": "भुजंगधारी",
+    "ru": "Змееносец",
+    "es": "Ofiuco",
+    "tr": "Yılancı",
+    "he": "נושא הנחש",
+    "sw": "Hawaa",
+    "display": [
+     -99,
+     -7,
+     105
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -102,
+     3
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Ori",
+   "properties": {
+    "name": "Orion",
+    "desig": "Ori",
+    "gen": "Orionis",
+    "rank": "1",
+    "en": "Orion",
+    "la": "Orion",
+    "ar": "الجبار",
+    "zh": "獵戶座",
+    "cz": "Orion",
+    "fa": "شکارچی",
+    "ee": "Orion",
+    "fi": "Orion",
+    "fr": "Orion",
+    "de": "Orion",
+    "el": "Ωρίων",
+    "it": "Orione",
+    "ja": "オリオン座",
+    "ko": "오리온자리",
+    "hi": "मृग",
+    "ru": "Орион",
+    "es": "Orión",
+    "tr": "Avcı",
+    "he": "אוריון",
+    "sw": "Jabari",
+    "display": [
+     83,
+     6,
+     75
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     84,
+     13
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Per",
+   "properties": {
+    "name": "Perseus",
+    "desig": "Per",
+    "gen": "Persei",
+    "rank": "1",
+    "en": "Perseus",
+    "la": "Perseus",
+    "ar": "حامل رأس الغول",
+    "zh": "英仙座",
+    "cz": "Perseus",
+    "fa": "پَرساوُش",
+    "ee": "Perseus",
+    "fi": "Perseus",
+    "fr": "Persée",
+    "de": "Perseus",
+    "el": "Περσεύς",
+    "it": "Perseo",
+    "ja": "ペルセウス座",
+    "ko": "페르세우스자리",
+    "hi": "ययाती",
+    "ru": "Персей",
+    "es": "Perseo",
+    "tr": "Kahraman",
+    "he": "פרסאוס",
+    "sw": "Farisi",
+    "display": [
+     47.6241,
+     45.0132,
+     85
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     66,
+     45
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Tau",
+   "properties": {
+    "name": "Taurus",
+    "desig": "Tau",
+    "gen": "Tauri",
+    "rank": "1",
+    "en": "Bull",
+    "la": "Taurus",
+    "ar": "الثور",
+    "zh": "金牛座",
+    "cz": "Býk",
+    "fa": "گاو",
+    "ee": "Sõnn",
+    "fi": "Härkä",
+    "fr": "Taureau",
+    "de": "Stier",
+    "el": "Ταύρος",
+    "it": "Toro",
+    "ja": "おうし座",
+    "ko": "황소자리",
+    "hi": "वृषभ",
+    "ru": "Телец",
+    "es": "Toro",
+    "tr": "Boğa",
+    "he": "שור",
+    "sw": "Ng'ombe",
+    "display": [
+     70,
+     15,
+     94
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54,
+     15
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "UMi",
+   "properties": {
+    "name": "Ursa Minor",
+    "desig": "UMi",
+    "gen": "Ursae Minoris",
+    "rank": "2",
+    "en": "Little Dipper",
+    "la": "Ursa Minor",
+    "ar": "الدب الأصغر",
+    "zh": "小熊座",
+    "cz": "Malý medvěd",
+    "fa": "خِرسِ کِهتَر",
+    "ee": "Väike Vanker",
+    "fi": "Pieni karhu",
+    "fr": "Petite Ourse",
+    "de": "Kleiner Bär",
+    "el": "Άρκτος Μικρή",
+    "it": "Orsa Minore",
+    "ja": "こぐま座",
+    "ko": "작은곰자리",
+    "hi": "लघु ऋक्ष",
+    "ru": "Малая Медведица",
+    "es": "Osa Menor",
+    "tr": "Küçük Ayı",
+    "he": "הדובה הקטנה",
+    "sw": "Dubu Mdogo",
+    "display": [
+     -140,
+     78,
+     42
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -133.5,
+     68
+    ]
+   }
+  }
+ ]
+}

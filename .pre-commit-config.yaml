@@ -5,8 +5,9 @@ repos:
     hooks:
       - id: end-of-file-fixer
         exclude: ^frontend/(openapi\.json|src/api/schema\.d\.ts)$
+      # Catalogue excerpts keep their source rows byte-for-byte (fixed-width fields).
       - id: trailing-whitespace
-        exclude: \.md$
+        exclude: (\.md$|^backend/tests/fixtures/catalogue/)
       - id: check-yaml
       - id: check-merge-conflict
       # Block anything over 5 MB (FITS, .bsp and data files must never be committed).

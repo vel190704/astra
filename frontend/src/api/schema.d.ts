@@ -58,6 +58,57 @@ export interface paths {
         patch: operations["updateLocation"];
         trace?: never;
     };
+    "/api/v1/objects/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search Objects */
+        get: operations["searchObjects"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/objects/{object_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Object */
+        get: operations["getObject"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/objects/{object_id}/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Object Visibility */
+        get: operations["getObjectVisibility"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sky/events": {
         parameters: {
             query?: never;
@@ -113,6 +164,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AliasRead */
+        AliasRead: {
+            /** Alias */
+            alias: string;
+            /** Kind */
+            kind: string;
+            /** Source Key */
+            source_key: string;
+        };
         /** AltitudePoint */
         AltitudePoint: {
             /** Alt Deg */
@@ -166,6 +226,32 @@ export interface components {
             file?: string | null;
             /** Loaded */
             loaded: boolean;
+        };
+        /** EpochPosition */
+        EpochPosition: {
+            /**
+             * Data Class
+             * @default derived
+             * @constant
+             */
+            data_class: "derived";
+            /** Dec Deg */
+            dec_deg: number;
+            /**
+             * Epoch
+             * @description e.g. J2026.93
+             */
+            epoch: string;
+            /**
+             * Frame
+             * @default ICRS
+             * @constant
+             */
+            frame: "ICRS";
+            /** Method */
+            method: string;
+            /** Ra Deg */
+            ra_deg: number;
         };
         /** Health */
         Health: {
@@ -418,6 +504,143 @@ export interface components {
             /** Waxing */
             waxing: boolean;
         };
+        /** ObjectDetail */
+        ObjectDetail: {
+            /**
+             * Alias Sources
+             * @description Every source that supplied a name
+             */
+            alias_sources: components["schemas"]["SourceRead"][];
+            /** Aliases */
+            aliases: components["schemas"]["AliasRead"][];
+            /** B V */
+            b_v: number | null;
+            /** Bmag */
+            bmag: number | null;
+            /** Constellation */
+            constellation: string | null;
+            /**
+             * Data Class
+             * @default catalogue
+             * @constant
+             */
+            data_class: "catalogue";
+            /** Dec Deg */
+            dec_deg: number;
+            /** Epoch */
+            epoch: string;
+            /** Frame */
+            frame: string;
+            /** Hip */
+            hip: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Object Type */
+            object_type: string;
+            /** Parallax Mas */
+            parallax_mas: number | null;
+            /** Pm Dec Mas Yr */
+            pm_dec_mas_yr: number | null;
+            /**
+             * Pm Ra Mas Yr
+             * @description mu_alpha * cos(dec)
+             */
+            pm_ra_mas_yr: number | null;
+            /** Position Angle Deg */
+            position_angle_deg: number | null;
+            /** @description Proper motion applied to the current date */
+            position_now: components["schemas"]["EpochPosition"];
+            /** Primary Name */
+            primary_name: string;
+            /**
+             * Ra Deg
+             * @description As published, ICRS at `epoch`
+             */
+            ra_deg: number;
+            /** Size Major Arcmin */
+            size_major_arcmin: number | null;
+            /** Size Minor Arcmin */
+            size_minor_arcmin: number | null;
+            /** @description Source of the position and photometry */
+            source: components["schemas"]["SourceRead"];
+            /** Source Type */
+            source_type: string | null;
+            /** Sp Type */
+            sp_type: string | null;
+            /**
+             * Surface Brightness
+             * @description mag/arcsec^2
+             */
+            surface_brightness: number | null;
+            /** Vmag */
+            vmag: number | null;
+        };
+        /** ObjectVisibility */
+        ObjectVisibility: {
+            /**
+             * Altitude Curve
+             * @description 5-min samples, noon to noon
+             */
+            altitude_curve: components["schemas"]["AltitudePoint"][];
+            /** Always Up */
+            always_up: boolean;
+            /**
+             * Max Alt Dark Deg
+             * @description During astronomical darkness
+             */
+            max_alt_dark_deg: number | null;
+            /** Never Up */
+            never_up: boolean;
+            /**
+             * Night Date
+             * Format: date
+             */
+            night_date: string;
+            /**
+             * Object Id
+             * Format: uuid
+             */
+            object_id: string;
+            /** Primary Name */
+            primary_name: string;
+            /** Rise Utc */
+            rise_utc: string | null;
+            /** Rose Utc */
+            rose_utc: string | null;
+            /** Set Utc */
+            set_utc: string | null;
+            /**
+             * Sun Altitude Curve
+             * @description Same instants, for shading
+             */
+            sun_altitude_curve: components["schemas"]["AltitudePoint"][];
+            /** Transit Alt Deg */
+            transit_alt_deg: number | null;
+            /** Transit Utc */
+            transit_utc: string | null;
+            /** Up After Dark */
+            up_after_dark: boolean;
+            /** Up At Sunset */
+            up_at_sunset: boolean;
+            /**
+             * Window End Utc
+             * Format: date-time
+             */
+            window_end_utc: string;
+            /**
+             * Window Start Utc
+             * Format: date-time
+             */
+            window_start_utc: string;
+        };
+        /** ObjectVisibilityResponse */
+        ObjectVisibilityResponse: {
+            data: components["schemas"]["ObjectVisibility"];
+            meta: components["schemas"]["Meta"];
+        };
         /** PlanetRow */
         PlanetRow: {
             /**
@@ -530,6 +753,32 @@ export interface components {
             /** Type */
             type: string;
         };
+        /** SearchHit */
+        SearchHit: {
+            /** Constellation */
+            constellation: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Matched Alias
+             * @description The alias that matched the query
+             */
+            matched_alias: string;
+            /** Object Type */
+            object_type: string;
+            /** Primary Name */
+            primary_name: string;
+            /**
+             * Score
+             * @description 1 exact, 0.9 prefix, else trigram similarity
+             */
+            score: number;
+            /** Vmag */
+            vmag: number | null;
+        };
         /** SkyEvent */
         SkyEvent: {
             /** Bodies */
@@ -632,6 +881,23 @@ export interface components {
         SkySummaryResponse: {
             data: components["schemas"]["SkySummary"];
             meta: components["schemas"]["Meta"];
+        };
+        /** SourceRead */
+        SourceRead: {
+            /** Attribution */
+            attribution: string;
+            /** Key */
+            key: string;
+            /** Licence */
+            licence: string;
+            /** Licence Url */
+            licence_url: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /** Version */
+            version: string;
         };
         /** SunNight */
         SunNight: {
@@ -931,6 +1197,141 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    searchObjects: {
+        parameters: {
+            query: {
+                /** @description Name or designation */
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchHit"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getObject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                object_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getObjectVisibility: {
+        parameters: {
+            query?: {
+                location_id?: string | null;
+                date?: string | null;
+                refraction?: "standard" | "none";
+            };
+            header?: never;
+            path: {
+                object_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectVisibilityResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
