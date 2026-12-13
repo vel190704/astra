@@ -58,11 +58,14 @@ test("Search opens an object page with its altitude chart", async ({ page }) => 
   expect(problems).toEqual([]);
 });
 
-test("Settings lists the default location", async ({ page }) => {
+test("Settings lists the default location and the equipment forms", async ({ page }) => {
   const problems = watch(page);
   await page.goto("/settings");
   await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
   await expect(page.getByRole("cell", { name: /Chennai/ })).toBeVisible();
+  // Read-only: locally this database is the dev one, so the test adds no equipment.
+  await expect(page.getByRole("heading", { level: 2, name: "Equipment" })).toBeVisible();
+  await expect(page.getByRole("form", { name: "Add telescopes" })).toBeVisible();
   expect(problems).toEqual([]);
 });
 

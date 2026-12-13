@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Location } from "../../api/client";
+import { EquipmentSection } from "./EquipmentSection";
 import { LocationForm } from "./LocationForm";
 import { EMPTY_FORM, toFormValues } from "./locationForm";
 import {
@@ -159,6 +160,7 @@ export function SettingsPage() {
           }
         />
       )}
+      <EquipmentSection />
     </section>
   );
 }
