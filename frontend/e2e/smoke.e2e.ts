@@ -24,7 +24,7 @@ test("Dashboard shows tonight, the planets and ranked targets", async ({ page })
   await expect(page.getByRole("region", { name: /Planets/ })).toContainText("jupiter");
   const targets = page.getByRole("region", { name: "Tonight's targets" });
   await expect(targets.getByRole("listitem").first()).toBeVisible({ timeout: 30_000 });
-  await targets.getByRole("listitem").first().getByRole("button").click();
+  await targets.getByRole("listitem").first().locator("button[aria-expanded]").click();
   await expect(targets.getByText("Geometry (where it is)")).toBeVisible();
   await expect(page.getByRole("region", { name: "Clouds tonight" })).toContainText("no forecast");
   expect(problems).toEqual([]);
@@ -97,7 +97,6 @@ test("Equipment added in Settings scores tonight's targets", async ({ page }) =>
 });
 
 for (const [path, name] of [
-  ["/journal", "Observation Journal"],
   ["/imaging", "Image Observatory"],
   ["/stellar-lab", "Stellar Lab"],
   ["/datasets", "Research Data Hub"],

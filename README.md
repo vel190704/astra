@@ -63,6 +63,19 @@ tunable constants are in `backend/src/astra_science/targets.py` (`ScoringConstan
 the optics of every combination (magnification, true field, exit pupil, focal ratio, image
 scale, sensor field) and warns above 2×D or outside a 0.5–7 mm exit pupil.
 
+**Journal** (`/journal`): one session per location and night (the evening's date, rolling
+over at sunrise). Press **Start session** on the night itself to snapshot the Sun and Moon
+(altitude, geocentric and topocentric illumination), twilight and darkness, and the cloud
+forecast as it stood. Record seeing (Antoniadi I–V), transparency (1–5), NELM and SQM, then
+log observations of a catalogue object or a planet, the Moon or the Sun. Each one records its
+equipment (optics are computed and frozen), your notes, and separate conclusions. Past nights
+can be logged without starting them, and times may not lie in the future. **Add to plan** on
+tonight's targets creates planned entries. Photos (JPEG, PNG, HEIC) are stored once, read-only,
+under `data/blobs/<ab>/<sha256>`, and marked display-only. HEIC gets a JPEG copy for the
+browser. Once 3 sessions at a location have a NELM, Settings suggests their median. Nothing
+changes until you press Apply. The form is built for night mode: 48 px targets, and selection
+shown by ✓ and a heavy border rather than colour.
+
 **Cloud forecast** comes from Open-Meteo, at most once an hour per location. It is off while
 `ASTRA_OFFLINE=1` (the default in `.env.example`): set `ASTRA_OFFLINE=0` in `.env` to enable it.
 Without a forecast the cloud factor is not counted and the UI says "no forecast".
