@@ -1,14 +1,18 @@
 """Journal endpoints: /sessions, /observations (+ media and tonight's plan), /blobs. Thin."""
 
 import uuid
+from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Request, Response, status
+from fastapi import APIRouter, Depends, File, Form, Query, Request, Response, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from astra_api.core.db import get_session
 from astra_api.core.errors import problem_responses
+from astra_api.core.storage import MAX_UPLOAD_BYTES
 from astra_api.integrations.open_meteo import OpenMeteo
+from astra_api.modules.journal import media
 from astra_api.modules.journal import schemas as s
 from astra_api.modules.journal import service as svc
 
@@ -19,6 +23,11 @@ SessionDep = Annotated[Session, Depends(get_session)]
 def _meteo(request: Request) -> OpenMeteo:
     meteo: OpenMeteo = request.app.state.weather
     return meteo
+
+
+def _root(request: Request) -> Path:
+    root: Path = request.app.state.blob_root
+    return root
 
 
 # ----------------------------------------------------------------- sessions
@@ -165,3 +174,53 @@ def delete_observation(observation_id: uuid.UUID, session: SessionDep) -> Respon
     session.delete(svc.get_observation(session, observation_id))
     session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/observations/{observation_id}/media",
+    response_model=s.ObservationRead,
+    status_code=status.HTTP_201_CREATED,
+    responses=problem_responses(413, 415),
+    operation_id="addObservationMedia",
+)
+def add_media(
+    observation_id: uuid.UUID,
+    request: Request,
+    session: SessionDep,
+    file: Annotated[UploadFile, File(description="JPEG, PNG or HEIC/HEIF image")],
+    caption: Annotated[str, Form()] = "",
+) -> s.ObservationRead:
+    o = svc.get_observation(session, observation_id)
+    data = file.file.read(MAX_UPLOAD_BYTES + 1)
+    media.add_media(session, _root(request), o, data, file.filename, caption)
+    session.commit()
+    return svc.observation_read(session, o)
+
+
+@router.delete(
+    "/observations/{observation_id}/media/{media_id}",
+    response_model=s.ObservationRead,
+    operation_id="removeObservationMedia",
+)
+def remove_media(
+    observation_id: uuid.UUID, media_id: uuid.UUID, session: SessionDep
+) -> s.ObservationRead:
+    o = svc.get_observation(session, observation_id)
+    media.remove_media(session, o, media_id)
+    session.commit()
+    return svc.observation_read(session, o)
+
+
+@router.get(
+    "/blobs/{sha256}",
+    response_class=FileResponse,
+    responses={200: {"content": {"image/jpeg": {}, "image/png": {}, "image/heic": {}}}},
+    operation_id="getBlob",
+)
+def get_blob(sha256: str, request: Request, session: SessionDep) -> FileResponse:
+    path, row = media.blob_file(session, _root(request), sha256)
+    return FileResponse(
+        path,
+        media_type=row.mime,
+        headers={"Cache-Control": "private, max-age=31536000, immutable"},
+    )

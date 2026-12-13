@@ -1,15 +1,20 @@
 """Journal API: sessions with the start snapshot, observations (exactly one target, frozen
-optics, notes apart from conclusions), tonight's plan, and the NELM suggestion.
+optics, notes apart from conclusions), tonight's plan, media blobs and the NELM suggestion.
 
 "Now" is pinned to 2026-12-06 16:00 UTC (21:30 in Chennai: the night of 6 December); Open-Meteo
-is mocked."""
+is mocked; blobs go to a temporary directory."""
 
+import io
+import stat
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
+import pillow_heif
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from PIL import Image
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -28,8 +33,11 @@ CHENNAI = Observer(lat_deg=13.0827, lon_deg=80.2707, elevation_m=6)
 
 
 @pytest.fixture
-def journal(client: TestClient, app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+def journal(
+    client: TestClient, app: FastAPI, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> TestClient:
     require_ephemeris()
+    app.state.blob_root = tmp_path
     monkeypatch.setattr(journal_service, "utc_now", lambda: NOW)
     return client
 
@@ -44,6 +52,18 @@ def _m42(db_session: Session) -> str:
     obj = db_session.scalar(select(CelestialObject).where(CelestialObject.primary_name == "M42"))
     assert obj is not None
     return str(obj.id)
+
+
+def _jpeg(color: tuple[int, int, int] = (200, 10, 10)) -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", (8, 6), color).save(out, "JPEG")
+    return out.getvalue()
+
+
+def _heic() -> bytes:
+    out = io.BytesIO()
+    pillow_heif.from_pillow(Image.new("RGB", (64, 48), (10, 200, 10))).save(out, quality=80)
+    return out.getvalue()
 
 
 # ----------------------------------------------------------------- sessions
@@ -207,6 +227,65 @@ def test_planet_target_and_plan_is_idempotent(journal: TestClient) -> None:
     }
     sessions = _ok(journal.get(f"{API}/sessions"))
     assert [(x["night_date"], x["planned_count"]) for x in sessions] == [("2026-12-06", 1)]
+
+
+# ----------------------------------------------------------------- media
+
+
+def _observation(journal: TestClient) -> str:
+    return str(_ok(journal.post(f"{API}/observations/plan", json={"body": "moon"}), 201)["id"])
+
+
+def test_jpeg_upload_is_an_immutable_display_only_blob(journal: TestClient, tmp_path: Path) -> None:
+    oid = _observation(journal)
+    url = f"{API}/observations/{oid}/media"
+    data = _jpeg()
+    o = _ok(journal.post(url, files={"file": ("moon.jpg", data)}, data={"caption": "x"}), 201)
+    [m] = o["media"]
+    assert m["role"] == "raw"
+    assert m["caption"] == "x"
+    blob = m["blob"]
+    assert blob["mime"] == "image/jpeg"
+    assert blob["display_only"] is True
+    path = tmp_path / blob["sha256"][:2] / blob["sha256"]
+    assert path.read_bytes() == data
+    assert stat.S_IMODE(path.stat().st_mode) == 0o444
+    got = journal.get(blob["url"])
+    assert got.content == data
+    assert got.headers["content-type"] == "image/jpeg"
+    assert journal.post(url, files={"file": ("again.jpg", data)}).status_code == 409
+
+    # Unlinking keeps the blob; deleting the observation keeps it too.
+    after = _ok(journal.delete(f"{url}/{m['id']}"))
+    assert after["media"] == []
+    assert path.exists()
+
+
+def test_heic_gets_a_linked_jpeg_display_copy(journal: TestClient) -> None:
+    oid = _observation(journal)
+    o = _ok(
+        journal.post(f"{API}/observations/{oid}/media", files={"file": ("IMG_0001.HEIC", _heic())}),
+        201,
+    )
+    raw, display = sorted(o["media"], key=lambda m: m["role"], reverse=True)
+    assert raw["role"] == "raw"
+    assert raw["blob"]["mime"] == "image/heic"
+    assert display["role"] == "display"
+    assert display["blob"]["mime"] == "image/jpeg"
+    assert display["blob"]["original_filename"] == "IMG_0001.jpg"
+    assert display["blob"]["derived_from_sha256"] == raw["blob"]["sha256"]
+    with Image.open(io.BytesIO(journal.get(display["blob"]["url"]).content)) as img:
+        assert img.size == (64, 48)
+    # Unlinking the original removes its display copy's link as well.
+    assert _ok(journal.delete(f"{API}/observations/{oid}/media/{raw['id']}"))["media"] == []
+
+
+def test_unsupported_and_unknown_files(journal: TestClient) -> None:
+    oid = _observation(journal)
+    resp = journal.post(f"{API}/observations/{oid}/media", files={"file": ("a.jpg", b"GIF89a")})
+    assert resp.status_code == 415  # the name says JPEG; the bytes say GIF
+    assert journal.get(f"{API}/blobs/{'0' * 64}").status_code == 404
+    assert journal.get(f"{API}/blobs/..%2F..%2Fetc").status_code == 404
 
 
 # ----------------------------------------------------------------- NELM suggestion
