@@ -84,6 +84,9 @@ class ScoringConstants:
     cloud_weight: float = _c(
         1.0, "f_cloud = 1 - weight * mean cloud fraction in darkness (design)."
     )
+    limiting_below: float = _c(
+        0.95, "A factor below this is named as the limiting one (display only; design)."
+    )
 
     def sensitivity(self, kind: str) -> float:
         table = dict(self.moon_sensitivity)
@@ -391,3 +394,40 @@ def score(
     }
     total = math.prod(f.value for f in (*geo.values(), *cond.values()))
     return Score(score=total, geometry=geo, conditions=cond)
+
+
+# ----------------------------------------------------------------- grouping and ranking
+
+GROUPS: tuple[tuple[str, str], ...] = (
+    ("solar_system", "Moon & planets"),
+    ("stars", "Stars"),
+    ("deep_sky", "Deep sky"),
+)
+
+
+def target_group(kind: str) -> str:
+    """Display group of a target kind: the Moon and planets, stars, or deep-sky objects."""
+    if kind in ("moon", "planet"):
+        return "solar_system"
+    if kind == "star":
+        return "stars"
+    return "deep_sky"
+
+
+def rank_key(
+    total: float, minutes_above: float, max_alt_deg: float | None, name: str
+) -> tuple[float, float, float, str]:
+    """Sort key within a group: higher score first, compared at the displayed precision
+    (two decimals), so scores that only differ in invisible digits (the brightness factor is
+    a logistic and never exactly 1) count as ties; then more minutes above dark_alt_deg in
+    darkness; then higher peak altitude; then name for a stable order."""
+    peak = max_alt_deg if max_alt_deg is not None else -90.0
+    return (-round(total, 2), -minutes_above, -peak, name)
+
+
+def limiting_factor(s: Score, c: ScoringConstants = DEFAULT_CONSTANTS) -> tuple[str, float] | None:
+    """The weakest factor (name, value) if it is below ``c.limiting_below``, else None.
+    When several are equally weak, geometry (alt, dark) comes before conditions."""
+    factors = [*s.geometry.items(), *s.conditions.items()]
+    name, f = min(factors, key=lambda nf: nf[1].value)
+    return None if f.value >= c.limiting_below else (name, f.value)

@@ -172,3 +172,83 @@ def test_moon_is_never_too_faint() -> None:
     s = score(g, "moon", None, 6.0, 6.0, 1.0, 1.0, None)
     assert s.conditions["mag"].value == 1.0
     assert s.conditions["moon"].value == 1.0
+
+
+# ----------------------------------------------------------------- grouping, ranking, best time
+
+from astra_science.targets import limiting_factor, rank_key, target_group  # noqa: E402
+
+
+def test_groups() -> None:
+    assert target_group("moon") == target_group("planet") == "solar_system"
+    assert target_group("star") == "stars"
+    assert target_group("galaxy") == target_group("open_cluster") == "deep_sky"
+
+
+def test_tie_break_order() -> None:
+    rows = [
+        # (name, score, minutes above 30 deg, peak altitude)
+        ("Saturn", 1.0, 240.0, 70.0),
+        ("Jupiter", 1.0, 420.0, 76.0),
+        ("Mars", 1.0, 420.0, 81.0),  # same score and minutes as Jupiter, higher peak
+        ("Venus", 0.4, 600.0, 89.0),  # most time and highest, but a lower score
+        ("Mercury", 1.0, 240.0, 70.0),  # exact tie with Saturn: name decides
+        ("Neptune", 0.0, 0.0, None),  # type: ignore[list-item]
+    ]
+    ranked = sorted(rows, key=lambda r: rank_key(r[1], r[2], r[3], r[0]))
+    assert [r[0] for r in ranked] == ["Mars", "Jupiter", "Mercury", "Saturn", "Venus", "Neptune"]
+
+
+def test_scores_equal_at_displayed_precision_are_ties() -> None:
+    """f_mag is a logistic: 'saturated' scores differ only in invisible digits (seen on the
+    real catalogue: Sirius 0.99999, Rigel 0.99998). Those must fall through to minutes."""
+    rows = [
+        ("Sirius", 0.9999931, 420.0, 60.0),
+        ("Rigel", 0.9999822, 460.0, 69.0),
+        ("Aldebaran", 0.9999650, 500.0, 86.0),
+        ("Canopus", 0.94, 600.0, 40.0),  # visibly lower score: still after the tie group
+    ]
+    ranked = sorted(rows, key=lambda r: rank_key(r[1], r[2], r[3], r[0]))
+    assert [r[0] for r in ranked] == ["Aldebaran", "Rigel", "Sirius", "Canopus"]
+
+
+def test_limiting_factor() -> None:
+    g = TargetGeometry(
+        max_alt_deg=70.0, best_utc=None, minutes_above=300.0, moon_separation_deg=10.0
+    )
+    faint = score(g, "galaxy", 9.0, 6.0, 6.0, 0.0, 0.0, None)
+    assert limiting_factor(faint) == ("mag", faint.conditions["mag"].value)
+    moonlit = score(g, "galaxy", 3.0, 10.0, 6.0, 1.0, 1.0, None)
+    assert limiting_factor(moonlit) is not None
+    assert limiting_factor(moonlit)[0] == "moon"  # type: ignore[index]
+    perfect = score(g, "planet", -2.0, 6.0, 6.0, 1.0, 1.0, None)
+    assert limiting_factor(perfect) is None  # all ~1 (planets ignore the Moon; f_mag 0.9999999)
+
+
+def test_best_time_is_the_sample_of_peak_altitude_in_darkness() -> None:
+    """A synthetic grid: best_utc is the instant of the highest sample; minutes_above
+    counts samples at or above 30 deg times the step; the Moon separation is taken at
+    the best instant."""
+    from astra_science.targets import NightGrid, geometry_from_curves
+
+    start = datetime(2026, 12, 6, 13, 30, tzinfo=UTC)
+    times = tuple(start + timedelta(minutes=10 * i) for i in range(7))
+    grid = NightGrid(times, np.array([-10.0] * 7), np.array([0.0] * 7))
+    alt = np.array([[10.0], [25.0], [31.0], [48.0], [52.0], [40.0], [29.0]])
+    az = np.array([[90.0]] * 7)
+    (g,) = geometry_from_curves(alt, az, grid, 10)
+    assert g.best_utc == times[4]
+    assert g.max_alt_deg == 52.0
+    assert g.minutes_above == 40.0  # 31, 48, 52, 40
+    assert g.moon_separation_deg == pytest.approx(angular_separation_deg(90.0, 52.0, 0.0, -10.0))
+
+
+def test_best_time_after_midnight_for_a_morning_object() -> None:
+    """Real case: a star that culminates before dawn peaks late in the dark window."""
+    eph = require_ephemeris()
+    start = datetime(2026, 12, 6, 13, 30, tzinfo=UTC)  # 19:00 IST
+    grid = night_grid(eph, CHENNAI, start, start + timedelta(hours=10), 10, None)
+    # Arcturus-like position (RA ~213.9, Dec ~+19.2) rises after midnight in December.
+    (g,) = catalogue_geometry(eph, CHENNAI, grid, 10, None, np.array([213.9]), np.array([19.2]))
+    assert g.best_utc == grid.times[-1]  # still climbing at the end of darkness
+    assert g.best_utc.astimezone(UTC).hour == 23  # 04:30 IST next morning
