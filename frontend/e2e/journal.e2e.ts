@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 /** Journal flows, with night mode on (the red overlay must not block anything). These tests
@@ -97,4 +98,51 @@ test("Add to plan from the dashboard, then find it in tonight's session", async 
       .getByRole("region", { name: "Snapshot at start" })
       .or(page.getByRole("alert").filter({ hasText: "not now" })),
   ).toBeVisible();
+});
+
+test("History: filter, compare two nights, export CSV and PDF", async ({ page }) => {
+  const problems = watch(page);
+  const nights = [chennaiDate(11), chennaiDate(10)];
+  const notes = ["Saturn: rings, Titan.", "Saturn: Cassini division at moments."];
+  for (const [i, night] of nights.entries()) {
+    const s = await page.request.post("/api/v1/sessions", { data: { night_date: night } });
+    expect(s.status()).toBe(201);
+    const { id } = (await s.json()) as { id: string };
+    const o = await page.request.post("/api/v1/observations", {
+      data: {
+        session_id: id, body: "saturn", status: "logged",
+        observed_at_utc: `${night}T16:30:00Z`, description: notes[i], conclusions: `Night ${i + 1}.`,
+      }, // prettier-ignore
+    });
+    expect(o.status()).toBe(201);
+  }
+
+  await page.goto("/journal");
+  await page.getByRole("link", { name: "History, compare and export" }).click();
+  await page.getByLabel("Nights from").fill(nights[0] ?? "");
+  await page.getByLabel("Nights to").fill(nights[1] ?? "");
+  await page.getByRole("combobox", { name: "Object type" }).selectOption("planet");
+  const rows = page.getByRole("checkbox", { name: /^Compare Saturn/ });
+  await expect(rows).toHaveCount(2);
+
+  const csv = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Export CSV" }).click();
+  const csvText = await readFile(await (await csv).path(), "utf8");
+  expect(csvText).toContain("# ASTRA observation export");
+  expect(csvText).toContain("Cassini division");
+  const pdf = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Export PDF" }).click();
+  const pdfFile = await (await pdf).path();
+  expect((await readFile(pdfFile)).subarray(0, 4).toString()).toBe("%PDF");
+
+  await rows.nth(0).check();
+  await rows.nth(1).check();
+  await page.getByRole("link", { name: "Compare the two selected" }).click();
+  const a = page.getByRole("article", { name: "Observation A" });
+  const b = page.getByRole("article", { name: "Observation B" });
+  await expect(a.getByRole("region", { name: "What I saw" })).toContainText(/Saturn:/);
+  await expect(b.getByRole("region", { name: "What I saw" })).toContainText(/Saturn:/);
+  await expect(a.getByRole("region", { name: "Snapshot at start" })).toHaveCount(0);
+  await expect(page.getByLabel("data class: measured")).toHaveCount(8);
+  expect(problems).toEqual([]);
 });
