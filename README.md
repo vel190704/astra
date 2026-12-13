@@ -63,13 +63,31 @@ tunable constants are in `backend/src/astra_science/targets.py` (`ScoringConstan
 the optics of every combination (magnification, true field, exit pupil, focal ratio, image
 scale, sensor field) and warns above 2×D or outside a 0.5–7 mm exit pupil.
 
+**Journal** (`/journal`): one session per location and night (the evening's date, rolling
+over at sunrise). Press **Start session** on the night itself to snapshot the Sun and Moon
+(altitude, geocentric and topocentric illumination), twilight and darkness, and the cloud
+forecast as it stood. Record seeing (Antoniadi I–V), transparency (1–5), NELM and SQM, then
+log observations of a catalogue object or a planet, the Moon or the Sun. Each one records its
+equipment (optics are computed and frozen), your notes, and separate conclusions. Past nights
+can be logged without starting them, and times may not lie in the future. **Add to plan** on
+tonight's targets creates planned entries. Photos (JPEG, PNG, HEIC) are stored once, read-only,
+under `data/blobs/<ab>/<sha256>`, and marked display-only. HEIC gets a JPEG copy for the
+browser. Once 3 sessions at a location have a NELM, Settings suggests their median. Nothing
+changes until you press Apply. The form is built for night mode: 48 px targets, and selection
+shown by ✓ and a heavy border rather than colour.
+
 **Cloud forecast** comes from Open-Meteo, at most once an hour per location. It is off while
 `ASTRA_OFFLINE=1` (the default in `.env.example`): set `ASTRA_OFFLINE=0` in `.env` to enable it.
 Without a forecast the cloud factor is not counted and the UI says "no forecast".
 
-**Smoke tests**: `make e2e` runs one Playwright test per page against its own API (:8001) and
-web (:5174) servers, offline, using the database in `.env` (needs `make catalogue`). The first
-run needs `cd frontend && pnpm exec playwright install chromium`. CI runs the same suite.
+**End-to-end tests**: `make e2e` runs the Playwright tests against their own API (:8001) and web
+(:5174) servers, offline, on their own database `astra_e2e`. It never uses the dev database.
+Each run drops `astra_e2e` and clones it fresh from `astra_e2e_template`, which holds the
+migrations, Chennai and the catalogue. The template is built on the first run (about 80 s, from
+the verified files in `data/catalogue`) and rebuilt when migrations or catalogue code change.
+Tests may create and delete data freely. Script: `backend/scripts/e2e_db.py` (`--rebuild` forces
+the template). The first run also needs `cd frontend && pnpm exec playwright install chromium`.
+CI runs the same suite.
 
 Keep the Earth-orientation data fresh. Every card shows "IERS: measured to <date>, predicted
 to <date>": the last day with a measured UT1−UTC value and the end of the IERS predictions.

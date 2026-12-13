@@ -24,7 +24,7 @@ test("Dashboard shows tonight, the planets and ranked targets", async ({ page })
   await expect(page.getByRole("region", { name: /Planets/ })).toContainText("jupiter");
   const targets = page.getByRole("region", { name: "Tonight's targets" });
   await expect(targets.getByRole("listitem").first()).toBeVisible({ timeout: 30_000 });
-  await targets.getByRole("listitem").first().getByRole("button").click();
+  await targets.getByRole("listitem").first().locator("button[aria-expanded]").click();
   await expect(targets.getByText("Geometry (where it is)")).toBeVisible();
   await expect(page.getByRole("region", { name: "Clouds tonight" })).toContainText("no forecast");
   expect(problems).toEqual([]);
@@ -63,14 +63,40 @@ test("Settings lists the default location and the equipment forms", async ({ pag
   await page.goto("/settings");
   await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
   await expect(page.getByRole("cell", { name: /Chennai/ })).toBeVisible();
-  // Read-only: locally this database is the dev one, so the test adds no equipment.
   await expect(page.getByRole("heading", { level: 2, name: "Equipment" })).toBeVisible();
   await expect(page.getByRole("form", { name: "Add telescopes" })).toBeVisible();
   expect(problems).toEqual([]);
 });
 
+// Writes data: safe because e2e runs on its own fresh database (backend/scripts/e2e_db.py).
+test("Equipment added in Settings scores tonight's targets", async ({ page }) => {
+  const problems = watch(page);
+  await page.goto("/settings");
+  const scopes = page.getByRole("form", { name: "Add telescopes" });
+  await scopes.getByRole("textbox", { name: /^Name/ }).fill("E2E 150/1200");
+  await scopes.getByRole("combobox").selectOption("reflector");
+  await scopes.getByRole("textbox", { name: /^Aperture/ }).fill("150");
+  await scopes.getByRole("textbox", { name: /^Focal length/ }).fill("1200");
+  await scopes.getByRole("button", { name: "Add" }).click();
+  const eyepieces = page.getByRole("form", { name: "Add eyepieces" });
+  await eyepieces.getByRole("textbox", { name: /^Name/ }).fill("E2E 25 mm");
+  await eyepieces.getByRole("textbox", { name: /^Focal length/ }).fill("25");
+  await eyepieces.getByRole("textbox", { name: /^Apparent field/ }).fill("50");
+  await eyepieces.getByRole("button", { name: "Add" }).click();
+  const optics = page.getByRole("region", { name: "Computed optics" });
+  await expect(optics.getByRole("row", { name: /E2E 150\/1200 \+ E2E 25 mm/ })).toContainText(
+    "48×",
+  );
+
+  await page.goto("/");
+  const card = page.getByRole("region", { name: "Tonight's targets" });
+  await card.getByRole("combobox", { name: "My equipment" }).selectOption({ index: 1 });
+  await expect(card).toContainText("48×, exit pupil 3.1 mm");
+  await expect(page).toHaveURL(/telescope=.*&eyepiece=/);
+  expect(problems).toEqual([]);
+});
+
 for (const [path, name] of [
-  ["/journal", "Observation Journal"],
   ["/imaging", "Image Observatory"],
   ["/stellar-lab", "Stellar Lab"],
   ["/datasets", "Research Data Hub"],

@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/blobs/{sha256}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Blob */
+        get: operations["getBlob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/equipment/barlows": {
         parameters: {
             query?: never;
@@ -311,6 +328,194 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Observation */
+        post: operations["createObservation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observations/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add To Plan
+         * @description Add a target to tonight's plan (201), or return it if already planned (200).
+         */
+        post: operations["addToPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observations/{observation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Observation */
+        get: operations["getObservation"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Observation
+         * @description Deletes the observation and its photo links; stored photos (blobs) are kept.
+         */
+        delete: operations["deleteObservation"];
+        options?: never;
+        head?: never;
+        /** Update Observation */
+        patch: operations["updateObservation"];
+        trace?: never;
+    };
+    "/api/v1/observations/{observation_id}/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Media */
+        post: operations["addObservationMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observations/{observation_id}/media/{media_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Media */
+        delete: operations["removeObservationMedia"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sessions */
+        get: operations["listSessions"];
+        put?: never;
+        /** Create Session */
+        post: operations["createSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/nelm-suggestion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nelm Suggestion */
+        get: operations["getNelmSuggestion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Session Detail */
+        get: operations["getSession"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Session
+         * @description Deletes the session and its observations; stored photos (blobs) are kept.
+         */
+        delete: operations["deleteSession"];
+        options?: never;
+        head?: never;
+        /** Update Session */
+        patch: operations["updateSession"];
+        trace?: never;
+    };
+    "/api/v1/sessions/{session_id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End Session */
+        post: operations["endSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{session_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Session
+         * @description Start tonight's session: records the start time and snapshots the Sun, Moon, twilight
+         *     and the cloud forecast (each part with its data_class).
+         */
+        post: operations["startSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sky/events": {
         parameters: {
             query?: never;
@@ -481,6 +686,36 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
+        /** BlobRead */
+        BlobRead: {
+            /** Derived From Sha256 */
+            derived_from_sha256: string | null;
+            /** Display Only */
+            display_only: boolean;
+            /** Mime */
+            mime: string;
+            /** Original Filename */
+            original_filename: string | null;
+            /** Sha256 */
+            sha256: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Url */
+            url: string;
+        };
+        /** Body_addObservationMedia */
+        Body_addObservationMedia: {
+            /**
+             * Caption
+             * @default
+             */
+            caption: string;
+            /**
+             * File
+             * @description JPEG, PNG or HEIC/HEIF image
+             */
+            file: string;
+        };
         /** CameraCreate */
         CameraCreate: {
             /** Height Px */
@@ -584,6 +819,23 @@ export interface components {
             utc: string;
             /** Wind Kmh */
             wind_kmh: number | null;
+        };
+        /** Conditions */
+        Conditions: {
+            /**
+             * Data Class
+             * @default measured
+             * @constant
+             */
+            data_class: "measured";
+            /** Nelm */
+            nelm: number | null;
+            /** Seeing Antoniadi */
+            seeing_antoniadi: number | null;
+            /** Sqm Mag Arcsec2 */
+            sqm_mag_arcsec2: number | null;
+            /** Transparency */
+            transparency: number | null;
         };
         /** ConstantRead */
         ConstantRead: {
@@ -798,6 +1050,15 @@ export interface components {
             name?: string | null;
             /** Notes */
             notes?: string | null;
+        };
+        /**
+         * ForecastSnapshot
+         * @description The forecast as it stood at session start: a model prediction, not a measurement.
+         */
+        ForecastSnapshot: {
+            /** Hours */
+            hours: components["schemas"]["CloudHour"][];
+            summary: components["schemas"]["WeatherSummary"];
         };
         /** Health */
         Health: {
@@ -1029,6 +1290,22 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** MediaRead */
+        MediaRead: {
+            blob: components["schemas"]["BlobRead"];
+            /** Caption */
+            caption: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "raw" | "display";
+        };
         /**
          * Meta
          * @description Provenance of every value in ``data`` (ADR-007, ADR-012).
@@ -1146,6 +1423,50 @@ export interface components {
             up_at_sunset: boolean;
             /** Waxing */
             waxing: boolean;
+        };
+        /** MoonSnapshot */
+        MoonSnapshot: {
+            /** Alt Deg */
+            alt_deg: number;
+            /**
+             * Data Class
+             * @default derived
+             * @constant
+             */
+            data_class: "derived";
+            /** Illumination Geocentric Pct */
+            illumination_geocentric_pct: number;
+            /** Illumination Topocentric Pct */
+            illumination_topocentric_pct: number;
+            /** Phase Name */
+            phase_name: string;
+        };
+        /**
+         * NelmSuggestion
+         * @description Median of the NELM recorded in a location's sessions; a suggestion, never applied.
+         */
+        NelmSuggestion: {
+            /** Current Nelm */
+            current_nelm: number | null;
+            /**
+             * Data Class
+             * @default derived
+             * @constant
+             */
+            data_class: "derived";
+            /**
+             * Location Id
+             * Format: uuid
+             */
+            location_id: string;
+            /** Median Nelm */
+            median_nelm: number | null;
+            /** Min Sessions */
+            min_sessions: number;
+            /** Sessions With Nelm */
+            sessions_with_nelm: number;
+            /** Suggest */
+            suggest: boolean;
         };
         /** ObjectDetail */
         ObjectDetail: {
@@ -1284,6 +1605,181 @@ export interface components {
             data: components["schemas"]["ObjectVisibility"];
             meta: components["schemas"]["Meta"];
         };
+        /** ObservationCreate */
+        ObservationCreate: {
+            /** Barlow Id */
+            barlow_id?: string | null;
+            /** Body */
+            body?: ("sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune") | null;
+            /** Camera Id */
+            camera_id?: string | null;
+            /**
+             * Conclusions
+             * @default
+             */
+            conclusions: string;
+            /**
+             * Description
+             * @description Personal visual notes
+             * @default
+             */
+            description: string;
+            /** Eyepiece Id */
+            eyepiece_id?: string | null;
+            /** Filter Id */
+            filter_id?: string | null;
+            /**
+             * Kind
+             * @default visual
+             * @enum {string}
+             */
+            kind: "visual" | "imaging";
+            /** Object Id */
+            object_id?: string | null;
+            /**
+             * Observed At Utc
+             * @description Default now when logged
+             */
+            observed_at_utc?: string | null;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Status
+             * @default planned
+             * @enum {string}
+             */
+            status: "planned" | "logged";
+            /** Telescope Id */
+            telescope_id?: string | null;
+        };
+        /** ObservationRead */
+        ObservationRead: {
+            /** Barlow Id */
+            barlow_id: string | null;
+            /** Camera Id */
+            camera_id: string | null;
+            /** Conclusions */
+            conclusions: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string;
+            /** Eyepiece Id */
+            eyepiece_id: string | null;
+            /** Filter Id */
+            filter_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "visual" | "imaging";
+            /** Media */
+            media: components["schemas"]["MediaRead"][];
+            /**
+             * Night Date
+             * Format: date
+             */
+            night_date: string;
+            /** Observed At Utc */
+            observed_at_utc: string | null;
+            optics: components["schemas"]["OpticsRead"] | null;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "planned" | "logged";
+            target: components["schemas"]["TargetRead"];
+            /** Telescope Id */
+            telescope_id: string | null;
+        };
+        /** ObservationUpdate */
+        ObservationUpdate: {
+            /** Barlow Id */
+            barlow_id?: string | null;
+            /** Camera Id */
+            camera_id?: string | null;
+            /** Conclusions */
+            conclusions?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Eyepiece Id */
+            eyepiece_id?: string | null;
+            /** Filter Id */
+            filter_id?: string | null;
+            /** Kind */
+            kind?: ("visual" | "imaging") | null;
+            /** Observed At Utc */
+            observed_at_utc?: string | null;
+            /** Status */
+            status?: ("planned" | "logged") | null;
+            /** Telescope Id */
+            telescope_id?: string | null;
+        };
+        /**
+         * OpticsRead
+         * @description Derived from the equipment profiles at the time they were set, with their inputs.
+         */
+        OpticsRead: {
+            /**
+             * Data Class
+             * @default derived
+             * @constant
+             */
+            data_class: "derived";
+            /** Exit Pupil Mm */
+            exit_pupil_mm?: number | null;
+            /** Fov Height Deg */
+            fov_height_deg?: number | null;
+            /** Fov Width Deg */
+            fov_width_deg?: number | null;
+            /** Image Scale Arcsec Per Px */
+            image_scale_arcsec_per_px?: number | null;
+            /** Inputs */
+            inputs: {
+                [key: string]: number;
+            };
+            /** Label */
+            label: string;
+            /** Magnification */
+            magnification?: number | null;
+            /** Method */
+            method: string;
+            /** True Fov Deg */
+            true_fov_deg?: number | null;
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: string[];
+        };
+        /**
+         * PlanRequest
+         * @description Add a target to tonight's plan at a location (creating tonight's session if needed).
+         */
+        PlanRequest: {
+            /** Body */
+            body?: ("sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune") | null;
+            /** Location Id */
+            location_id?: string | null;
+            /** Object Id */
+            object_id?: string | null;
+        };
         /** PlanetRow */
         PlanetRow: {
             /**
@@ -1421,6 +1917,138 @@ export interface components {
             score: number;
             /** Vmag */
             vmag: number | null;
+        };
+        /** SessionCreate */
+        SessionCreate: {
+            /**
+             * Location Id
+             * @description Default location if omitted
+             */
+            location_id?: string | null;
+            /**
+             * Night Date
+             * @description Local date of the evening; default: tonight (rolls over at sunrise)
+             */
+            night_date?: string | null;
+        };
+        /** SessionDetail */
+        SessionDetail: {
+            conditions: components["schemas"]["Conditions"];
+            /** End Utc */
+            end_utc: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Location Id
+             * Format: uuid
+             */
+            location_id: string;
+            /** Location Name */
+            location_name: string;
+            /** Logged Count */
+            logged_count: number;
+            /**
+             * Night Date
+             * Format: date
+             */
+            night_date: string;
+            /** Notes */
+            notes: string;
+            /** Observations */
+            observations: components["schemas"]["ObservationRead"][];
+            /** Planned Count */
+            planned_count: number;
+            snapshot: components["schemas"]["SessionSnapshot"] | null;
+            /** Start Utc */
+            start_utc: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "planned" | "active" | "ended";
+        };
+        /** SessionRead */
+        SessionRead: {
+            conditions: components["schemas"]["Conditions"];
+            /** End Utc */
+            end_utc: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Location Id
+             * Format: uuid
+             */
+            location_id: string;
+            /** Location Name */
+            location_name: string;
+            /** Logged Count */
+            logged_count: number;
+            /**
+             * Night Date
+             * Format: date
+             */
+            night_date: string;
+            /** Notes */
+            notes: string;
+            /** Planned Count */
+            planned_count: number;
+            snapshot: components["schemas"]["SessionSnapshot"] | null;
+            /** Start Utc */
+            start_utc: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "planned" | "active" | "ended";
+        };
+        /**
+         * SessionSnapshot
+         * @description Sky and forecast when the session started, so a poor night can be explained later.
+         */
+        SessionSnapshot: {
+            /** Ephemeris */
+            ephemeris: string;
+            forecast: components["schemas"]["ForecastSnapshot"];
+            /** Frame */
+            frame: string;
+            /** Location */
+            location: {
+                [key: string]: number;
+            };
+            moon: components["schemas"]["MoonSnapshot"];
+            /** Software */
+            software: {
+                [key: string]: string;
+            };
+            sun: components["schemas"]["SunSnapshot"];
+            /**
+             * Taken At Utc
+             * Format: date-time
+             */
+            taken_at_utc: string;
+            twilight: components["schemas"]["TwilightSnapshot"];
+        };
+        /**
+         * SessionUpdate
+         * @description Observer-measured conditions; send null to clear one.
+         */
+        SessionUpdate: {
+            /** Nelm */
+            nelm?: number | null;
+            /** Notes */
+            notes?: string | null;
+            /** Seeing Antoniadi */
+            seeing_antoniadi?: number | null;
+            /** Sqm Mag Arcsec2 */
+            sqm_mag_arcsec2?: number | null;
+            /** Transparency */
+            transparency?: number | null;
         };
         /** SetupsRead */
         SetupsRead: {
@@ -1614,6 +2242,17 @@ export interface components {
             /** Sunset Utc */
             sunset_utc: string | null;
         };
+        /** SunSnapshot */
+        SunSnapshot: {
+            /** Alt Deg */
+            alt_deg: number;
+            /**
+             * Data Class
+             * @default derived
+             * @constant
+             */
+            data_class: "derived";
+        };
         /** TargetConditionsRead */
         TargetConditionsRead: {
             /**
@@ -1664,6 +2303,17 @@ export interface components {
             targets: components["schemas"]["TargetRow"][];
             /** Title */
             title: string;
+        };
+        /** TargetRead */
+        TargetRead: {
+            /** Body */
+            body: ("sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune") | null;
+            /** Name */
+            name: string;
+            /** Obj Type */
+            obj_type: string | null;
+            /** Object Id */
+            object_id: string | null;
         };
         /** TargetRow */
         TargetRow: {
@@ -1826,6 +2476,24 @@ export interface components {
             /** Dusk Utc */
             dusk_utc: string | null;
         };
+        /** TwilightSnapshot */
+        TwilightSnapshot: {
+            astronomical: components["schemas"]["TwilightPair"];
+            civil: components["schemas"]["TwilightPair"];
+            /** Dark Window */
+            dark_window: components["schemas"]["Interval"][];
+            /**
+             * Data Class
+             * @default derived
+             * @constant
+             */
+            data_class: "derived";
+            nautical: components["schemas"]["TwilightPair"];
+            /** Sunrise Utc */
+            sunrise_utc: string | null;
+            /** Sunset Utc */
+            sunset_utc: string | null;
+        };
         /** ValidationIssue */
         ValidationIssue: {
             /** Loc */
@@ -1929,6 +2597,66 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getBlob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sha256: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/heic": unknown;
+                    "image/jpeg": unknown;
+                    "image/png": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     listBarlows: {
         parameters: {
             query?: never;
@@ -3586,6 +4314,916 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createObservation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObservationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservationRead"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    addToPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservationRead"];
+                };
+            };
+            /** @description Added to tonight's plan */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getObservation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                observation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservationRead"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteObservation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                observation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateObservation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                observation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObservationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservationRead"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    addObservationMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                observation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_addObservationMedia"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservationRead"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    removeObservationMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                observation_id: string;
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservationRead"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listSessions: {
+        parameters: {
+            query?: {
+                location_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionRead"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getNelmSuggestion: {
+        parameters: {
+            query: {
+                location_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NelmSuggestion"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    endSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    startSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

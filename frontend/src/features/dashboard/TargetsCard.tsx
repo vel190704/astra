@@ -4,6 +4,8 @@ import type { FactorRead, TargetRow, TargetsTonightResponse } from "../../api/cl
 import { Card, Failed, Loading } from "./Card";
 import { FACTOR_LABELS, factorDetail } from "./factors";
 import { NightTime } from "./NightTime";
+import { planRequestFor } from "../journal/journal";
+import { useAddToPlan } from "../journal/useJournal";
 import { useSetups } from "../settings/useEquipment";
 import { APERTURE_PRESETS, useScoring, useTargetsTonight, type EquipmentChoice } from "./useSky";
 
@@ -25,7 +27,9 @@ export function TargetsCard({
       <EquipmentSelector value={scoring.equipment} onChange={scoring.setEquipment} />
       {targets.isPending && <Loading what="targets" />}
       {targets.isError && <Failed what="targets" error={targets.error} />}
-      {targets.data && <TargetList body={targets.data} timeZone={timeZone} />}
+      {targets.data && (
+        <TargetList body={targets.data} timeZone={timeZone} locationId={locationId} />
+      )}
     </Card>
   );
 }
@@ -127,7 +131,15 @@ function ApertureSelector({
   );
 }
 
-function TargetList({ body, timeZone }: { body: TargetsTonightResponse; timeZone: string }) {
+function TargetList({
+  body,
+  timeZone,
+  locationId,
+}: {
+  body: TargetsTonightResponse;
+  timeZone: string;
+  locationId: string | undefined;
+}) {
   const d = body.data;
   const w = d.weather;
   return (
@@ -190,6 +202,7 @@ function TargetList({ body, timeZone }: { body: TargetsTonightResponse; timeZone
                     t={t}
                     timeZone={timeZone}
                     nightDate={d.night_date}
+                    locationId={locationId}
                   />
                 ))}
               </ol>
@@ -206,30 +219,58 @@ function TargetList({ body, timeZone }: { body: TargetsTonightResponse; timeZone
   );
 }
 
-function TargetItem(props: { rank: number; t: TargetRow; timeZone: string; nightDate: string }) {
-  const { rank, t, timeZone, nightDate } = props;
+/** "Add to plan": a planned observation in tonight's journal session at this location. */
+function PlanButton({ t, locationId }: { t: TargetRow; locationId: string | undefined }) {
+  const plan = useAddToPlan();
+  const request = planRequestFor(t);
+  if (!request) return null;
+  const done = plan.isSuccess;
+  return (
+    <button
+      type="button"
+      title={plan.error?.message ?? `Add ${t.name} to tonight's journal plan`}
+      disabled={plan.isPending || done}
+      onClick={() => plan.mutate({ ...request, location_id: locationId ?? null })}
+      className="mr-1 min-h-8 shrink-0 rounded border border-panel-edge px-2 text-xs hover:border-accent"
+    >
+      {done ? "✓ In plan" : plan.isError ? "Retry" : "Add to plan"}
+    </button>
+  );
+}
+
+function TargetItem(props: {
+  rank: number;
+  t: TargetRow;
+  timeZone: string;
+  nightDate: string;
+  locationId: string | undefined;
+}) {
+  const { rank, t, timeZone, nightDate, locationId } = props;
   const [open, setOpen] = useState(false);
   return (
     <li className="rounded border border-panel-edge/60">
-      <button
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className="flex w-full items-center gap-3 px-2 py-1.5 text-left text-sm"
-      >
-        <span className="num w-5 text-ink-dim">{rank}</span>
-        <span className="min-w-0 flex-1 truncate">
-          {t.name} <span className="text-xs text-ink-dim">{t.kind.replaceAll("_", " ")}</span>
-        </span>
-        <span className="num w-28 text-xs text-ink-dim">
-          <NightTime iso={t.geometry.best_utc} timeZone={timeZone} nightDate={nightDate} />
-        </span>
-        <span className="w-24">
-          <Bar value={t.score} label={`score ${t.score.toFixed(2)}`} />
-        </span>
-        <span className="hidden w-40 truncate text-xs text-amber-300/90 sm:inline">
-          {t.limiting_label ?? ""}
-        </span>
-      </button>
+      <div className="flex items-center">
+        <button
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="flex min-w-0 flex-1 items-center gap-3 px-2 py-1.5 text-left text-sm"
+        >
+          <span className="num w-5 text-ink-dim">{rank}</span>
+          <span className="min-w-0 flex-1 truncate">
+            {t.name} <span className="text-xs text-ink-dim">{t.kind.replaceAll("_", " ")}</span>
+          </span>
+          <span className="num w-28 text-xs text-ink-dim">
+            <NightTime iso={t.geometry.best_utc} timeZone={timeZone} nightDate={nightDate} />
+          </span>
+          <span className="w-24">
+            <Bar value={t.score} label={`score ${t.score.toFixed(2)}`} />
+          </span>
+          <span className="hidden w-40 truncate text-xs text-amber-300/90 sm:inline">
+            {t.limiting_label ?? ""}
+          </span>
+        </button>
+        <PlanButton t={t} locationId={locationId} />
+      </div>
       {open && (
         <div className="grid grid-cols-1 gap-3 border-t border-panel-edge/60 px-3 py-2 text-xs sm:grid-cols-2">
           <FactorGroup title="Geometry (where it is)" factors={t.geometry.factors} />

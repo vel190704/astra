@@ -57,3 +57,12 @@ export type TargetsTonightResponse = components["schemas"]["TargetsTonightRespon
 export type TargetRow = components["schemas"]["TargetRow"];
 export type FactorRead = components["schemas"]["FactorRead"];
 export type SkyWeatherResponse = components["schemas"]["SkyWeatherResponse"];
+
+export type SessionRead = components["schemas"]["SessionRead"];
+export type SessionDetail = components["schemas"]["SessionDetail"];
+export type SessionUpdate = components["schemas"]["SessionUpdate"];
+export type ObservationRead = components["schemas"]["ObservationRead"];
+export type ObservationCreate = components["schemas"]["ObservationCreate"];
+export type ObservationUpdate = components["schemas"]["ObservationUpdate"];
+export type PlanRequest = components["schemas"]["PlanRequest"];
+export type SolarBody = NonNullable<components["schemas"]["PlanRequest"]["body"]>;

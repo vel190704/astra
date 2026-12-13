@@ -6,6 +6,7 @@
 - Constellations agree with Astropy's ``get_constellation`` (both use Roman 1987).
 """
 
+import math
 from datetime import UTC, datetime, timedelta
 
 import astropy.units as u
@@ -77,11 +78,15 @@ def test_constellation_matches_astropy(ra: float, dec: float) -> None:
     theirs = get_constellation(SkyCoord(ra * u.deg, dec * u.deg), short_name=True)
     if ours != theirs:
         # Both precess to B1875 for the Roman (1987) table, with slightly different
-        # precession models; only points within a hair of a boundary may disagree.
+        # precession models; only points within 0.01 deg (on the sky) of a boundary may
+        # disagree. The RA step is scaled by 1/cos(dec) so it is 0.01 deg on the sky near the
+        # poles too (found by Hypothesis at RA = Dec = 80.6875: Cep vs Cam).
+        step = 0.01
+        dra_step = step / max(math.cos(math.radians(dec)), 1e-3)
         nearby = {
             constellation_of(CMAP, ra + dra, dec + ddec)
-            for dra in (-0.01, 0.01)
-            for ddec in (-0.01, 0.01)
+            for dra in (-dra_step, 0.0, dra_step)
+            for ddec in (-step, 0.0, step)
         }
         assert theirs in nearby, (ra, dec, ours, theirs)
 
