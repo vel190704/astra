@@ -10,7 +10,7 @@ From PLAN.md "Catalogues and external sources". Fill in the licence and set
 | IAU star names (WGSN) | Proper names such as Sirius, Betelgeuse; Bayer IDs | `IAU-CSN.txt` (E. Mamajek, WGSN secretary) | M3 | Creative Commons Attribution, version not stated (file header: “free to use … as long as the source is mentioned”) | yes |
 | d3-celestial data | Bayer/Flamsteed designations (`starnames.json`), genitives (`constellations.json`), constellation lines, boundaries, Milky Way (GeoJSON) | GitHub, pinned commit `7e720a3d` | M3 | BSD-3-Clause, © 2015 Olaf Frohn (compilation; upstream catalogues listed in its readme, not separately verified) | yes |
 | OpenNGC | Messier, NGC, IC objects with type, size, magnitude, common names | GitHub, pinned commit `be3cd6c5` (`NGC.csv`, `addendum.csv`) | M3 | CC-BY-SA-4.0 (REUSE `dep5`: all files; README) | yes |
-| Open-Meteo | Hourly cloud cover (low/mid/high), humidity, wind | REST, no key; cache 1 h | M3 | | no |
+| Open-Meteo | Hourly cloud cover (low/mid/high), humidity, wind | REST, no key; cached in memory 1 h; off when `ASTRA_OFFLINE=1` | M3 | CC BY 4.0, free API for non-commercial use only, < 10,000 calls/day (terms page, read 2026-12-13) | yes (terms); attribution wording: see below |
 | JPL Horizons | Golden test values; comets and asteroids later | `astroquery.jplhorizons` | M1 (tests) | | no |
 | SIMBAD | Name resolution, object type, cross-IDs | `astroquery.simbad`; cache 30 days | M5 | | no |
 | MAST (TESS) | Light curves (SPOC 2-min, QLP), target pixel files later | `lightkurve` | M5 | | no |
@@ -123,3 +123,17 @@ Consequences as I read them:
 The sky map draws d3-celestial's `mw.json` (5 brightness levels) after Ramer-Douglas-Peucker
 simplification at 0.3° (30,676 → 2,225 vertices). This is a display simplification of a
 decorative outline; the source file is unchanged.
+
+### Open-Meteo forecast
+
+Terms (https://open-meteo.com/en/terms, read 2026-12-13): the free API is for non-commercial use,
+under 10,000 calls per day, 5,000 per hour and 600 per minute, and the data is under CC BY 4.0.
+ASTRA calls it at most once per hour per location (in-memory cache), only when `ASTRA_OFFLINE=0`.
+The UI credits "Weather data by Open-Meteo.com" with a link. The licence page
+(https://open-meteo.com/en/license) is rendered by JavaScript and could not be read by script, so
+its exact requested attribution wording is **not verified**; check it in a browser.
+
+A forecast is a model product, not a measurement: ASTRA labels it `data_class='catalogue'`
+(externally published value) with its source and retrieval time, and never fills missing hours.
+The test fixture `backend/tests/fixtures/weather/open_meteo_chennai.json` is a real response
+recorded on 2026-12-13, trimmed to 12 hours, with the attribution in a `_note` field.

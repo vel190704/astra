@@ -51,6 +51,21 @@ a second pair on 8001/5174 so `make dev` is untouched):
 cd frontend && ASTRA_PERF_URL=http://127.0.0.1:5174 pnpm exec playwright test -c perf/playwright.perf.config.ts
 ```
 
+**Tonight's targets** (dashboard) ranks the Moon, the planets, named stars to V 2.0, every
+Messier object and NGC/IC objects to V 9 by a transparent score (PLAN.md): altitude × time
+high in darkness (geometry) × brightness against your limiting magnitude × moonlight × cloud
+(observing conditions). Click a row for the breakdown. Choose naked eye, 50 mm binoculars or
+a custom aperture. Set your location's **NELM** in Settings: without it 6.0 is assumed. The
+tunable constants are in `backend/src/astra_science/targets.py` (`ScoringConstants`).
+
+**Cloud forecast** comes from Open-Meteo, at most once an hour per location. It is off while
+`ASTRA_OFFLINE=1` (the default in `.env.example`): set `ASTRA_OFFLINE=0` in `.env` to enable it.
+Without a forecast the cloud factor is not counted and the UI says "no forecast".
+
+**Smoke tests**: `make e2e` runs one Playwright test per page against its own API (:8001) and
+web (:5174) servers, offline, using the database in `.env` (needs `make catalogue`). The first
+run needs `cd frontend && pnpm exec playwright install chromium`. CI runs the same suite.
+
 Keep the Earth-orientation data fresh. Every card shows "IERS: measured to <date>, predicted
 to <date>": the last day with a measured UT1−UTC value and the end of the IERS predictions.
 `/health` counts staleness from the **measured** date (`iers_data_date`), not the file's

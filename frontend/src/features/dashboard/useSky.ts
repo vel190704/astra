@@ -65,3 +65,50 @@ export function useSkyEvents(locationId: string | undefined) {
     staleTime: 60 * 60_000,
   });
 }
+
+export const APERTURE_PRESETS = [
+  { mm: 7, label: "Naked eye (7 mm)" },
+  { mm: 50, label: "Binoculars (50 mm)" },
+] as const;
+
+/** Aperture for tonight's targets, kept in the URL (?aperture=50); default naked eye. */
+export function useAperture(): [number, (mm: number) => void] {
+  const [params, setParams] = useSearchParams();
+  const raw = Number(params.get("aperture"));
+  const mm = Number.isFinite(raw) && raw >= 1 && raw <= 2000 ? raw : 7;
+  const set = (value: number) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value === 7) next.delete("aperture");
+        else next.set("aperture", String(value));
+        return next;
+      },
+      { replace: true },
+    );
+  return [mm, set];
+}
+
+export function useTargetsTonight(locationId: string | undefined, apertureMm: number) {
+  return useQuery({
+    queryKey: ["sky", "targets", locationId ?? "default", apertureMm],
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/api/v1/sky/targets/tonight", {
+          params: { query: { location_id: locationId, aperture_mm: apertureMm, limit: 15 } },
+        }),
+      ),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useSkyWeather(locationId: string | undefined) {
+  return useQuery({
+    queryKey: ["sky", "weather", locationId ?? "default"],
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/api/v1/sky/weather", { params: { query: { location_id: locationId } } }),
+      ),
+    staleTime: 30 * 60_000,
+  });
+}

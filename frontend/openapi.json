@@ -43,6 +43,105 @@
         "title": "AltitudePoint",
         "type": "object"
       },
+      "CloudHour": {
+        "properties": {
+          "cloud_pct": {
+            "title": "Cloud Pct",
+            "type": "number"
+          },
+          "high_pct": {
+            "title": "High Pct",
+            "type": "number"
+          },
+          "humidity_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Pct"
+          },
+          "low_pct": {
+            "title": "Low Pct",
+            "type": "number"
+          },
+          "mid_pct": {
+            "title": "Mid Pct",
+            "type": "number"
+          },
+          "utc": {
+            "format": "date-time",
+            "title": "Utc",
+            "type": "string"
+          },
+          "wind_kmh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wind Kmh"
+          }
+        },
+        "required": [
+          "utc",
+          "cloud_pct",
+          "low_pct",
+          "mid_pct",
+          "high_pct",
+          "humidity_pct",
+          "wind_kmh"
+        ],
+        "title": "CloudHour",
+        "type": "object"
+      },
+      "ConstantRead": {
+        "properties": {
+          "doc": {
+            "title": "Doc",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "doc"
+        ],
+        "title": "ConstantRead",
+        "type": "object"
+      },
       "DatabaseStatus": {
         "properties": {
           "error": {
@@ -170,6 +269,45 @@
           "method"
         ],
         "title": "EpochPosition",
+        "type": "object"
+      },
+      "FactorRead": {
+        "properties": {
+          "inputs": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Inputs",
+            "type": "object"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "note",
+          "inputs"
+        ],
+        "title": "FactorRead",
         "type": "object"
       },
       "Health": {
@@ -2097,6 +2235,57 @@
         "title": "SkySummaryResponse",
         "type": "object"
       },
+      "SkyWeather": {
+        "properties": {
+          "dark_window": {
+            "items": {
+              "$ref": "#/components/schemas/Interval"
+            },
+            "title": "Dark Window",
+            "type": "array"
+          },
+          "hours": {
+            "description": "Hourly forecast from 1 h before sunset to 1 h after sunrise",
+            "items": {
+              "$ref": "#/components/schemas/CloudHour"
+            },
+            "title": "Hours",
+            "type": "array"
+          },
+          "night_date": {
+            "format": "date",
+            "title": "Night Date",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/WeatherSummary"
+          }
+        },
+        "required": [
+          "night_date",
+          "dark_window",
+          "summary",
+          "hours"
+        ],
+        "title": "SkyWeather",
+        "type": "object"
+      },
+      "SkyWeatherResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SkyWeather"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "SkyWeatherResponse",
+        "type": "object"
+      },
       "SourceRead": {
         "properties": {
           "attribution": {
@@ -2195,6 +2384,317 @@
         "title": "SunNight",
         "type": "object"
       },
+      "TargetConditionsRead": {
+        "properties": {
+          "factors": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FactorRead"
+            },
+            "description": "mag, moon, cloud",
+            "title": "Factors",
+            "type": "object"
+          },
+          "moon_separation_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moon Separation Deg"
+          }
+        },
+        "required": [
+          "moon_separation_deg",
+          "factors"
+        ],
+        "title": "TargetConditionsRead",
+        "type": "object"
+      },
+      "TargetGeometryRead": {
+        "properties": {
+          "best_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Utc"
+          },
+          "factors": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FactorRead"
+            },
+            "description": "alt, dark",
+            "title": "Factors",
+            "type": "object"
+          },
+          "max_alt_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Peak altitude during astronomical darkness",
+            "title": "Max Alt Deg"
+          },
+          "minutes_above": {
+            "description": "Minutes above the f_dark altitude in darkness",
+            "title": "Minutes Above",
+            "type": "number"
+          }
+        },
+        "required": [
+          "max_alt_deg",
+          "best_utc",
+          "minutes_above",
+          "factors"
+        ],
+        "title": "TargetGeometryRead",
+        "type": "object"
+      },
+      "TargetGroupRead": {
+        "properties": {
+          "candidates": {
+            "title": "Candidates",
+            "type": "integer"
+          },
+          "key": {
+            "enum": [
+              "solar_system",
+              "stars",
+              "deep_sky"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "targets": {
+            "description": "Ranked by score, then minutes above 30 deg in darkness, then peak altitude. Deep sky always lists its top 10; other groups only targets scoring above 0.",
+            "items": {
+              "$ref": "#/components/schemas/TargetRow"
+            },
+            "title": "Targets",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "candidates",
+          "targets"
+        ],
+        "title": "TargetGroupRead",
+        "type": "object"
+      },
+      "TargetRow": {
+        "properties": {
+          "conditions": {
+            "$ref": "#/components/schemas/TargetConditionsRead"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/TargetGeometryRead"
+          },
+          "group": {
+            "enum": [
+              "solar_system",
+              "stars",
+              "deep_sky"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
+          "kind": {
+            "description": "planet, moon, star, or a deep-sky object type",
+            "title": "Kind",
+            "type": "string"
+          },
+          "limiting_factor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Weakest factor if below 0.95 (alt, dark, mag, moon, cloud)",
+            "title": "Limiting Factor"
+          },
+          "limiting_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Plain words, e.g. \"too faint for 7 mm\"",
+            "title": "Limiting Label"
+          },
+          "mag": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mag"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "object_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Catalogue object (null for the Moon and planets)",
+            "title": "Object Id"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "object_id",
+          "name",
+          "kind",
+          "group",
+          "mag",
+          "score",
+          "limiting_factor",
+          "limiting_label",
+          "geometry",
+          "conditions"
+        ],
+        "title": "TargetRow",
+        "type": "object"
+      },
+      "TargetsTonight": {
+        "properties": {
+          "aperture_mm": {
+            "title": "Aperture Mm",
+            "type": "number"
+          },
+          "candidates": {
+            "title": "Candidates",
+            "type": "integer"
+          },
+          "constants": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ConstantRead"
+            },
+            "title": "Constants",
+            "type": "object"
+          },
+          "dark_window": {
+            "items": {
+              "$ref": "#/components/schemas/Interval"
+            },
+            "title": "Dark Window",
+            "type": "array"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/TargetGroupRead"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "limiting_mag": {
+            "description": "m_lim = NELM + 5 log10(D / 7 mm), rough",
+            "title": "Limiting Mag",
+            "type": "number"
+          },
+          "moon_illumination_pct": {
+            "description": "Topocentric, mid-darkness",
+            "title": "Moon Illumination Pct",
+            "type": "number"
+          },
+          "moon_up_fraction": {
+            "description": "Share of the dark window with the Moon up",
+            "title": "Moon Up Fraction",
+            "type": "number"
+          },
+          "nelm": {
+            "title": "Nelm",
+            "type": "number"
+          },
+          "nelm_is_default": {
+            "title": "Nelm Is Default",
+            "type": "boolean"
+          },
+          "night_date": {
+            "format": "date",
+            "title": "Night Date",
+            "type": "string"
+          },
+          "sb_limit": {
+            "description": "Surface-brightness limit used (mag/arcsec^2)",
+            "title": "Sb Limit",
+            "type": "number"
+          },
+          "weather": {
+            "$ref": "#/components/schemas/WeatherSummary"
+          }
+        },
+        "required": [
+          "night_date",
+          "dark_window",
+          "aperture_mm",
+          "nelm",
+          "nelm_is_default",
+          "limiting_mag",
+          "sb_limit",
+          "moon_illumination_pct",
+          "moon_up_fraction",
+          "weather",
+          "candidates",
+          "groups",
+          "constants"
+        ],
+        "title": "TargetsTonight",
+        "type": "object"
+      },
+      "TargetsTonightResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TargetsTonight"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "TargetsTonightResponse",
+        "type": "object"
+      },
       "TwilightPair": {
         "properties": {
           "dawn_utc": {
@@ -2260,6 +2760,75 @@
           "type"
         ],
         "title": "ValidationIssue",
+        "type": "object"
+      },
+      "WeatherSummary": {
+        "description": "Observing conditions from the forecast (not geometry). data_class 'catalogue':\na third-party model forecast, not a measurement.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "data_class": {
+            "const": "catalogue",
+            "default": "catalogue",
+            "title": "Data Class",
+            "type": "string"
+          },
+          "hours_in_dark": {
+            "title": "Hours In Dark",
+            "type": "integer"
+          },
+          "mean_cloud_dark_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean total cloud during darkness",
+            "title": "Mean Cloud Dark Pct"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why there is no forecast, when there is none",
+            "title": "Reason"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "available",
+          "reason",
+          "source",
+          "retrieved_at",
+          "mean_cloud_dark_pct",
+          "hours_in_dark"
+        ],
+        "title": "WeatherSummary",
         "type": "object"
       }
     }
@@ -3269,6 +3838,214 @@
           }
         },
         "summary": "Sky Summary",
+        "tags": [
+          "sky"
+        ]
+      }
+    },
+    "/api/v1/sky/targets/tonight": {
+      "get": {
+        "operationId": "getTargetsTonight",
+        "parameters": [
+          {
+            "description": "Saved location; default location if omitted",
+            "in": "query",
+            "name": "location_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Saved location; default location if omitted",
+              "title": "Location Id"
+            }
+          },
+          {
+            "description": "Local date of the evening; default: tonight",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Local date of the evening; default: tonight",
+              "title": "Date"
+            }
+          },
+          {
+            "description": "Aperture; 7 = naked eye, 50 = binoculars",
+            "in": "query",
+            "name": "aperture_mm",
+            "required": false,
+            "schema": {
+              "default": 7.0,
+              "description": "Aperture; 7 = naked eye, 50 = binoculars",
+              "maximum": 2000,
+              "minimum": 1,
+              "title": "Aperture Mm",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetsTonightResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Targets Tonight",
+        "tags": [
+          "sky"
+        ]
+      }
+    },
+    "/api/v1/sky/weather": {
+      "get": {
+        "operationId": "getSkyWeather",
+        "parameters": [
+          {
+            "description": "Saved location; default location if omitted",
+            "in": "query",
+            "name": "location_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Saved location; default location if omitted",
+              "title": "Location Id"
+            }
+          },
+          {
+            "description": "Local date of the evening; default: tonight",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Local date of the evening; default: tonight",
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkyWeatherResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Sky Weather",
         "tags": [
           "sky"
         ]

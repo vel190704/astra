@@ -13,6 +13,7 @@ from astra_api.core.config import Settings, get_settings
 from astra_api.core.db import make_engine, make_sessionmaker
 from astra_api.core.errors import install_error_handlers, use_problem_media_type
 from astra_api.core.logging import RequestIdMiddleware, configure_logging
+from astra_api.integrations.open_meteo import OpenMeteo
 from astra_api.modules.catalogue.router import router as catalogue_router
 from astra_api.modules.health.router import router as health_router
 from astra_api.modules.locations.router import router as locations_router
@@ -70,6 +71,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.ephemeris = None
     app.state.constellation_map = None
     app.state.sky_catalogue = None
+    app.state.weather = OpenMeteo(offline=settings.offline)
     # The engine connects lazily, so creating it here needs no database.
     app.state.sessionmaker = make_sessionmaker(make_engine(settings.database_url))
     app.add_middleware(RequestIdMiddleware)

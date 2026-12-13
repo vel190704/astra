@@ -242,3 +242,114 @@ class SkyMap(BaseModel):
 class SkyMapResponse(BaseModel):
     data: SkyMap
     meta: Meta
+
+
+# ----------------------------------------------------------------- weather and targets (M3c)
+
+
+class CloudHour(BaseModel):
+    utc: datetime
+    cloud_pct: float
+    low_pct: float
+    mid_pct: float
+    high_pct: float
+    humidity_pct: float | None
+    wind_kmh: float | None
+
+
+class WeatherSummary(BaseModel):
+    """Observing conditions from the forecast (not geometry). data_class 'catalogue':
+    a third-party model forecast, not a measurement."""
+
+    data_class: Literal["catalogue"] = "catalogue"
+    available: bool
+    reason: str | None = Field(description="Why there is no forecast, when there is none")
+    source: str
+    retrieved_at: datetime | None
+    mean_cloud_dark_pct: float | None = Field(description="Mean total cloud during darkness")
+    hours_in_dark: int
+
+
+class SkyWeather(BaseModel):
+    night_date: date
+    dark_window: list[Interval]
+    summary: WeatherSummary
+    hours: list[CloudHour] = Field(
+        description="Hourly forecast from 1 h before sunset to 1 h after sunrise"
+    )
+
+
+class SkyWeatherResponse(BaseModel):
+    data: SkyWeather
+    meta: Meta
+
+
+class FactorRead(BaseModel):
+    value: float
+    note: str
+    inputs: dict[str, float | str | bool | None]
+
+
+class TargetGeometryRead(BaseModel):
+    max_alt_deg: float | None = Field(description="Peak altitude during astronomical darkness")
+    best_utc: datetime | None
+    minutes_above: float = Field(description="Minutes above the f_dark altitude in darkness")
+    factors: dict[str, FactorRead] = Field(description="alt, dark")
+
+
+class TargetConditionsRead(BaseModel):
+    moon_separation_deg: float | None
+    factors: dict[str, FactorRead] = Field(description="mag, moon, cloud")
+
+
+class TargetRow(BaseModel):
+    object_id: uuid.UUID | None = Field(
+        description="Catalogue object (null for the Moon and planets)"
+    )
+    name: str
+    kind: str = Field(description="planet, moon, star, or a deep-sky object type")
+    group: Literal["solar_system", "stars", "deep_sky"]
+    mag: float | None
+    score: float
+    limiting_factor: str | None = Field(
+        description="Weakest factor if below 0.95 (alt, dark, mag, moon, cloud)"
+    )
+    limiting_label: str | None = Field(description='Plain words, e.g. "too faint for 7 mm"')
+    geometry: TargetGeometryRead
+    conditions: TargetConditionsRead
+
+
+class TargetGroupRead(BaseModel):
+    key: Literal["solar_system", "stars", "deep_sky"]
+    title: str
+    candidates: int
+    targets: list[TargetRow] = Field(
+        description="Ranked by score, then minutes above 30 deg in darkness, then peak altitude. "
+        "Deep sky always lists its top 10; other groups only targets scoring above 0."
+    )
+
+
+class ConstantRead(BaseModel):
+    value: float | str | list[list[float | str]]
+    doc: str
+
+
+class TargetsTonight(BaseModel):
+    night_date: date
+    dark_window: list[Interval]
+    aperture_mm: float
+    nelm: float
+    nelm_is_default: bool
+    limiting_mag: float = Field(description="m_lim = NELM + 5 log10(D / 7 mm), rough")
+    sb_limit: float = Field(description="Surface-brightness limit used (mag/arcsec^2)")
+    moon_illumination_pct: float = Field(description="Topocentric, mid-darkness")
+    moon_up_fraction: float = Field(description="Share of the dark window with the Moon up")
+    weather: WeatherSummary
+    candidates: int
+    groups: list[TargetGroupRead]
+    constants: dict[str, ConstantRead]
+
+
+class TargetsTonightResponse(BaseModel):
+    data: TargetsTonight
+    meta: Meta

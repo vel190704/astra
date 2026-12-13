@@ -53,3 +53,7 @@ export type ObjectDetail = components["schemas"]["ObjectDetail"];
 export type ObjectVisibilityResponse = components["schemas"]["ObjectVisibilityResponse"];
 export type SkyMapResponse = components["schemas"]["SkyMapResponse"];
 export type SkyMapData = components["schemas"]["SkyMap"];
+export type TargetsTonightResponse = components["schemas"]["TargetsTonightResponse"];
+export type TargetRow = components["schemas"]["TargetRow"];
+export type FactorRead = components["schemas"]["FactorRead"];
+export type SkyWeatherResponse = components["schemas"]["SkyWeatherResponse"];

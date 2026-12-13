@@ -32,6 +32,14 @@ export function SettingsPage() {
         <p className="mt-1 text-sm text-ink-dim">
           Observing locations. Exactly one is the default; it is used when no location is chosen.
         </p>
+        <p className="mt-1 max-w-3xl text-sm text-ink-dim">
+          <strong className="font-medium text-ink">NELM</strong> (naked-eye limiting magnitude: the
+          faintest star you can see overhead on a clear night) sets the limiting magnitude for
+          tonight&apos;s targets; without one, 6.0 is assumed, which is optimistic under a city sky.
+          Judge it on a real night, for example by counting stars in a known constellation.{" "}
+          <strong className="font-medium text-ink">Bortle class</strong> (1 darkest to 9 inner city)
+          is recorded for your reference and is not used in the score.
+        </p>
       </header>
 
       {mutationError && (

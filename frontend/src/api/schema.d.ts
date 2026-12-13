@@ -177,6 +177,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sky/targets/tonight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Targets Tonight */
+        get: operations["getTargetsTonight"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sky/weather": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sky Weather */
+        get: operations["getSkyWeather"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -199,6 +233,33 @@ export interface components {
              * Format: date-time
              */
             utc: string;
+        };
+        /** CloudHour */
+        CloudHour: {
+            /** Cloud Pct */
+            cloud_pct: number;
+            /** High Pct */
+            high_pct: number;
+            /** Humidity Pct */
+            humidity_pct: number | null;
+            /** Low Pct */
+            low_pct: number;
+            /** Mid Pct */
+            mid_pct: number;
+            /**
+             * Utc
+             * Format: date-time
+             */
+            utc: string;
+            /** Wind Kmh */
+            wind_kmh: number | null;
+        };
+        /** ConstantRead */
+        ConstantRead: {
+            /** Doc */
+            doc: string;
+            /** Value */
+            value: number | string | (number | string)[][];
         };
         /** DatabaseStatus */
         DatabaseStatus: {
@@ -269,6 +330,17 @@ export interface components {
             method: string;
             /** Ra Deg */
             ra_deg: number;
+        };
+        /** FactorRead */
+        FactorRead: {
+            /** Inputs */
+            inputs: {
+                [key: string]: number | string | boolean | null;
+            };
+            /** Note */
+            note: string;
+            /** Value */
+            value: number;
         };
         /** Health */
         Health: {
@@ -1025,6 +1097,27 @@ export interface components {
             data: components["schemas"]["SkySummary"];
             meta: components["schemas"]["Meta"];
         };
+        /** SkyWeather */
+        SkyWeather: {
+            /** Dark Window */
+            dark_window: components["schemas"]["Interval"][];
+            /**
+             * Hours
+             * @description Hourly forecast from 1 h before sunset to 1 h after sunrise
+             */
+            hours: components["schemas"]["CloudHour"][];
+            /**
+             * Night Date
+             * Format: date
+             */
+            night_date: string;
+            summary: components["schemas"]["WeatherSummary"];
+        };
+        /** SkyWeatherResponse */
+        SkyWeatherResponse: {
+            data: components["schemas"]["SkyWeather"];
+            meta: components["schemas"]["Meta"];
+        };
         /** SourceRead */
         SourceRead: {
             /** Attribution */
@@ -1057,6 +1150,143 @@ export interface components {
             /** Sunset Utc */
             sunset_utc: string | null;
         };
+        /** TargetConditionsRead */
+        TargetConditionsRead: {
+            /**
+             * Factors
+             * @description mag, moon, cloud
+             */
+            factors: {
+                [key: string]: components["schemas"]["FactorRead"];
+            };
+            /** Moon Separation Deg */
+            moon_separation_deg: number | null;
+        };
+        /** TargetGeometryRead */
+        TargetGeometryRead: {
+            /** Best Utc */
+            best_utc: string | null;
+            /**
+             * Factors
+             * @description alt, dark
+             */
+            factors: {
+                [key: string]: components["schemas"]["FactorRead"];
+            };
+            /**
+             * Max Alt Deg
+             * @description Peak altitude during astronomical darkness
+             */
+            max_alt_deg: number | null;
+            /**
+             * Minutes Above
+             * @description Minutes above the f_dark altitude in darkness
+             */
+            minutes_above: number;
+        };
+        /** TargetGroupRead */
+        TargetGroupRead: {
+            /** Candidates */
+            candidates: number;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "solar_system" | "stars" | "deep_sky";
+            /**
+             * Targets
+             * @description Ranked by score, then minutes above 30 deg in darkness, then peak altitude. Deep sky always lists its top 10; other groups only targets scoring above 0.
+             */
+            targets: components["schemas"]["TargetRow"][];
+            /** Title */
+            title: string;
+        };
+        /** TargetRow */
+        TargetRow: {
+            conditions: components["schemas"]["TargetConditionsRead"];
+            geometry: components["schemas"]["TargetGeometryRead"];
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "solar_system" | "stars" | "deep_sky";
+            /**
+             * Kind
+             * @description planet, moon, star, or a deep-sky object type
+             */
+            kind: string;
+            /**
+             * Limiting Factor
+             * @description Weakest factor if below 0.95 (alt, dark, mag, moon, cloud)
+             */
+            limiting_factor: string | null;
+            /**
+             * Limiting Label
+             * @description Plain words, e.g. "too faint for 7 mm"
+             */
+            limiting_label: string | null;
+            /** Mag */
+            mag: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Object Id
+             * @description Catalogue object (null for the Moon and planets)
+             */
+            object_id: string | null;
+            /** Score */
+            score: number;
+        };
+        /** TargetsTonight */
+        TargetsTonight: {
+            /** Aperture Mm */
+            aperture_mm: number;
+            /** Candidates */
+            candidates: number;
+            /** Constants */
+            constants: {
+                [key: string]: components["schemas"]["ConstantRead"];
+            };
+            /** Dark Window */
+            dark_window: components["schemas"]["Interval"][];
+            /** Groups */
+            groups: components["schemas"]["TargetGroupRead"][];
+            /**
+             * Limiting Mag
+             * @description m_lim = NELM + 5 log10(D / 7 mm), rough
+             */
+            limiting_mag: number;
+            /**
+             * Moon Illumination Pct
+             * @description Topocentric, mid-darkness
+             */
+            moon_illumination_pct: number;
+            /**
+             * Moon Up Fraction
+             * @description Share of the dark window with the Moon up
+             */
+            moon_up_fraction: number;
+            /** Nelm */
+            nelm: number;
+            /** Nelm Is Default */
+            nelm_is_default: boolean;
+            /**
+             * Night Date
+             * Format: date
+             */
+            night_date: string;
+            /**
+             * Sb Limit
+             * @description Surface-brightness limit used (mag/arcsec^2)
+             */
+            sb_limit: number;
+            weather: components["schemas"]["WeatherSummary"];
+        };
+        /** TargetsTonightResponse */
+        TargetsTonightResponse: {
+            data: components["schemas"]["TargetsTonight"];
+            meta: components["schemas"]["Meta"];
+        };
         /** TwilightPair */
         TwilightPair: {
             /** Dawn Utc */
@@ -1072,6 +1302,37 @@ export interface components {
             msg: string;
             /** Type */
             type: string;
+        };
+        /**
+         * WeatherSummary
+         * @description Observing conditions from the forecast (not geometry). data_class 'catalogue':
+         *     a third-party model forecast, not a measurement.
+         */
+        WeatherSummary: {
+            /** Available */
+            available: boolean;
+            /**
+             * Data Class
+             * @default catalogue
+             * @constant
+             */
+            data_class: "catalogue";
+            /** Hours In Dark */
+            hours_in_dark: number;
+            /**
+             * Mean Cloud Dark Pct
+             * @description Mean total cloud during darkness
+             */
+            mean_cloud_dark_pct: number | null;
+            /**
+             * Reason
+             * @description Why there is no forecast, when there is none
+             */
+            reason: string | null;
+            /** Retrieved At */
+            retrieved_at: string | null;
+            /** Source */
+            source: string;
         };
     };
     responses: never;
@@ -1671,6 +1932,113 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SkySummaryResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getTargetsTonight: {
+        parameters: {
+            query?: {
+                /** @description Saved location; default location if omitted */
+                location_id?: string | null;
+                /** @description Local date of the evening; default: tonight */
+                date?: string | null;
+                /** @description Aperture; 7 = naked eye, 50 = binoculars */
+                aperture_mm?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetsTonightResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSkyWeather: {
+        parameters: {
+            query?: {
+                /** @description Saved location; default location if omitted */
+                location_id?: string | null;
+                /** @description Local date of the evening; default: tonight */
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkyWeatherResponse"];
                 };
             };
             /** @description Not Found */

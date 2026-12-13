@@ -12,7 +12,8 @@ from sqlalchemy.orm import Session
 
 from astra_api.core.db import get_session
 from astra_api.core.errors import problem_responses
-from astra_api.modules.sky import map_service, service
+from astra_api.integrations.open_meteo import OpenMeteo
+from astra_api.modules.sky import map_service, service, targets_service
 from astra_api.modules.sky.catalogue_cache import SkyCatalogue
 from astra_api.modules.sky.schemas import (
     RefractionParam,
@@ -20,6 +21,8 @@ from astra_api.modules.sky.schemas import (
     SkyMapResponse,
     SkyPlanetsResponse,
     SkySummaryResponse,
+    SkyWeatherResponse,
+    TargetsTonightResponse,
 )
 from astra_science.ephemeris import Ephemeris
 
@@ -109,3 +112,45 @@ def sky_map(
     cat = _sky_catalogue(request, session)
     site = service.resolve_site(session, location_id)
     return map_service.sky_map(eph, cat, site, at, mag_limit, refraction)
+
+
+def _weather(request: Request) -> OpenMeteo:
+    meteo: OpenMeteo = request.app.state.weather
+    return meteo
+
+
+NightDate = Annotated[
+    date | None, Query(alias="date", description="Local date of the evening; default: tonight")
+]
+
+
+@router.get("/weather", response_model=SkyWeatherResponse, operation_id="getSkyWeather")
+def sky_weather(
+    request: Request,
+    session: SessionDep,
+    location_id: LocationParam = None,
+    night_date: NightDate = None,
+) -> SkyWeatherResponse:
+    eph = _eph(request)
+    site = service.resolve_site(session, location_id)
+    return targets_service.weather(eph, _weather(request), site, night_date)
+
+
+@router.get(
+    "/targets/tonight", response_model=TargetsTonightResponse, operation_id="getTargetsTonight"
+)
+def targets_tonight(
+    request: Request,
+    session: SessionDep,
+    location_id: LocationParam = None,
+    night_date: NightDate = None,
+    aperture_mm: Annotated[
+        float, Query(ge=1, le=2000, description="Aperture; 7 = naked eye, 50 = binoculars")
+    ] = 7.0,
+    limit: Annotated[int, Query(ge=1, le=200)] = 20,
+) -> TargetsTonightResponse:
+    eph = _eph(request)
+    site = service.resolve_site(session, location_id)
+    return targets_service.targets_tonight(
+        session, eph, _weather(request), site, night_date, aperture_mm, site.nelm, limit
+    )
