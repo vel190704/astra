@@ -118,6 +118,63 @@ jobs:
           libs = [u.find_library(x) for x in ('pango-1.0', 'harfbuzz-subset', 'fontconfig')];
           assert all(libs), libs; print('ok', libs)"
 
+  backup:
+    name: Backup, restore, verify
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: astra
+          POSTGRES_PASSWORD: astra
+          POSTGRES_DB: astra_ci
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U astra -d astra_ci"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      ASTRA_DATABASE_URL: postgresql+psycopg://astra:astra@127.0.0.1:5433/astra_ci
+      ASTRA_BLOB_DIR: ${{ runner.temp }}/blobs
+      ASTRA_BACKUP_DIR: ${{ runner.temp }}/backups
+      # pg_dump/pg_restore 17 from the service container, as `make backup` uses the db container.
+      ASTRA_PG_EXEC: docker exec -i ${{ job.services.postgres.id }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0 # no floating major tag is published
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked
+      - run: uv run alembic upgrade head
+      - run: uv run python scripts/ci_seed_journal.py
+      - run: uv run python scripts/backup.py backup
+      - run: uv run python scripts/backup.py verify latest
+      - name: A damaged backup must fail verification
+        run: |
+          damaged="$RUNNER_TEMP/damaged"
+          cp -r "$(ls -d "$ASTRA_BACKUP_DIR"/*Z | tail -1)" "$damaged"
+          chmod -R u+w "$damaged"
+          printf 'x' >> "$(find "$damaged/blobs" -type f | head -1)"
+          if uv run python scripts/backup.py verify "$damaged"; then
+            echo "verify accepted a damaged backup"; exit 1
+          fi
+      - name: Restore into a new database, then back that up and verify it too
+        run: |
+          rm -rf "$ASTRA_BLOB_DIR"
+          uv run python scripts/backup.py restore latest --into astra_restored_ci
+          test -n "$(find "$ASTRA_BLOB_DIR" -type f)"
+          ASTRA_DATABASE_URL=postgresql+psycopg://astra:astra@127.0.0.1:5433/astra_restored_ci \
+            uv run python scripts/backup.py backup
+          ASTRA_DATABASE_URL=postgresql+psycopg://astra:astra@127.0.0.1:5433/astra_restored_ci \
+            uv run python scripts/backup.py verify latest
+          if uv run python scripts/backup.py restore latest --into astra_restored_ci; then
+            echo "restore overwrote an existing database"; exit 1
+          fi
+
   e2e:
     name: Playwright smoke tests
     runs-on: ubuntu-24.04

@@ -126,6 +126,27 @@ CI uses the same port. To change it, change all of them.
 | `make catalogue` | Download (pinned, verified) and load Hipparcos, IAU star names, OpenNGC and d3-celestial into Postgres; safe to re-run |
 | `make golden` | Re-fetches golden values from Horizons — **review the diff** before committing |
 | `make migrate` | Apply Alembic migrations to the dev database |
+| `make backup` | Dump the database (pg_dump 17 in the container) and copy the blobs into `data/backups/<UTC>` with a manifest |
+| `make backup-verify [DIR=…]` | Re-hash a backup and restore it into a scratch database to compare row counts (default: latest) |
+| `make restore DIR=… INTO=…` | Restore a backup into a **new** database `INTO` and add its blobs |
+
+### Backups
+
+`make backup` writes `data/backups/<UTC timestamp>/` with `db.dump` (pg_dump custom format),
+`blobs/` (rsync copy) and `manifest.json`. The manifest records the dump's SHA-256, row counts
+per table, the Alembic revision, the pg_dump version and every blob's hash and size. The
+directory is written as `<timestamp>.partial` and renamed only when complete, so a failed
+backup never looks like a good one.
+
+`make backup-verify` re-hashes the dump and every blob, restores the dump into
+`<db>_restore_check`, compares row counts with the manifest and drops the scratch database.
+
+`make restore DIR=data/backups/<ts> INTO=astra_restored` never overwrites. It refuses an
+existing database (and the source, `postgres` and templates), and copies blobs with
+`rsync --ignore-existing`. Blobs are content-addressed, so an existing blob is already the
+same file. To use the restored database, point `ASTRA_DATABASE_URL` at it. Settings:
+`ASTRA_DATABASE_URL` (which database to back up), `ASTRA_BACKUP_DIR`, `ASTRA_BLOB_DIR`.
+CI runs a backup, verify, damaged-copy, restore and re-verify cycle on every push.
 
 ## Layout
 
