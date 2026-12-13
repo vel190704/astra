@@ -216,6 +216,7 @@ class ObservationRead(BaseModel):
     id: uuid.UUID
     session_id: uuid.UUID
     night_date: date
+    location_name: str
     target: TargetRead
     status: ObservationStatus
     kind: ObservationKind
@@ -230,6 +231,21 @@ class ObservationRead(BaseModel):
     conclusions: str
     media: list[MediaRead]
     created_at: datetime
+
+
+class HistoryFilter(BaseModel):
+    """Filters shared by the history list and the exports."""
+
+    status: Literal["planned", "logged", "all"] = "logged"
+    object_type: str | None = Field(
+        None, description="Catalogue type (galaxy, open_cluster, ...) or planet, moon, sun"
+    )
+    night_from: date | None = None
+    night_to: date | None = None
+    location_id: uuid.UUID | None = None
+    telescope_id: uuid.UUID | None = None
+    eyepiece_id: uuid.UUID | None = None
+    camera_id: uuid.UUID | None = None
 
 
 class SessionDetail(SessionRead):

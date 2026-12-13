@@ -435,10 +435,12 @@ def _media(session: Session, o: Observation) -> list[s.MediaRead]:
 
 def observation_read(session: Session, o: Observation) -> s.ObservationRead:
     night = get_session(session, o.session_id)
+    loc = session.get(Location, night.location_id)
     return s.ObservationRead(
         id=o.id,
         session_id=o.session_id,
         night_date=night.night_date,
+        location_name=loc.name if loc else "",
         target=_target(session, o),
         status=o.status,
         kind=o.kind,

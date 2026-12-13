@@ -12,7 +12,7 @@ from astra_api.core.db import get_session
 from astra_api.core.errors import problem_responses
 from astra_api.core.storage import MAX_UPLOAD_BYTES
 from astra_api.integrations.open_meteo import OpenMeteo
-from astra_api.modules.journal import media
+from astra_api.modules.journal import history, media
 from astra_api.modules.journal import schemas as s
 from astra_api.modules.journal import service as svc
 
@@ -132,6 +132,23 @@ def create_observation(body: s.ObservationCreate, session: SessionDep) -> s.Obse
     o = svc.create_observation(session, body, svc.utc_now())
     session.commit()
     return svc.observation_read(session, o)
+
+
+@router.get(
+    "/observations", response_model=list[s.ObservationRead], operation_id="listObservations"
+)
+def list_observations(
+    session: SessionDep, f: Annotated[s.HistoryFilter, Query()]
+) -> list[s.ObservationRead]:
+    """Observation history, newest night first (logged only unless status is given)."""
+    return [svc.observation_read(session, o) for o, _ in history.find(session, f)]
+
+
+@router.get(
+    "/observations/object-types", response_model=list[str], operation_id="listObservedTypes"
+)
+def observed_types(session: SessionDep) -> list[str]:
+    return history.object_types(session)
 
 
 @router.post(

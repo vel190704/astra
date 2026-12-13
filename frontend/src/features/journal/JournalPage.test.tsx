@@ -14,7 +14,7 @@ const chennai: Location = {
 }; // prettier-ignore
 
 const planned: ObservationRead = {
-  id: "obs1", session_id: "s1", night_date: "2026-12-06",
+  id: "obs1", session_id: "s1", night_date: "2026-12-06", location_name: "Chennai",
   target: { object_id: null, body: "jupiter", name: "Jupiter", obj_type: "planet" },
   status: "planned", kind: "visual", observed_at_utc: null, telescope_id: null, eyepiece_id: null,
   barlow_id: null, camera_id: null, filter_id: null, optics: null, description: "",
