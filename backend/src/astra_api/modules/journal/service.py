@@ -178,27 +178,47 @@ def update_session(session: Session, o: ObservingSession, body: s.SessionUpdate)
         setattr(o, key, method)
 
 
+NO_FORECAST_AFTER = "logged after the night; no forecast archived"
+
+
 def take_snapshot(
-    eph: Ephemeris, meteo: OpenMeteo, loc: Location, night: date, now: datetime
+    eph: Ephemeris,
+    meteo: OpenMeteo,
+    loc: Location,
+    night: date,
+    at: datetime,
+    now: datetime,
 ) -> s.SessionSnapshot:
-    """Sun and Moon at ``now`` (topocentric apparent, standard refraction), the night's
-    twilight and darkness, and the cloud forecast as it stood (Open-Meteo, data_class
-    derived with model and run time). Every part comes from functions validated elsewhere:
-    coordinates.altaz, visibility.moon_illumination_pct / twilight / dark_window."""
+    """Sun and Moon at ``at`` (topocentric apparent, standard refraction), the night's
+    twilight and darkness, and, while the night is not over at ``now``, the cloud forecast as
+    it stood (Open-Meteo, data_class derived with model and run time). After the night's
+    sunrise (or window end) the forecast is absent: forecasts are not archived. Every part
+    comes from functions validated elsewhere: coordinates.altaz,
+    visibility.moon_illumination_pct / twilight / dark_window; for a given night and ``at``
+    the sky part is deterministic."""
     obs = _observer(loc)
     refr = sky.refraction_model("standard")
     window = night_window(obs.lon_deg, night)
     tw = twilight(eph, obs, window)
     dark = dark_window(eph, obs, window)
-    forecast = meteo.forecast(obs.lat_deg, obs.lon_deg)
+    after = now >= (tw.sunrise_utc or window[1])
     lo = (tw.sunset_utc or window[0]) - timedelta(hours=1)
     hi = (tw.sunrise_utc or window[1]) + timedelta(hours=1)
+    forecast_part: s.ForecastSnapshot | None = None
+    if not after:
+        forecast = meteo.forecast(obs.lat_deg, obs.lon_deg)
+        forecast_part = s.ForecastSnapshot(
+            summary=targets_service.weather_summary(forecast, tuple(dark)),
+            hours=[CloudHour(**vars(h)) for h in forecast.between(lo, hi)],
+        )
 
     def pair(name: str) -> TwilightPair:
         return TwilightPair(dusk_utc=tw.dusk_utc[name], dawn_utc=tw.dawn_utc[name])
 
     return s.SessionSnapshot(
-        taken_at_utc=now,
+        taken_at_utc=at,
+        computed_at_utc=now,
+        after_the_night=after,
         location={"lat_deg": obs.lat_deg, "lon_deg": obs.lon_deg, "elevation_m": obs.elevation_m},
         ephemeris=eph.name,
         frame=(
@@ -207,12 +227,12 @@ def take_snapshot(
             "twilight -6/-12/-18 deg, sunrise/sunset -0.8333 deg"
         ),
         software=sky._software(),
-        sun=s.SunSnapshot(alt_deg=altaz(eph, "sun", now, obs, refr).alt_deg),
+        sun=s.SunSnapshot(alt_deg=altaz(eph, "sun", at, obs, refr).alt_deg),
         moon=s.MoonSnapshot(
-            alt_deg=altaz(eph, "moon", now, obs, refr).alt_deg,
-            illumination_geocentric_pct=moon_illumination_pct(eph, now),
-            illumination_topocentric_pct=moon_illumination_pct(eph, now, obs),
-            phase_name=moon_phase(eph, now).phase_name,
+            alt_deg=altaz(eph, "moon", at, obs, refr).alt_deg,
+            illumination_geocentric_pct=moon_illumination_pct(eph, at),
+            illumination_topocentric_pct=moon_illumination_pct(eph, at, obs),
+            phase_name=moon_phase(eph, at).phase_name,
         ),
         twilight=s.TwilightSnapshot(
             sunset_utc=tw.sunset_utc,
@@ -222,11 +242,26 @@ def take_snapshot(
             astronomical=pair("astronomical"),
             dark_window=[Interval(start_utc=a, end_utc=b) for a, b in dark],
         ),
-        forecast=s.ForecastSnapshot(
-            summary=targets_service.weather_summary(forecast, tuple(dark)),
-            hours=[CloudHour(**vars(h)) for h in forecast.between(lo, hi)],
-        ),
+        forecast=forecast_part,
+        forecast_absent_reason=NO_FORECAST_AFTER if after else None,
     )
+
+
+def _session_time(
+    session: Session, o: ObservingSession, at: datetime | None, now: datetime
+) -> datetime:
+    """``at`` (or now) checked to lie in the session's night and not in the future."""
+    loc = get_location(session, o.location_id)
+    start, end = night_window(loc.lon_deg, o.night_date)
+    when = at or now
+    if when > now + FUTURE_TOLERANCE:
+        raise BadValueError(f"{when.isoformat()} is in the future")
+    if not start <= when < end:
+        msg = f"{when.isoformat()} is not in the night of {o.night_date}"
+        if at is None:  # pressed "start now" on another night's session
+            raise ConflictError(f"{msg}: give the time the session started")
+        raise BadValueError(f"{msg} ({start.isoformat()} to {end.isoformat()})")
+    return when
 
 
 def start_session(
@@ -234,27 +269,27 @@ def start_session(
     eph: Ephemeris | None,
     meteo: OpenMeteo,
     o: ObservingSession,
+    at: datetime | None,
     now: datetime,
 ) -> None:
     if o.start_utc is not None:
         raise ConflictError("this session has already started")
+    when = _session_time(session, o, at, now)
     loc = get_location(session, o.location_id)
-    start, end = night_window(loc.lon_deg, o.night_date)
-    if not start <= now < end:
-        raise ConflictError(
-            f"the night of {o.night_date} is not now; a session starts only on its own night "
-            "(log past nights without starting them)"
-        )
-    o.snapshot = s.dump(take_snapshot(sky.require_ephemeris(eph), meteo, loc, o.night_date, now))
-    o.start_utc = now
+    snap = take_snapshot(sky.require_ephemeris(eph), meteo, loc, o.night_date, when, now)
+    o.snapshot = s.dump(snap)
+    o.start_utc = when
 
 
-def end_session(o: ObservingSession, now: datetime) -> None:
+def end_session(session: Session, o: ObservingSession, at: datetime | None, now: datetime) -> None:
     if o.start_utc is None:
         raise ConflictError("this session has not started")
     if o.end_utc is not None:
         raise ConflictError("this session has already ended")
-    o.end_utc = now
+    when = _session_time(session, o, at, now)
+    if when < o.start_utc:
+        raise BadValueError("a session cannot end before it started")
+    o.end_utc = when
 
 
 # ----------------------------------------------------------------- observations

@@ -506,8 +506,9 @@ export interface paths {
         put?: never;
         /**
          * Start Session
-         * @description Start tonight's session: records the start time and snapshots the Sun, Moon, twilight
-         *     and the cloud forecast (each part with its data_class).
+         * @description Start a session, now or at a given time in its night: records the start and snapshots
+         *     the Sun, Moon and twilight at that instant, plus the cloud forecast unless the night is
+         *     already over (each part with its data_class).
          */
         post: operations["startSession"];
         delete?: never;
@@ -2019,11 +2020,24 @@ export interface components {
         /**
          * SessionSnapshot
          * @description Sky and forecast when the session started, so a poor night can be explained later.
+         *
+         *     ``taken_at_utc`` is the instant described (the session start). A session started live
+         *     has the forecast as it stood; one recorded after the night has the Sun, Moon and twilight
+         *     computed for its start (derived, deterministic) and no forecast, with the reason.
          */
         SessionSnapshot: {
+            /**
+             * After The Night
+             * @default false
+             */
+            after_the_night: boolean;
+            /** Computed At Utc */
+            computed_at_utc?: string | null;
             /** Ephemeris */
             ephemeris: string;
-            forecast: components["schemas"]["ForecastSnapshot"];
+            forecast: components["schemas"]["ForecastSnapshot"] | null;
+            /** Forecast Absent Reason */
+            forecast_absent_reason?: string | null;
             /** Frame */
             frame: string;
             /** Location */
@@ -2042,6 +2056,15 @@ export interface components {
              */
             taken_at_utc: string;
             twilight: components["schemas"]["TwilightSnapshot"];
+        };
+        /**
+         * SessionTime
+         * @description Start or end of a session; omit ``at_utc`` for now. A time must lie in the session's
+         *     night and not in the future (a night already over can be recorded afterwards).
+         */
+        SessionTime: {
+            /** At Utc */
+            at_utc?: string | null;
         };
         /**
          * SessionUpdate
@@ -5162,7 +5185,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SessionTime"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -5220,7 +5247,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SessionTime"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

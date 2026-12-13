@@ -18,11 +18,3 @@
   from M4 (decided 2026-12-13): M4 keeps personal notes and conclusions as separate fields on
   `observation` and session measurements (seeing, transparency, NELM, SQM) as columns. Revisit
   together with M5's `dataset`.
-- **Snapshot for past sessions**: a session starts (and snapshots) only on its own night. For
-  a night logged afterwards, the Sun/Moon/twilight part could be computed for a chosen time,
-  but the forecast as it stood cannot be recovered. It would need to be labelled clearly as
-  computed later. Parked from M4b.
-- **"Measured" badge wording for observer estimates**: ADR-007 says measured = "produced by an
-  instrument". M4 marks seeing, transparency, NELM and SQM as measured (as approved), with the
-  eye as the instrument for the first three. Consider rewording the tooltip, or an ADR note,
-  if that reads ambiguously.

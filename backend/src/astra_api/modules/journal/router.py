@@ -79,11 +79,18 @@ def update_session(
 @router.post(
     "/sessions/{session_id}/start", response_model=s.SessionDetail, operation_id="startSession"
 )
-def start_session(session_id: uuid.UUID, request: Request, session: SessionDep) -> s.SessionDetail:
-    """Start tonight's session: records the start time and snapshots the Sun, Moon, twilight
-    and the cloud forecast (each part with its data_class)."""
+def start_session(
+    session_id: uuid.UUID,
+    request: Request,
+    session: SessionDep,
+    body: s.SessionTime | None = None,
+) -> s.SessionDetail:
+    """Start a session, now or at a given time in its night: records the start and snapshots
+    the Sun, Moon and twilight at that instant, plus the cloud forecast unless the night is
+    already over (each part with its data_class)."""
     o = svc.get_session(session, session_id)
-    svc.start_session(session, request.app.state.ephemeris, _meteo(request), o, svc.utc_now())
+    at = body.at_utc if body else None
+    svc.start_session(session, request.app.state.ephemeris, _meteo(request), o, at, svc.utc_now())
     session.commit()
     return svc.session_detail(session, o)
 
@@ -91,9 +98,11 @@ def start_session(session_id: uuid.UUID, request: Request, session: SessionDep) 
 @router.post(
     "/sessions/{session_id}/end", response_model=s.SessionDetail, operation_id="endSession"
 )
-def end_session(session_id: uuid.UUID, session: SessionDep) -> s.SessionDetail:
+def end_session(
+    session_id: uuid.UUID, session: SessionDep, body: s.SessionTime | None = None
+) -> s.SessionDetail:
     o = svc.get_session(session, session_id)
-    svc.end_session(o, svc.utc_now())
+    svc.end_session(session, o, body.at_utc if body else None, svc.utc_now())
     session.commit()
     return svc.session_detail(session, o)
 

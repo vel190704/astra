@@ -62,14 +62,24 @@ export function useCreateSession() {
 }
 
 export function useStartSession() {
-  return useJournalMutation(async (id: string) =>
-    unwrap(await api.POST("/api/v1/sessions/{session_id}/start", sid(id))),
+  return useJournalMutation(async ({ id, at }: { id: string; at?: string | null }) =>
+    unwrap(
+      await api.POST("/api/v1/sessions/{session_id}/start", {
+        ...sid(id),
+        body: { at_utc: at ?? null },
+      }),
+    ),
   );
 }
 
 export function useEndSession() {
-  return useJournalMutation(async (id: string) =>
-    unwrap(await api.POST("/api/v1/sessions/{session_id}/end", sid(id))),
+  return useJournalMutation(async ({ id, at }: { id: string; at?: string | null }) =>
+    unwrap(
+      await api.POST("/api/v1/sessions/{session_id}/end", {
+        ...sid(id),
+        body: { at_utc: at ?? null },
+      }),
+    ),
   );
 }
 

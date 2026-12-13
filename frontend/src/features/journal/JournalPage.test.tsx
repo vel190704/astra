@@ -30,7 +30,8 @@ const session: SessionDetail = {
   },
   notes: "", planned_count: 1, logged_count: 0, observations: [planned],
   snapshot: {
-    taken_at_utc: "2026-12-06T16:00:00Z",
+    taken_at_utc: "2026-12-06T16:00:00Z", computed_at_utc: "2026-12-06T16:00:00Z",
+    after_the_night: false, forecast_absent_reason: null,
     location: { lat_deg: 13.0827, lon_deg: 80.2707, elevation_m: 6 },
     ephemeris: "DE440s", frame: "topocentric", software: {},
     sun: { data_class: "derived", alt_deg: -48.2 },
@@ -61,6 +62,12 @@ beforeEach(() => {
     if (path === "/api/v1/locations") return json([chennai]);
     if (path === "/api/v1/sessions") return json(req.method === "GET" ? [session] : session, 201);
     if (path === "/api/v1/sessions/s1") return json(session);
+    if (path === "/api/v1/sessions/s2") {
+      const snap = session.snapshot ? { ...session.snapshot, after_the_night: true,
+        computed_at_utc: "2026-12-08T05:00:00Z", forecast: null,
+        forecast_absent_reason: "logged after the night; no forecast archived" } : null; // prettier-ignore
+      return json({ ...session, id: "s2", status: "ended", snapshot: snap });
+    }
     if (path === "/api/v1/sky/summary") return json({ data: { night_date: "2026-12-06" } });
     if (path === "/api/v1/observations") return json({ ...planned, id: "obs2" }, 201);
     if (path.startsWith("/api/v1/equipment/")) return json([]);
@@ -124,6 +131,14 @@ describe("JournalPage", () => {
         body: { seeing_antoniadi_method: "instrument" },
       }), // prettier-ignore
     );
+  });
+
+  it("shows a snapshot computed after the night, without a forecast", async () => {
+    renderAt("/journal/sessions/s2");
+    const snap = await screen.findByRole("region", { name: "Snapshot at start" });
+    expect(snap).toHaveTextContent("Computed afterwards (Tue 8 Dec, 10:30)");
+    expect(snap).toHaveTextContent("No forecast: logged after the night; no forecast archived");
+    expect(snap).toHaveTextContent("Sun -48.2°");
   });
 
   it("logs an observation with notes and conclusions kept apart", async () => {

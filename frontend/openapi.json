@@ -3707,14 +3707,49 @@
         "type": "object"
       },
       "SessionSnapshot": {
-        "description": "Sky and forecast when the session started, so a poor night can be explained later.",
+        "description": "Sky and forecast when the session started, so a poor night can be explained later.\n\n``taken_at_utc`` is the instant described (the session start). A session started live\nhas the forecast as it stood; one recorded after the night has the Sun, Moon and twilight\ncomputed for its start (derived, deterministic) and no forecast, with the reason.",
         "properties": {
+          "after_the_night": {
+            "default": false,
+            "title": "After The Night",
+            "type": "boolean"
+          },
+          "computed_at_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Computed At Utc"
+          },
           "ephemeris": {
             "title": "Ephemeris",
             "type": "string"
           },
           "forecast": {
-            "$ref": "#/components/schemas/ForecastSnapshot"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "forecast_absent_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast Absent Reason"
           },
           "frame": {
             "title": "Frame",
@@ -3761,6 +3796,26 @@
           "forecast"
         ],
         "title": "SessionSnapshot",
+        "type": "object"
+      },
+      "SessionTime": {
+        "additionalProperties": false,
+        "description": "Start or end of a session; omit ``at_utc`` for now. A time must lie in the session's\nnight and not in the future (a night already over can be recorded afterwards).",
+        "properties": {
+          "at_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At Utc"
+          }
+        },
+        "title": "SessionTime",
         "type": "object"
       },
       "SessionUpdate": {
@@ -8514,6 +8569,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SessionTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -8574,7 +8646,7 @@
     },
     "/api/v1/sessions/{session_id}/start": {
       "post": {
-        "description": "Start tonight's session: records the start time and snapshots the Sun, Moon, twilight\nand the cloud forecast (each part with its data_class).",
+        "description": "Start a session, now or at a given time in its night: records the start and snapshots\nthe Sun, Moon and twilight at that instant, plus the cloud forecast unless the night is\nalready over (each part with its data_class).",
         "operationId": "startSession",
         "parameters": [
           {
@@ -8588,6 +8660,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SessionTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {

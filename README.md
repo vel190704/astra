@@ -66,10 +66,12 @@ scale, sensor field) and warns above 2×D or outside a 0.5–7 mm exit pupil.
 **Journal** (`/journal`): one session per location and night (the evening's date, rolling
 over at sunrise). Press **Start session** on the night itself to snapshot the Sun and Moon
 (altitude, geocentric and topocentric illumination), twilight and darkness, and the cloud
-forecast as it stood. Record seeing (Antoniadi I–V), transparency (1–5), NELM and SQM, then
+forecast as it stood. Record seeing (Antoniadi I–V), transparency (1–5), NELM and SQM (each with how it was
+obtained: visual estimate, SQM meter or instrument), then
 log observations of a catalogue object or a planet, the Moon or the Sun. Each one records its
-equipment (optics are computed and frozen), your notes, and separate conclusions. Past nights
-can be logged without starting them, and times may not lie in the future. **Add to plan** on
+equipment (optics are computed and frozen), your notes, and separate conclusions. A past night
+can be started with the time it began. Its Sun, Moon and twilight are then computed for that
+time, and the forecast is left out (forecasts are not archived). Times may not lie in the future. **Add to plan** on
 tonight's targets creates planned entries. Photos (JPEG, PNG, HEIC) are stored once, read-only,
 under `data/blobs/<ab>/<sha256>`, and marked display-only. HEIC gets a JPEG copy for the
 browser. Once 3 sessions at a location have a NELM, Settings suggests their median. Nothing

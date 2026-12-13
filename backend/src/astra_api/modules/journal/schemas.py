@@ -26,6 +26,13 @@ class _Strict(BaseModel):
 # ----------------------------------------------------------------- sessions
 
 
+class SessionTime(_Strict):
+    """Start or end of a session; omit ``at_utc`` for now. A time must lie in the session's
+    night and not in the future (a night already over can be recorded afterwards)."""
+
+    at_utc: datetime | None = None
+
+
 class SessionCreate(_Strict):
     location_id: uuid.UUID | None = Field(None, description="Default location if omitted")
     night_date: date | None = Field(
@@ -94,9 +101,15 @@ class ForecastSnapshot(BaseModel):
 
 
 class SessionSnapshot(BaseModel):
-    """Sky and forecast when the session started, so a poor night can be explained later."""
+    """Sky and forecast when the session started, so a poor night can be explained later.
+
+    ``taken_at_utc`` is the instant described (the session start). A session started live
+    has the forecast as it stood; one recorded after the night has the Sun, Moon and twilight
+    computed for its start (derived, deterministic) and no forecast, with the reason."""
 
     taken_at_utc: datetime
+    computed_at_utc: datetime | None = None  # when ASTRA computed it (None: same as start)
+    after_the_night: bool = False
     location: dict[str, float]  # lat_deg, lon_deg, elevation_m (WGS84)
     ephemeris: str
     frame: str
@@ -104,7 +117,8 @@ class SessionSnapshot(BaseModel):
     sun: SunSnapshot
     moon: MoonSnapshot
     twilight: TwilightSnapshot
-    forecast: ForecastSnapshot
+    forecast: ForecastSnapshot | None
+    forecast_absent_reason: str | None = None
 
 
 class SessionRead(BaseModel):

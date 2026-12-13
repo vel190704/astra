@@ -100,6 +100,8 @@ def test_session_lifecycle_and_snapshot(journal: TestClient, cloudy: None) -> No
     assert forecast["mean_cloud_dark_pct"] == pytest.approx(25.0)
     assert snap["forecast"]["hours"]
     assert snap["ephemeris"] == "DE440s"
+    assert snap["after_the_night"] is False
+    assert snap["forecast_absent_reason"] is None
 
     assert journal.post(f"{API}/sessions/{s['id']}/start").status_code == 409
     ended = _ok(journal.post(f"{API}/sessions/{s['id']}/end"))
@@ -114,11 +116,61 @@ def test_offline_snapshot_says_no_forecast(journal: TestClient) -> None:
     assert "offline" in snap["forecast"]["summary"]["reason"]
 
 
-def test_only_tonights_session_can_start(journal: TestClient) -> None:
+def test_past_night_snapshot_is_computed_without_a_forecast(
+    journal: TestClient,
+    cloudy: None,  # noqa: F811 (a forecast would be available: it must not be used)
+) -> None:
     past = _ok(journal.post(f"{API}/sessions", json={"night_date": "2026-11-20"}), 201)
-    resp = journal.post(f"{API}/sessions/{past['id']}/start")
-    assert resp.status_code == 409
-    assert "not now" in resp.json()["detail"]
+    url = f"{API}/sessions/{past['id']}"
+    # "Start now" on a past night's session is refused with what to do instead.
+    refused = journal.post(f"{url}/start")
+    assert refused.status_code == 409
+    assert "give the time the session started" in refused.json()["detail"]
+    assert journal.post(f"{url}/start", json={"at_utc": "2026-11-22T16:00:00Z"}).status_code == 422
+
+    at = datetime(2026, 11, 20, 15, 30, tzinfo=UTC)  # 21:00 in Chennai
+    started = _ok(journal.post(f"{url}/start", json={"at_utc": "2026-11-20T15:30:00Z"}))
+    snap = started["snapshot"]
+    assert started["start_utc"] == "2026-11-20T15:30:00Z"
+    assert snap["taken_at_utc"] == "2026-11-20T15:30:00Z"
+    assert snap["computed_at_utc"] == "2026-12-06T16:00:00Z"
+    assert snap["after_the_night"] is True
+    assert snap["forecast"] is None
+    assert snap["forecast_absent_reason"] == "logged after the night; no forecast archived"
+    eph = require_ephemeris()
+    assert snap["sun"]["alt_deg"] == pytest.approx(altaz(eph, "sun", at, CHENNAI).alt_deg)
+    assert snap["moon"]["illumination_geocentric_pct"] == pytest.approx(
+        moon_illumination_pct(eph, at)
+    )
+    assert snap["moon"]["illumination_topocentric_pct"] == pytest.approx(
+        moon_illumination_pct(eph, at, CHENNAI)
+    )
+    assert snap["twilight"]["dark_window"]
+
+    early = journal.post(f"{url}/end", json={"at_utc": "2026-11-20T15:00:00Z"})
+    assert early.status_code == 422  # before the start
+    ended = _ok(journal.post(f"{url}/end", json={"at_utc": "2026-11-20T19:00:00Z"}))
+    assert ended["end_utc"] == "2026-11-20T19:00:00Z"
+
+
+def test_past_snapshot_is_deterministic(journal: TestClient) -> None:
+    from astra_api.modules.journal.service import take_snapshot
+    from astra_api.modules.locations.models import Location
+
+    loc = Location(lat_deg=13.0827, lon_deg=80.2707, elevation_m=6.0)
+    at = datetime(2026, 11, 20, 15, 30, tzinfo=UTC)
+    eph = require_ephemeris()
+    meteo = journal.app.state.weather  # type: ignore[attr-defined]
+    one = take_snapshot(eph, meteo, loc, at.date(), at, NOW).model_dump(exclude={"software"})
+    two = take_snapshot(eph, meteo, loc, at.date(), at, NOW).model_dump(exclude={"software"})
+    assert one == two
+
+
+def test_future_start_is_refused(journal: TestClient) -> None:
+    s = _ok(journal.post(f"{API}/sessions", json={}), 201)
+    resp = journal.post(f"{API}/sessions/{s['id']}/start", json={"at_utc": "2026-12-06T18:00:00Z"})
+    assert resp.status_code == 422
+    assert "in the future" in resp.json()["detail"]
 
 
 def test_conditions_are_observed_values_with_a_method(journal: TestClient) -> None:
