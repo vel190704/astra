@@ -258,13 +258,16 @@ class CloudHour(BaseModel):
 
 
 class WeatherSummary(BaseModel):
-    """Observing conditions from the forecast (not geometry). data_class 'catalogue':
-    a third-party model forecast, not a measurement."""
+    """Observing conditions from the forecast (not geometry). A model prediction from an
+    external source: data_class 'derived' with its source, model and model run time."""
 
-    data_class: Literal["catalogue"] = "catalogue"
+    data_class: Literal["derived"] = "derived"
     available: bool
     reason: str | None = Field(description="Why there is no forecast, when there is none")
-    source: str
+    source: str = Field(description="open-meteo")
+    model: str
+    model_run_utc: datetime | None = Field(description="Initialisation time of the model run")
+    attribution: str
     retrieved_at: datetime | None
     mean_cloud_dark_pct: float | None = Field(description="Mean total cloud during darkness")
     hours_in_dark: int
@@ -334,10 +337,25 @@ class ConstantRead(BaseModel):
     doc: str
 
 
+class EquipmentUsed(BaseModel):
+    """The telescope (and eyepiece) the targets were scored for. Only the aperture enters the
+    score (m_lim); magnification, exit pupil and field are shown for information."""
+
+    data_class: Literal["derived"] = "derived"
+    telescope_id: uuid.UUID
+    eyepiece_id: uuid.UUID | None
+    label: str
+    aperture_mm: float
+    magnification: float | None
+    exit_pupil_mm: float | None
+    true_fov_deg: float | None
+
+
 class TargetsTonight(BaseModel):
     night_date: date
     dark_window: list[Interval]
     aperture_mm: float
+    equipment: EquipmentUsed | None = Field(description="Set when telescope_id was given")
     nelm: float
     nelm_is_default: bool
     limiting_mag: float = Field(description="m_lim = NELM + 5 log10(D / 7 mm), rough")

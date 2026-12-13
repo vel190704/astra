@@ -40,7 +40,12 @@ def catalogue(db_session: Session) -> None:
 
 @pytest.fixture
 def cloudy(app: FastAPI) -> None:
-    transport = httpx.MockTransport(lambda req: httpx.Response(200, json=_hourly(25.0)))
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path.endswith("/static/meta.json"):
+            return httpx.Response(200, json={"last_run_initialisation_time": 1797098400})
+        return httpx.Response(200, json=_hourly(25.0))
+
+    transport = httpx.MockTransport(handler)
     app.state.weather = OpenMeteo(offline=False, client=httpx.Client(transport=transport))
 
 
@@ -131,8 +136,11 @@ def test_forecast_feeds_the_cloud_factor(client: TestClient, catalogue: None, cl
     assert w["available"] is True
     assert w["mean_cloud_dark_pct"] == pytest.approx(25.0)
     assert w["hours_in_dark"] > 5
-    assert w["data_class"] == "catalogue"
-    assert "Open-Meteo" in w["source"]
+    assert w["data_class"] == "derived"  # a model prediction from an external source
+    assert w["source"] == "open-meteo"
+    assert w["model"] == "ECMWF IFS 0.25 deg"
+    assert w["model_run_utc"].startswith("2026-12-12T18:00:00")
+    assert "Open-Meteo" in w["attribution"]
     assert all(t["conditions"]["factors"]["cloud"]["value"] == pytest.approx(0.75) for t in _all(d))
 
 
@@ -166,3 +174,32 @@ def test_groups_and_deep_sky_limiting_factors(client: TestClient, catalogue: Non
     m42_bino = next(t for t in _group(bino, "deep_sky") if t["name"] == "M42")
     assert m42_bino["score"] > m42_eye["score"]
     assert m42_bino["limiting_label"] != "too faint for 7 mm"
+
+
+def test_scored_for_my_telescope(client: TestClient, catalogue: None) -> None:
+    scope = client.post(
+        "/api/v1/equipment/telescopes",
+        json={"name": "150/1200", "kind": "reflector", "aperture_mm": 150, "focal_length_mm": 1200},
+    ).json()
+    ep = client.post(
+        "/api/v1/equipment/eyepieces", json={"name": "25 mm", "focal_length_mm": 25, "afov_deg": 52}
+    ).json()
+    d = _get(
+        client, "targets/tonight", telescope_id=scope["id"], eyepiece_id=ep["id"], aperture_mm=7
+    )["data"]
+    assert d["aperture_mm"] == 150  # the telescope overrides aperture_mm
+    assert d["limiting_mag"] == pytest.approx(6 + 5 * math.log10(150 / 7))
+    eq = d["equipment"]
+    assert eq["label"] == "150/1200 + 25 mm"
+    assert eq["magnification"] == 48.0
+    assert eq["exit_pupil_mm"] == 3.125
+    assert eq["data_class"] == "derived"
+    faint = [
+        t["limiting_label"]
+        for g in d["groups"]
+        for t in g["targets"]
+        if t["limiting_factor"] == "mag"
+    ]
+    assert all(label == "too faint for 150 mm" for label in faint)
+    unknown = "00000000-0000-0000-0000-000000000000"
+    assert client.get(f"{URL}/targets/tonight", params={"telescope_id": unknown}).status_code == 404

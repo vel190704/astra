@@ -69,8 +69,20 @@ function Hours({
         <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline">
           Weather data by Open-Meteo.com
         </a>{" "}
-        (CC BY 4.0). A forecast, not a measurement.
+        (CC BY 4.0), {d.summary.model}
+        {d.summary.model_run_utc ? `, run ${runLabel(d.summary.model_run_utc)}` : ""}. A model
+        prediction, not a measurement.
       </p>
     </>
   );
+}
+
+/** "12 Dec 18:00 UTC" for a model run's initialisation time. */
+function runLabel(iso: string): string {
+  const d = new Date(iso);
+  const day = d.getUTCDate();
+  const month = d.toLocaleString("en-GB", { month: "short", timeZone: "UTC" });
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const mm = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${day} ${month} ${hh}:${mm} UTC`;
 }

@@ -8,7 +8,21 @@ from typing import Any
 import httpx
 import pytest
 
-from astra_api.integrations.open_meteo import OpenMeteo, parse
+from astra_api.integrations.open_meteo import MODEL, OpenMeteo, parse
+
+RUN_INIT = 1797098400  # 2026-12-12 18:00 UTC, as ECMWF IFS meta.json reported on 2026-12-13
+
+
+def _routed(forecast: httpx.Response, calls: list[httpx.Request] | None = None) -> Any:
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path.endswith("/static/meta.json"):
+            return httpx.Response(200, json={"last_run_initialisation_time": RUN_INIT})
+        if calls is not None:
+            calls.append(req)
+        return forecast
+
+    return handler
+
 
 RECORDED = json.loads(
     (Path(__file__).parents[1] / "fixtures/weather/open_meteo_chennai.json").read_text()
@@ -32,12 +46,8 @@ def test_parse_recorded_response() -> None:
 
 def test_request_parameters_and_cache() -> None:
     calls: list[httpx.Request] = []
-
-    def handler(req: httpx.Request) -> httpx.Response:
-        calls.append(req)
-        return httpx.Response(200, json=RECORDED)
-
     now = [1000.0]
+    handler = _routed(httpx.Response(200, json=RECORDED), calls)
     om = OpenMeteo(offline=False, client=_client(handler), clock=lambda: now[0])
     a = om.forecast(13.0827, 80.2707)
     b = om.forecast(13.0827, 80.2707)
@@ -46,6 +56,9 @@ def test_request_parameters_and_cache() -> None:
     q = calls[0].url.params
     assert q["latitude"] == "13.08"
     assert q["timezone"] == "GMT"
+    assert q["models"] == MODEL
+    assert a.model_run_utc == datetime(2026, 12, 12, 18, tzinfo=UTC)
+    assert a.source == "open-meteo"
     assert "cloud_cover_low" in q["hourly"]
     now[0] += 3601  # one hour later the cache expires
     om.forecast(13.0827, 80.2707)
@@ -71,13 +84,8 @@ def test_offline_never_calls_the_network() -> None:
     ],
 )
 def test_failures_give_no_forecast_and_are_not_cached(response: httpx.Response) -> None:
-    calls = []
-
-    def handler(req: httpx.Request) -> httpx.Response:
-        calls.append(req)
-        return response
-
-    om = OpenMeteo(offline=False, client=_client(handler))
+    calls: list[httpx.Request] = []
+    om = OpenMeteo(offline=False, client=_client(_routed(response, calls)))
     f = om.forecast(13.08, 80.27)
     assert not f.available
     assert f.reason is not None
@@ -103,3 +111,14 @@ def test_between() -> None:
     f = parse(RECORDED)
     start, end = f.hours[2].utc, f.hours[5].utc
     assert [h.utc for h in f.between(start, end)] == [x.utc for x in f.hours[2:5]]
+
+
+def test_model_run_unknown_keeps_the_forecast() -> None:
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path.endswith("/static/meta.json"):
+            return httpx.Response(404, json={"error": True})
+        return httpx.Response(200, json=RECORDED)
+
+    f = OpenMeteo(offline=False, client=_client(handler)).forecast(13.08, 80.27)
+    assert f.available
+    assert f.model_run_utc is None

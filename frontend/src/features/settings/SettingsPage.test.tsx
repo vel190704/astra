@@ -28,7 +28,14 @@ let fetchMock: ReturnType<typeof vi.fn<(req: Request) => Promise<Response>>>;
 
 beforeEach(() => {
   fetchMock = vi.fn<(req: Request) => Promise<Response>>();
-  vi.stubGlobal("fetch", fetchMock);
+  // Equipment has its own tests; here it is empty so only location requests reach the mock.
+  vi.stubGlobal("fetch", (req: Request) =>
+    new URL(req.url).pathname.includes("/equipment/")
+      ? Promise.resolve(
+          json(new URL(req.url).pathname.endsWith("/setups") ? { visual: [], imaging: [] } : []),
+        )
+      : fetchMock(req),
+  );
 });
 afterEach(() => vi.unstubAllGlobals());
 

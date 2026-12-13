@@ -24,6 +24,7 @@ from typing import Any
 
 import numpy as np
 
+from astra_science import optics
 from astra_science.coordinates import Observer, Refraction, altaz, angular_separation_deg
 from astra_science.ephemeris import Ephemeris
 from astra_science.skymap import altaz_many
@@ -158,8 +159,8 @@ def f_dark(minutes_above: float, c: ScoringConstants = DEFAULT_CONSTANTS) -> Fac
 def limiting_magnitude(
     nelm: float, aperture_mm: float, c: ScoringConstants = DEFAULT_CONSTANTS
 ) -> float:
-    """m_lim = NELM + 5 log10(D / pupil); apertures below the pupil give NELM (PLAN.md)."""
-    return nelm + 5.0 * math.log10(max(aperture_mm, c.pupil_mm) / c.pupil_mm)
+    """m_lim = NELM + 5 log10(D / pupil): see astra_science.optics.limiting_magnitude."""
+    return optics.limiting_magnitude(nelm, aperture_mm, c.pupil_mm)
 
 
 def sb_limit(nelm: float, c: ScoringConstants = DEFAULT_CONSTANTS) -> float:

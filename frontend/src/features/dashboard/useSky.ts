@@ -71,31 +71,75 @@ export const APERTURE_PRESETS = [
   { mm: 50, label: "Binoculars (50 mm)" },
 ] as const;
 
-/** Aperture for tonight's targets, kept in the URL (?aperture=50); default naked eye. */
-export function useAperture(): [number, (mm: number) => void] {
+export interface EquipmentChoice {
+  telescopeId: string;
+  eyepieceId: string;
+}
+
+/** How tonight's targets are scored, kept in the URL: ?aperture=50, or
+ * ?telescope=…&eyepiece=… for one of my visual setups. Default naked eye. */
+export function useScoring(): {
+  aperture: number;
+  equipment: EquipmentChoice | null;
+  setAperture: (mm: number) => void;
+  setEquipment: (choice: EquipmentChoice) => void;
+} {
   const [params, setParams] = useSearchParams();
   const raw = Number(params.get("aperture"));
-  const mm = Number.isFinite(raw) && raw >= 1 && raw <= 2000 ? raw : 7;
-  const set = (value: number) =>
+  const aperture = Number.isFinite(raw) && raw >= 1 && raw <= 2000 ? raw : 7;
+  const telescopeId = params.get("telescope");
+  const eyepieceId = params.get("eyepiece");
+  const equipment = telescopeId && eyepieceId ? { telescopeId, eyepieceId } : null;
+  const update = (edit: (next: URLSearchParams) => void) =>
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        if (value === 7) next.delete("aperture");
-        else next.set("aperture", String(value));
+        for (const k of ["aperture", "telescope", "eyepiece"]) next.delete(k);
+        edit(next);
         return next;
       },
       { replace: true },
     );
-  return [mm, set];
+  return {
+    aperture,
+    equipment,
+    setAperture: (mm) =>
+      update((next) => {
+        if (mm !== 7) next.set("aperture", String(mm));
+      }),
+    setEquipment: (c) =>
+      update((next) => {
+        next.set("telescope", c.telescopeId);
+        next.set("eyepiece", c.eyepieceId);
+      }),
+  };
 }
 
-export function useTargetsTonight(locationId: string | undefined, apertureMm: number) {
+export function useTargetsTonight(
+  locationId: string | undefined,
+  apertureMm: number,
+  equipment: EquipmentChoice | null = null,
+) {
   return useQuery({
-    queryKey: ["sky", "targets", locationId ?? "default", apertureMm],
+    queryKey: [
+      "sky",
+      "targets",
+      locationId ?? "default",
+      equipment ? `${equipment.telescopeId}/${equipment.eyepieceId}` : apertureMm,
+    ],
     queryFn: async () =>
       unwrap(
         await api.GET("/api/v1/sky/targets/tonight", {
-          params: { query: { location_id: locationId, aperture_mm: apertureMm, limit: 15 } },
+          params: {
+            query: equipment
+              ? {
+                  location_id: locationId,
+                  telescope_id: equipment.telescopeId,
+                  eyepiece_id: equipment.eyepieceId,
+                  limit: 15,
+                }
+              : { location_id: locationId, aperture_mm: apertureMm, limit: 15 },
+          },
         }),
       ),
     staleTime: 10 * 60_000,

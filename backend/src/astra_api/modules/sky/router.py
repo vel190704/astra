@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from astra_api.core.db import get_session
 from astra_api.core.errors import problem_responses
 from astra_api.integrations.open_meteo import OpenMeteo
+from astra_api.modules.equipment import service as equipment_service
 from astra_api.modules.sky import map_service, service, targets_service
 from astra_api.modules.sky.catalogue_cache import SkyCatalogue
 from astra_api.modules.sky.schemas import (
@@ -148,9 +149,31 @@ def targets_tonight(
         float, Query(ge=1, le=2000, description="Aperture; 7 = naked eye, 50 = binoculars")
     ] = 7.0,
     limit: Annotated[int, Query(ge=1, le=200)] = 20,
+    telescope_id: Annotated[
+        uuid.UUID | None,
+        Query(description="Score for this telescope's aperture (overrides aperture_mm)"),
+    ] = None,
+    eyepiece_id: Annotated[
+        uuid.UUID | None, Query(description="Shown with its optics; does not change the score")
+    ] = None,
 ) -> TargetsTonightResponse:
     eph = _eph(request)
     site = service.resolve_site(session, location_id)
+    equipment = (
+        equipment_service.equipment_used(session, telescope_id, eyepiece_id)
+        if telescope_id is not None
+        else None
+    )
+    if equipment is not None:
+        aperture_mm = equipment["aperture_mm"]
     return targets_service.targets_tonight(
-        session, eph, _weather(request), site, night_date, aperture_mm, site.nelm, limit
+        session,
+        eph,
+        _weather(request),
+        site,
+        night_date,
+        aperture_mm,
+        site.nelm,
+        limit,
+        equipment=equipment,
     )

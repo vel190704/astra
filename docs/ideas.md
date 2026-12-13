@@ -13,3 +13,8 @@
   docs/science/sources.md.
 - **Mars magnitude beyond alpha 50 deg** (M&H 2018 Eq. 7) is implemented but only reachable from
   non-geocentric vantage points; untested against Horizons.
+- **`observation_measurement` table** (M5): per-observation numeric measurements (quantity, value,
+  unit, method, `data_class='measured'`), e.g. a variable-star estimate at the eyepiece. Deferred
+  from M4 (decided 2026-12-13): M4 keeps personal notes and conclusions as separate fields on
+  `observation` and session measurements (seeing, transparency, NELM, SQM) as columns. Revisit
+  together with M5's `dataset`.

@@ -54,9 +54,14 @@ cd frontend && ASTRA_PERF_URL=http://127.0.0.1:5174 pnpm exec playwright test -c
 **Tonight's targets** (dashboard) ranks the Moon, the planets, named stars to V 2.0, every
 Messier object and NGC/IC objects to V 9 by a transparent score (PLAN.md): altitude × time
 high in darkness (geometry) × brightness against your limiting magnitude × moonlight × cloud
-(observing conditions). Click a row for the breakdown. Choose naked eye, 50 mm binoculars or
-a custom aperture. Set your location's **NELM** in Settings: without it 6.0 is assumed. The
+(observing conditions). Click a row for the breakdown. Choose naked eye, 50 mm binoculars, a
+custom aperture, or one of **my equipment** setups (telescope + eyepiece; the score uses its
+aperture, and its magnification, exit pupil and field are shown). Set your location's **NELM** in Settings: without it 6.0 is assumed. The
 tunable constants are in `backend/src/astra_science/targets.py` (`ScoringConstants`).
+
+**Equipment** (Settings): telescopes, eyepieces, Barlows, cameras and filters. ASTRA computes
+the optics of every combination (magnification, true field, exit pupil, focal ratio, image
+scale, sensor field) and warns above 2×D or outside a 0.5–7 mm exit pupil.
 
 **Cloud forecast** comes from Open-Meteo, at most once an hour per location. It is off while
 `ASTRA_OFFLINE=1` (the default in `.env.example`): set `ASTRA_OFFLINE=0` in `.env` to enable it.
