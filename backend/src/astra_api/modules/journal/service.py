@@ -17,6 +17,7 @@ from astra_api.modules.equipment import service as equipment
 from astra_api.modules.equipment.models import Barlow, Camera, Eyepiece, Telescope
 from astra_api.modules.journal import schemas as s
 from astra_api.modules.journal.models import (
+    MEASUREMENTS,
     Blob,
     Observation,
     ObservationMedia,
@@ -39,6 +40,12 @@ from astra_science.visibility import (
     twilight,
 )
 
+DEFAULT_METHODS = {
+    "seeing_antoniadi": "visual_estimate",
+    "transparency": "visual_estimate",
+    "nelm": "visual_estimate",
+    "sqm_mag_arcsec2": "sqm_meter",
+}
 NELM_MIN_SESSIONS = 3
 FUTURE_TOLERANCE = timedelta(minutes=5)  # clock skew between phone and server
 NELM_MIN_CHANGE = 0.1
@@ -98,6 +105,11 @@ def _counts(session: Session, ids: list[uuid.UUID]) -> dict[tuple[uuid.UUID, str
     return {(sid, st): n for sid, st, n in rows}
 
 
+def _measured(o: ObservingSession, name: str) -> s.Measured | None:
+    value, method = getattr(o, name), getattr(o, f"{name}_method")
+    return None if value is None else s.Measured(value=value, method=method)
+
+
 def session_read(
     session: Session, o: ObservingSession, counts: dict[tuple[uuid.UUID, str], int] | None = None
 ) -> s.SessionRead:
@@ -111,12 +123,7 @@ def session_read(
         status=_status(o),
         start_utc=o.start_utc,
         end_utc=o.end_utc,
-        conditions=s.Conditions(
-            seeing_antoniadi=o.seeing_antoniadi,
-            transparency=o.transparency,
-            nelm=o.nelm,
-            sqm_mag_arcsec2=o.sqm_mag_arcsec2,
-        ),
+        conditions=s.Conditions(**{m: _measured(o, m) for m in MEASUREMENTS}),
         notes=o.notes,
         snapshot=s.SessionSnapshot.model_validate(o.snapshot) if o.snapshot else None,
         planned_count=counts.get((o.id, "planned"), 0),
@@ -153,10 +160,22 @@ def create_session(
 
 def update_session(session: Session, o: ObservingSession, body: s.SessionUpdate) -> None:
     data = body.model_dump(exclude_unset=True)
-    if "notes" in data and data["notes"] is None:
-        raise BadValueError("notes cannot be null; send an empty string")
-    for key, value in data.items():
-        setattr(o, key, value)
+    if "notes" in data:
+        if data["notes"] is None:
+            raise BadValueError("notes cannot be null; send an empty string")
+        o.notes = data["notes"]
+    for m in MEASUREMENTS:
+        key = f"{m}_method"
+        value = data[m] if m in data else getattr(o, m)
+        method = data.get(key) or (getattr(o, key) if m not in data else None)
+        if value is None:
+            if data.get(key):
+                raise BadValueError(f"{key} given but {m} has no value")
+            method = None
+        else:
+            method = method or getattr(o, key) or DEFAULT_METHODS[m]
+        setattr(o, m, value)
+        setattr(o, key, method)
 
 
 def take_snapshot(

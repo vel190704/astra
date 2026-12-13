@@ -822,20 +822,10 @@ export interface components {
         };
         /** Conditions */
         Conditions: {
-            /**
-             * Data Class
-             * @default measured
-             * @constant
-             */
-            data_class: "measured";
-            /** Nelm */
-            nelm: number | null;
-            /** Seeing Antoniadi */
-            seeing_antoniadi: number | null;
-            /** Sqm Mag Arcsec2 */
-            sqm_mag_arcsec2: number | null;
-            /** Transparency */
-            transparency: number | null;
+            nelm: components["schemas"]["Measured"] | null;
+            seeing_antoniadi: components["schemas"]["Measured"] | null;
+            sqm_mag_arcsec2: components["schemas"]["Measured"] | null;
+            transparency: components["schemas"]["Measured"] | null;
         };
         /** ConstantRead */
         ConstantRead: {
@@ -1289,6 +1279,25 @@ export interface components {
             names: {
                 [key: string]: string;
             };
+        };
+        /**
+         * Measured
+         * @description An observed value (by an instrument or by the observer) and how it was obtained.
+         */
+        Measured: {
+            /**
+             * Data Class
+             * @default measured
+             * @constant
+             */
+            data_class: "measured";
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "visual_estimate" | "sqm_meter" | "instrument";
+            /** Value */
+            value: number;
         };
         /** MediaRead */
         MediaRead: {
@@ -2036,19 +2045,28 @@ export interface components {
         };
         /**
          * SessionUpdate
-         * @description Observer-measured conditions; send null to clear one.
+         * @description Observed conditions; send null to clear one. A value without a method gets the usual
+         *     one (visual estimate; SQM meter for SQM); a method alone changes how a value was taken.
          */
         SessionUpdate: {
             /** Nelm */
             nelm?: number | null;
+            /** Nelm Method */
+            nelm_method?: ("visual_estimate" | "sqm_meter" | "instrument") | null;
             /** Notes */
             notes?: string | null;
             /** Seeing Antoniadi */
             seeing_antoniadi?: number | null;
+            /** Seeing Antoniadi Method */
+            seeing_antoniadi_method?: ("visual_estimate" | "sqm_meter" | "instrument") | null;
             /** Sqm Mag Arcsec2 */
             sqm_mag_arcsec2?: number | null;
+            /** Sqm Mag Arcsec2 Method */
+            sqm_mag_arcsec2_method?: ("visual_estimate" | "sqm_meter" | "instrument") | null;
             /** Transparency */
             transparency?: number | null;
+            /** Transparency Method */
+            transparency_method?: ("visual_estimate" | "sqm_meter" | "instrument") | null;
         };
         /** SetupsRead */
         SetupsRead: {

@@ -14,6 +14,7 @@ Transparency = Annotated[int, Field(ge=1, le=5, description="1 (poor) to 5 (exce
 Nelm = Annotated[float, Field(ge=0, le=8, description="Naked-eye limiting magnitude")]
 Sqm = Annotated[float, Field(ge=10, le=23, description="Sky Quality Meter, mag/arcsec^2")]
 SessionStatus = Literal["planned", "active", "ended"]
+Method = Literal["visual_estimate", "sqm_meter", "instrument"]
 ObservationStatus = Literal["planned", "logged"]
 ObservationKind = Literal["visual", "imaging"]
 
@@ -33,21 +34,33 @@ class SessionCreate(_Strict):
 
 
 class SessionUpdate(_Strict):
-    """Observer-measured conditions; send null to clear one."""
+    """Observed conditions; send null to clear one. A value without a method gets the usual
+    one (visual estimate; SQM meter for SQM); a method alone changes how a value was taken."""
 
     seeing_antoniadi: Seeing | None = None
+    seeing_antoniadi_method: Method | None = None
     transparency: Transparency | None = None
+    transparency_method: Method | None = None
     nelm: Nelm | None = None
+    nelm_method: Method | None = None
     sqm_mag_arcsec2: Sqm | None = None
+    sqm_mag_arcsec2_method: Method | None = None
     notes: str | None = None
 
 
-class Conditions(BaseModel):
+class Measured(BaseModel):
+    """An observed value (by an instrument or by the observer) and how it was obtained."""
+
     data_class: Literal["measured"] = "measured"
-    seeing_antoniadi: int | None
-    transparency: int | None
-    nelm: float | None
-    sqm_mag_arcsec2: float | None
+    value: float
+    method: Method
+
+
+class Conditions(BaseModel):
+    seeing_antoniadi: Measured | None
+    transparency: Measured | None
+    nelm: Measured | None
+    sqm_mag_arcsec2: Measured | None
 
 
 class SunSnapshot(BaseModel):

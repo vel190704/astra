@@ -212,7 +212,8 @@ Every result in ASTRA can be traced back to its raw inputs and re-run from a sto
 
 **Data classes** (a Postgres enum shared by `celestial_object`, `dataset` and `analysis_result`, and shown as a badge on every UI value):
 
-- `measured`: produced by an instrument (your FITS frame, a TESS light curve).
+- `measured`: observed: by an instrument or by the observer (your FITS frame, a TESS light curve,
+  your seeing estimate), with its `method` (ADR-007 amendment, 2026-12-13).
 - `catalogue`: published reference values (Hipparcos magnitude, SIMBAD type).
 - `derived`: computed by ASTRA from other data (a BLS period, a photometric magnitude, a planet's alt/az).
 - `simulated`: synthetic data for tests or demos. It can never be attached to an observation, and the API refuses to mix it into a `derived` result alongside real inputs.

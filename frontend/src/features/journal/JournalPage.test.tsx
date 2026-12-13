@@ -24,8 +24,10 @@ const planned: ObservationRead = {
 const session: SessionDetail = {
   id: "s1", location_id: "loc", location_name: "Chennai", night_date: "2026-12-06",
   status: "active", start_utc: "2026-12-06T16:00:00Z", end_utc: null,
-  conditions: { data_class: "measured", seeing_antoniadi: 3, transparency: null, nelm: null,
-    sqm_mag_arcsec2: null },
+  conditions: {
+    seeing_antoniadi: { data_class: "measured", value: 3, method: "visual_estimate" },
+    transparency: null, nelm: null, sqm_mag_arcsec2: null,
+  },
   notes: "", planned_count: 1, logged_count: 0, observations: [planned],
   snapshot: {
     taken_at_utc: "2026-12-06T16:00:00Z",
@@ -94,7 +96,12 @@ describe("JournalPage", () => {
     expect(within(snap).getAllByLabelText("data class: derived")).toHaveLength(4);
 
     const conditions = screen.getByRole("region", { name: "Conditions" });
-    expect(within(conditions).getByLabelText("data class: measured")).toBeInTheDocument();
+    // Every measurement carries the M badge; a recorded one shows its method beside it.
+    expect(within(conditions).getAllByLabelText("data class: measured")).toHaveLength(4);
+    expect(
+      within(conditions).getByRole("combobox", { name: "Seeing (Antoniadi) method" }),
+    ).toHaveValue("visual_estimate");
+    expect(within(conditions).getAllByText("not recorded")).toHaveLength(3);
     const seeing = within(conditions).getByRole("group", { name: "Seeing (Antoniadi)" });
     // Night mode: the selection is not shown by colour alone.
     const iii = within(seeing).getByRole("button", { name: "✓ III" });
@@ -104,6 +111,17 @@ describe("JournalPage", () => {
       () =>
       expect(calls).toContainEqual({
         method: "PATCH", path: "/api/v1/sessions/s1", body: { seeing_antoniadi: 2 },
+      }), // prettier-ignore
+    );
+    await userEvent.selectOptions(
+      within(conditions).getByRole("combobox", { name: "Seeing (Antoniadi) method" }),
+      "instrument",
+    );
+    await waitFor(
+      () =>
+      expect(calls).toContainEqual({
+        method: "PATCH", path: "/api/v1/sessions/s1",
+        body: { seeing_antoniadi_method: "instrument" },
       }), // prettier-ignore
     );
   });

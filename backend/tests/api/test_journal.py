@@ -121,17 +121,36 @@ def test_only_tonights_session_can_start(journal: TestClient) -> None:
     assert "not now" in resp.json()["detail"]
 
 
-def test_conditions_are_measured_and_validated(journal: TestClient) -> None:
+def test_conditions_are_observed_values_with_a_method(journal: TestClient) -> None:
     s = _ok(journal.post(f"{API}/sessions", json={}), 201)
     url = f"{API}/sessions/{s['id']}"
     body = {"seeing_antoniadi": 2, "transparency": 4, "nelm": 4.6, "sqm_mag_arcsec2": 18.9}
     got = _ok(journal.patch(url, json=body))["conditions"]
-    assert got == {"data_class": "measured", **body}
-    assert (
-        _ok(journal.patch(url, json={"sqm_mag_arcsec2": None}))["conditions"]["sqm_mag_arcsec2"]
-        is None
-    )
-    for bad in [{"seeing_antoniadi": 6}, {"transparency": 0}, {"nelm": 9}, {"notes": None}]:
+
+    def m(value: float, method: str) -> dict[str, Any]:
+        return {"data_class": "measured", "value": value, "method": method}
+
+    assert got == {
+        "seeing_antoniadi": m(2, "visual_estimate"),
+        "transparency": m(4, "visual_estimate"),
+        "nelm": m(4.6, "visual_estimate"),
+        "sqm_mag_arcsec2": m(18.9, "sqm_meter"),
+    }
+    # NELM derived from a meter reading, say: the method alone can change...
+    got = _ok(journal.patch(url, json={"nelm_method": "instrument"}))["conditions"]
+    assert got["nelm"] == m(4.6, "instrument")
+    # ...and survives a new value given without a method.
+    assert _ok(journal.patch(url, json={"nelm": 4.8}))["conditions"]["nelm"] == m(4.8, "instrument")
+    cleared = _ok(journal.patch(url, json={"sqm_mag_arcsec2": None}))["conditions"]
+    assert cleared["sqm_mag_arcsec2"] is None
+    assert journal.patch(url, json={"sqm_mag_arcsec2_method": "sqm_meter"}).status_code == 422
+    for bad in [
+        {"seeing_antoniadi": 6},
+        {"transparency": 0},
+        {"nelm": 9},
+        {"notes": None},
+        {"nelm_method": "guess"},
+    ]:
         assert journal.patch(url, json=bad).status_code == 422, bad
 
 

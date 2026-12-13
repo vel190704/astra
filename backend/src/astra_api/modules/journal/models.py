@@ -32,6 +32,10 @@ SOLAR_SYSTEM_BODIES = (SUN, MOON, *PLANETS)
 OBSERVATION_KINDS = ("visual", "imaging")
 OBSERVATION_STATUSES = ("planned", "logged")
 MEDIA_ROLES = ("raw", "display")
+# How each session measurement was obtained (data_class 'measured' = observed: by an
+# instrument or by the observer, ADR-007 amendment 2026-12-13).
+MEASUREMENT_METHODS = ("visual_estimate", "sqm_meter", "instrument")
+MEASUREMENTS = ("seeing_antoniadi", "transparency", "nelm", "sqm_mag_arcsec2")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -49,6 +53,14 @@ class ObservingSession(TimestampMixin, Base):
         CheckConstraint("transparency BETWEEN 1 AND 5", name="transparency_range"),
         CheckConstraint("nelm BETWEEN 0 AND 8", name="nelm_range"),
         CheckConstraint("sqm_mag_arcsec2 BETWEEN 10 AND 23", name="sqm_range"),
+        *(
+            CheckConstraint(_in(f"{m}_method", MEASUREMENT_METHODS), name=f"{m}_method_known")
+            for m in MEASUREMENTS
+        ),
+        *(
+            CheckConstraint(f"({m} IS NULL) = ({m}_method IS NULL)", name=f"{m}_has_method")
+            for m in MEASUREMENTS
+        ),
         CheckConstraint("end_utc IS NULL OR start_utc IS NOT NULL", name="end_needs_start"),
         CheckConstraint("end_utc IS NULL OR end_utc >= start_utc", name="end_after_start"),
     )
@@ -63,6 +75,10 @@ class ObservingSession(TimestampMixin, Base):
     transparency: Mapped[int | None] = mapped_column(SmallInteger)  # 1 (poor) - 5 (excellent)
     nelm: Mapped[float | None]  # naked-eye limiting magnitude
     sqm_mag_arcsec2: Mapped[float | None]  # Sky Quality Meter reading
+    seeing_antoniadi_method: Mapped[str | None] = mapped_column(String(20))
+    transparency_method: Mapped[str | None] = mapped_column(String(20))
+    nelm_method: Mapped[str | None] = mapped_column(String(20))
+    sqm_mag_arcsec2_method: Mapped[str | None] = mapped_column(String(20))
     notes: Mapped[str] = mapped_column(Text, server_default="")
     snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
 

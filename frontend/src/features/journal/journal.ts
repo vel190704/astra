@@ -10,6 +10,13 @@ export const ANTONIADI = [
   { value: 5, roman: "V", label: "Very bad: scarcely a rough sketch" },
 ] as const;
 
+export type Method = "visual_estimate" | "sqm_meter" | "instrument";
+export const METHODS: { value: Method; label: string }[] = [
+  { value: "visual_estimate", label: "visual estimate" },
+  { value: "sqm_meter", label: "SQM meter" },
+  { value: "instrument", label: "instrument" },
+];
+
 export const TRANSPARENCY = [
   { value: 1, label: "Poor" },
   { value: 2, label: "Below average" },

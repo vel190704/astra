@@ -494,55 +494,45 @@
       },
       "Conditions": {
         "properties": {
-          "data_class": {
-            "const": "measured",
-            "default": "measured",
-            "title": "Data Class",
-            "type": "string"
-          },
           "nelm": {
             "anyOf": [
               {
-                "type": "number"
+                "$ref": "#/components/schemas/Measured"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Nelm"
+            ]
           },
           "seeing_antoniadi": {
             "anyOf": [
               {
-                "type": "integer"
+                "$ref": "#/components/schemas/Measured"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Seeing Antoniadi"
+            ]
           },
           "sqm_mag_arcsec2": {
             "anyOf": [
               {
-                "type": "number"
+                "$ref": "#/components/schemas/Measured"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Sqm Mag Arcsec2"
+            ]
           },
           "transparency": {
             "anyOf": [
               {
-                "type": "integer"
+                "$ref": "#/components/schemas/Measured"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Transparency"
+            ]
           }
         },
         "required": [
@@ -1791,6 +1781,36 @@
           "names"
         ],
         "title": "MapStars",
+        "type": "object"
+      },
+      "Measured": {
+        "description": "An observed value (by an instrument or by the observer) and how it was obtained.",
+        "properties": {
+          "data_class": {
+            "const": "measured",
+            "default": "measured",
+            "title": "Data Class",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "visual_estimate",
+              "sqm_meter",
+              "instrument"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "method"
+        ],
+        "title": "Measured",
         "type": "object"
       },
       "MediaRead": {
@@ -3745,7 +3765,7 @@
       },
       "SessionUpdate": {
         "additionalProperties": false,
-        "description": "Observer-measured conditions; send null to clear one.",
+        "description": "Observed conditions; send null to clear one. A value without a method gets the usual\none (visual estimate; SQM meter for SQM); a method alone changes how a value was taken.",
         "properties": {
           "nelm": {
             "anyOf": [
@@ -3760,6 +3780,22 @@
               }
             ],
             "title": "Nelm"
+          },
+          "nelm_method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "visual_estimate",
+                  "sqm_meter",
+                  "instrument"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nelm Method"
           },
           "notes": {
             "anyOf": [
@@ -3786,6 +3822,22 @@
             ],
             "title": "Seeing Antoniadi"
           },
+          "seeing_antoniadi_method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "visual_estimate",
+                  "sqm_meter",
+                  "instrument"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seeing Antoniadi Method"
+          },
           "sqm_mag_arcsec2": {
             "anyOf": [
               {
@@ -3800,6 +3852,22 @@
             ],
             "title": "Sqm Mag Arcsec2"
           },
+          "sqm_mag_arcsec2_method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "visual_estimate",
+                  "sqm_meter",
+                  "instrument"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sqm Mag Arcsec2 Method"
+          },
           "transparency": {
             "anyOf": [
               {
@@ -3813,6 +3881,22 @@
               }
             ],
             "title": "Transparency"
+          },
+          "transparency_method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "visual_estimate",
+                  "sqm_meter",
+                  "instrument"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transparency Method"
           }
         },
         "title": "SessionUpdate",
