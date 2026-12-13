@@ -67,9 +67,14 @@ scale, sensor field) and warns above 2×D or outside a 0.5–7 mm exit pupil.
 `ASTRA_OFFLINE=1` (the default in `.env.example`): set `ASTRA_OFFLINE=0` in `.env` to enable it.
 Without a forecast the cloud factor is not counted and the UI says "no forecast".
 
-**Smoke tests**: `make e2e` runs one Playwright test per page against its own API (:8001) and
-web (:5174) servers, offline, using the database in `.env` (needs `make catalogue`). The first
-run needs `cd frontend && pnpm exec playwright install chromium`. CI runs the same suite.
+**End-to-end tests**: `make e2e` runs the Playwright tests against their own API (:8001) and web
+(:5174) servers, offline, on their own database `astra_e2e`. It never uses the dev database.
+Each run drops `astra_e2e` and clones it fresh from `astra_e2e_template`, which holds the
+migrations, Chennai and the catalogue. The template is built on the first run (about 80 s, from
+the verified files in `data/catalogue`) and rebuilt when migrations or catalogue code change.
+Tests may create and delete data freely. Script: `backend/scripts/e2e_db.py` (`--rebuild` forces
+the template). The first run also needs `cd frontend && pnpm exec playwright install chromium`.
+CI runs the same suite.
 
 Keep the Earth-orientation data fresh. Every card shows "IERS: measured to <date>, predicted
 to <date>": the last day with a measured UT1−UTC value and the end of the IERS predictions.

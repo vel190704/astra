@@ -14,7 +14,7 @@ help:
 	@echo "dev           Postgres (Docker) + migrations + API :8000 + web :5173, with reload"
 	@echo "test          offline backend + frontend tests"
 	@echo "test-network  live archive tests (JPL Horizons, Open-Meteo)"
-	@echo "e2e           Playwright smoke tests (own servers on :8001/:5174; needs make catalogue)"
+	@echo "e2e           Playwright tests (own servers on :8001/:5174, own fresh astra_e2e database)"
 	@echo "lint | types  linters | mypy + tsc + OpenAPI client regeneration"
 	@echo "fetch-data    download and verify DE440s into data/ephemeris"
 	@echo "catalogue     download (pinned, verified) and load stars + deep-sky objects into Postgres"
@@ -65,7 +65,8 @@ test: db
 	$(UV) pytest
 	$(PNPM) test
 
-e2e: migrate
+# Never migrates or touches the dev database: Playwright recreates astra_e2e itself.
+e2e: db
 	$(PNPM) e2e
 
 test-network:
