@@ -17,6 +17,7 @@ export const routes: RouteObject[] = [
       { index: true, element: <DashboardPage /> },
       { path: "sky", element: <SkyExplorerPage /> },
       { path: "journal", element: <JournalPage /> },
+      { path: "journal/sessions/:sessionId", element: <JournalPage /> },
       { path: "imaging", element: <ImagingPage /> },
       { path: "stellar-lab", element: <StellarLabPage /> },
       { path: "datasets", element: <DatasetsPage /> },
