@@ -40,6 +40,7 @@ from astra_science.visibility import (
 )
 
 NELM_MIN_SESSIONS = 3
+FUTURE_TOLERANCE = timedelta(minutes=5)  # clock skew between phone and server
 NELM_MIN_CHANGE = 0.1
 
 
@@ -291,9 +292,11 @@ def _optics(session: Session, o: Observation) -> None:
     o.optics = s.dump(read)
 
 
-def _check_time(session: Session, o: Observation) -> None:
+def _check_time(session: Session, o: Observation, now: datetime) -> None:
     if o.observed_at_utc is None:
         return
+    if o.observed_at_utc > now + FUTURE_TOLERANCE:
+        raise BadValueError(f"observed_at_utc {o.observed_at_utc.isoformat()} is in the future")
     night = get_session(session, o.session_id)
     loc = get_location(session, night.location_id)
     start, end = night_window(loc.lon_deg, night.night_date)
@@ -312,7 +315,7 @@ def _apply(session: Session, o: Observation, data: dict[str, Any], now: datetime
         setattr(o, key, value)
     if o.status == "logged" and o.observed_at_utc is None:
         o.observed_at_utc = now
-    _check_time(session, o)
+    _check_time(session, o, now)
     _optics(session, o)
 
 

@@ -203,8 +203,13 @@ def test_log_with_frozen_optics_and_separate_notes(
     journal.patch(f"{API}/equipment/eyepieces/{ep['id']}", json={"focal_length_mm": 10})
     assert _ok(journal.get(f"{API}/observations/{o['id']}"))["optics"]["magnification"] == 48
 
+    future = journal.patch(
+        f"{API}/observations/{o['id']}", json={"observed_at_utc": "2026-12-06T16:10:00Z"}
+    )
+    assert future.status_code == 422  # 10 min after "now": not observed yet
+    assert "in the future" in future.json()["detail"]
     late = journal.patch(
-        f"{API}/observations/{o['id']}", json={"observed_at_utc": "2026-12-08T16:00:00Z"}
+        f"{API}/observations/{o['id']}", json={"observed_at_utc": "2026-12-05T16:00:00Z"}
     )
     assert late.status_code == 422
     assert "outside the night" in late.json()["detail"]
