@@ -5,6 +5,8 @@ import { LocationClockCard } from "./LocationClockCard";
 import { MoonCard } from "./MoonCard";
 import { PlanetsTable } from "./PlanetsTable";
 import { SunTwilightCard } from "./SunTwilightCard";
+import { TargetsCard } from "./TargetsCard";
+import { WeatherCard } from "./WeatherCard";
 import {
   useAngleFormat,
   useLocationParam,
@@ -73,6 +75,8 @@ export function DashboardPage() {
               nelm={location?.nelm}
             />
           )}
+          <WeatherCard locationId={locationId} timeZone={timeZone} />
+          <TargetsCard locationId={locationId} timeZone={timeZone} />
           {events.isError && <Failed what="events" error={events.error} />}
           {events.data && (
             <div className="col-span-full">
