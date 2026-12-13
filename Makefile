@@ -7,13 +7,14 @@ FRONTEND := frontend
 UV := cd $(BACKEND) && uv run
 PNPM := cd $(FRONTEND) && pnpm
 
-.PHONY: help install dev db migrate lint types test test-network fetch-data catalogue golden openapi check-contract
+.PHONY: help install dev db migrate lint types test test-network e2e fetch-data catalogue golden openapi check-contract
 
 help:
 	@echo "install       uv sync + pnpm install + pre-commit hooks"
 	@echo "dev           Postgres (Docker) + migrations + API :8000 + web :5173, with reload"
 	@echo "test          offline backend + frontend tests"
-	@echo "test-network  live archive tests (JPL Horizons)"
+	@echo "test-network  live archive tests (JPL Horizons, Open-Meteo)"
+	@echo "e2e           Playwright smoke tests (own servers on :8001/:5174; needs make catalogue)"
 	@echo "lint | types  linters | mypy + tsc + OpenAPI client regeneration"
 	@echo "fetch-data    download and verify DE440s into data/ephemeris"
 	@echo "catalogue     download (pinned, verified) and load stars + deep-sky objects into Postgres"
@@ -63,6 +64,9 @@ check-contract: openapi
 test: db
 	$(UV) pytest
 	$(PNPM) test
+
+e2e: migrate
+	$(PNPM) e2e
 
 test-network:
 	$(UV) pytest -m network --force-enable-socket
