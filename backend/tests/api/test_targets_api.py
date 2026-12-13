@@ -40,7 +40,12 @@ def catalogue(db_session: Session) -> None:
 
 @pytest.fixture
 def cloudy(app: FastAPI) -> None:
-    transport = httpx.MockTransport(lambda req: httpx.Response(200, json=_hourly(25.0)))
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path.endswith("/static/meta.json"):
+            return httpx.Response(200, json={"last_run_initialisation_time": 1797098400})
+        return httpx.Response(200, json=_hourly(25.0))
+
+    transport = httpx.MockTransport(handler)
     app.state.weather = OpenMeteo(offline=False, client=httpx.Client(transport=transport))
 
 
@@ -131,8 +136,11 @@ def test_forecast_feeds_the_cloud_factor(client: TestClient, catalogue: None, cl
     assert w["available"] is True
     assert w["mean_cloud_dark_pct"] == pytest.approx(25.0)
     assert w["hours_in_dark"] > 5
-    assert w["data_class"] == "catalogue"
-    assert "Open-Meteo" in w["source"]
+    assert w["data_class"] == "derived"  # a model prediction from an external source
+    assert w["source"] == "open-meteo"
+    assert w["model"] == "ECMWF IFS 0.25 deg"
+    assert w["model_run_utc"].startswith("2026-12-12T18:00:00")
+    assert "Open-Meteo" in w["attribution"]
     assert all(t["conditions"]["factors"]["cloud"]["value"] == pytest.approx(0.75) for t in _all(d))
 
 

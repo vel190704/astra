@@ -258,13 +258,16 @@ class CloudHour(BaseModel):
 
 
 class WeatherSummary(BaseModel):
-    """Observing conditions from the forecast (not geometry). data_class 'catalogue':
-    a third-party model forecast, not a measurement."""
+    """Observing conditions from the forecast (not geometry). A model prediction from an
+    external source: data_class 'derived' with its source, model and model run time."""
 
-    data_class: Literal["catalogue"] = "catalogue"
+    data_class: Literal["derived"] = "derived"
     available: bool
     reason: str | None = Field(description="Why there is no forecast, when there is none")
-    source: str
+    source: str = Field(description="open-meteo")
+    model: str
+    model_run_utc: datetime | None = Field(description="Initialisation time of the model run")
+    attribution: str
     retrieved_at: datetime | None
     mean_cloud_dark_pct: float | None = Field(description="Mean total cloud during darkness")
     hours_in_dark: int

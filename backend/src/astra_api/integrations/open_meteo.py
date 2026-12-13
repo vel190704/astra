@@ -8,13 +8,19 @@ Open-Meteo.com". See docs/science/sources.md.
   the database-backed ``external_cache`` arrives in M5).
 - With ``ASTRA_OFFLINE=1``, or on any network/HTTP/format error, the result is
   ``available=False`` with a reason: the UI shows "no forecast". Nothing is invented.
-- A forecast is a third-party model product, not a measurement. It is labelled
-  ``data_class='catalogue'`` (an externally published value, ADR-007) with its source.
+- A forecast is a model prediction from an external source, not a measurement and not a
+  published reference value. Following the decision of 2026-12-13 it is labelled
+  ``data_class='derived'`` with ``source='open-meteo'``, the model and the model run's
+  initialisation time.
+- The model is pinned (``MODEL``) so its run time can be recorded: Open-Meteo's default
+  "best_match" blends models and publishes no single run time. ECMWF IFS 0.25 deg has a
+  3-hourly native step (Open-Meteo interpolates to hourly). The run time comes from
+  ``/data/<model>/static/meta.json`` (``last_run_initialisation_time``).
 """
 
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -22,6 +28,10 @@ import httpx
 import structlog
 
 URL = "https://api.open-meteo.com/v1/forecast"
+MODEL = "ecmwf_ifs025"
+MODEL_LABEL = "ECMWF IFS 0.25 deg"
+META_URL = f"https://api.open-meteo.com/data/{MODEL}/static/meta.json"
+SOURCE = "open-meteo"
 HOURLY = (
     "cloud_cover",
     "cloud_cover_low",
@@ -54,7 +64,10 @@ class Forecast:
     retrieved_at: datetime | None = None
     model_lat_deg: float | None = None  # Open-Meteo's grid point, which differs slightly
     model_lon_deg: float | None = None
-    source: str = ATTRIBUTION
+    source: str = SOURCE
+    model: str = MODEL_LABEL
+    model_run_utc: datetime | None = None  # initialisation time of the model run used
+    attribution: str = ATTRIBUTION
 
     def between(self, start: datetime, end: datetime) -> list[HourlyCloud]:
         return [h for h in self.hours if start <= h.utc < end]
@@ -89,18 +102,31 @@ class OpenMeteo:
             "timezone": "GMT",
             "forecast_days": 3,
             "past_days": 1,
+            "models": MODEL,
         }
         client = self.client or httpx.Client(timeout=10.0)
         try:
-            resp = client.get(URL, params=params, headers={"User-Agent": "astra-observing-planner"})
+            headers = {"User-Agent": "astra-observing-planner"}
+            resp = client.get(URL, params=params, headers=headers)
             resp.raise_for_status()
-            return parse(resp.json())
+            forecast = parse(resp.json())
+            return replace(forecast, model_run_utc=self._model_run(client, headers))
         except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
             log.warning("open_meteo_unavailable", error=type(exc).__name__, detail=str(exc))
             return Forecast(available=False, reason=f"forecast unavailable ({type(exc).__name__})")
         finally:
             if self.client is None:
                 client.close()
+
+    def _model_run(self, client: httpx.Client, headers: dict[str, str]) -> datetime | None:
+        """Initialisation time of the model's latest run, or None if unavailable."""
+        try:
+            resp = client.get(META_URL, headers=headers)
+            resp.raise_for_status()
+            return datetime.fromtimestamp(int(resp.json()["last_run_initialisation_time"]), UTC)
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+            log.warning("open_meteo_model_run_unknown", error=type(exc).__name__)
+            return None
 
 
 def parse(body: dict[str, Any]) -> Forecast:

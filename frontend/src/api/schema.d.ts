@@ -1305,18 +1305,20 @@ export interface components {
         };
         /**
          * WeatherSummary
-         * @description Observing conditions from the forecast (not geometry). data_class 'catalogue':
-         *     a third-party model forecast, not a measurement.
+         * @description Observing conditions from the forecast (not geometry). A model prediction from an
+         *     external source: data_class 'derived' with its source, model and model run time.
          */
         WeatherSummary: {
+            /** Attribution */
+            attribution: string;
             /** Available */
             available: boolean;
             /**
              * Data Class
-             * @default catalogue
+             * @default derived
              * @constant
              */
-            data_class: "catalogue";
+            data_class: "derived";
             /** Hours In Dark */
             hours_in_dark: number;
             /**
@@ -1324,6 +1326,13 @@ export interface components {
              * @description Mean total cloud during darkness
              */
             mean_cloud_dark_pct: number | null;
+            /** Model */
+            model: string;
+            /**
+             * Model Run Utc
+             * @description Initialisation time of the model run
+             */
+            model_run_utc: string | null;
             /**
              * Reason
              * @description Why there is no forecast, when there is none
@@ -1331,7 +1340,10 @@ export interface components {
             reason: string | null;
             /** Retrieved At */
             retrieved_at: string | null;
-            /** Source */
+            /**
+             * Source
+             * @description open-meteo
+             */
             source: string;
         };
     };

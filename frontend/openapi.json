@@ -2763,15 +2763,19 @@
         "type": "object"
       },
       "WeatherSummary": {
-        "description": "Observing conditions from the forecast (not geometry). data_class 'catalogue':\na third-party model forecast, not a measurement.",
+        "description": "Observing conditions from the forecast (not geometry). A model prediction from an\nexternal source: data_class 'derived' with its source, model and model run time.",
         "properties": {
+          "attribution": {
+            "title": "Attribution",
+            "type": "string"
+          },
           "available": {
             "title": "Available",
             "type": "boolean"
           },
           "data_class": {
-            "const": "catalogue",
-            "default": "catalogue",
+            "const": "derived",
+            "default": "derived",
             "title": "Data Class",
             "type": "string"
           },
@@ -2790,6 +2794,23 @@
             ],
             "description": "Mean total cloud during darkness",
             "title": "Mean Cloud Dark Pct"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "model_run_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Initialisation time of the model run",
+            "title": "Model Run Utc"
           },
           "reason": {
             "anyOf": [
@@ -2816,6 +2837,7 @@
             "title": "Retrieved At"
           },
           "source": {
+            "description": "open-meteo",
             "title": "Source",
             "type": "string"
           }
@@ -2824,6 +2846,9 @@
           "available",
           "reason",
           "source",
+          "model",
+          "model_run_utc",
+          "attribution",
           "retrieved_at",
           "mean_cloud_dark_pct",
           "hours_in_dark"

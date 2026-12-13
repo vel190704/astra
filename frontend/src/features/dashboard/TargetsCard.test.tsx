@@ -22,10 +22,13 @@ const meta = {
 const factor = (value: number, inputs: Record<string, unknown>) =>
   ({ value, note: "n", inputs }) as never;
 const noForecast = {
-  data_class: "catalogue" as const,
+  data_class: "derived" as const,
   available: false,
   reason: "offline mode (ASTRA_OFFLINE=1)",
-  source: "Weather data by Open-Meteo.com (CC BY 4.0)",
+  source: "open-meteo",
+  model: "ECMWF IFS 0.25 deg",
+  model_run_utc: null as string | null,
+  attribution: "Weather data by Open-Meteo.com (CC BY 4.0)",
   retrieved_at: null,
   mean_cloud_dark_pct: null,
   hours_in_dark: 0,
@@ -107,7 +110,14 @@ const weather: SkyWeatherResponse = {
   data: {
     night_date: "2026-12-06",
     dark_window: [{ start_utc: "2026-12-06T13:27:09Z", end_utc: "2026-12-06T23:32:57Z" }],
-    summary: { ...noForecast, available: true, reason: null, mean_cloud_dark_pct: 25, hours_in_dark: 11 },
+    summary: {
+      ...noForecast,
+      available: true,
+      reason: null,
+      mean_cloud_dark_pct: 25,
+      hours_in_dark: 11,
+      model_run_utc: "2026-12-12T18:00:00Z",
+    },
     hours: [12, 13, 14].map((h) => ({
       utc: `2026-12-06T${h}:00:00Z`, cloud_pct: 25, low_pct: 20, mid_pct: 5, high_pct: 0,
       humidity_pct: 70, wind_kmh: 8,

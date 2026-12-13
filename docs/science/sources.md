@@ -133,7 +133,16 @@ The UI credits "Weather data by Open-Meteo.com" with a link. The licence page
 (https://open-meteo.com/en/license) is rendered by JavaScript and could not be read by script, so
 its exact requested attribution wording is **not verified**; check it in a browser.
 
-A forecast is a model product, not a measurement: ASTRA labels it `data_class='catalogue'`
-(externally published value) with its source and retrieval time, and never fills missing hours.
+A forecast is a model prediction from an external source: not a measurement, and not a
+published reference value. Decision of 2026-12-13: label it `data_class='derived'` with
+`source='open-meteo'`, the model, and the model run's initialisation time. To make the run time
+recordable, ASTRA pins one model, **ECMWF IFS 0.25°** (`models=ecmwf_ifs025`; native 3-hourly step,
+interpolated to hourly by Open-Meteo), and reads `last_run_initialisation_time` from
+`https://api.open-meteo.com/data/ecmwf_ifs025/static/meta.json`. The default "best_match" blend
+publishes no single run time (its meta.json returns 404). Missing hours are never filled.
+
+Note: ADR-007 defines `derived` as "computed by ASTRA from other data"; an external model
+prediction is recorded under it by decision, with its source fields making the origin explicit.
+
 The test fixture `backend/tests/fixtures/weather/open_meteo_chennai.json` is a real response
 recorded on 2026-12-13, trimmed to 12 hours, with the attribution in a `_note` field.
