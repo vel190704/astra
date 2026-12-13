@@ -79,6 +79,7 @@ const targets = (aperture: number): TargetsTonightResponse => ({
     moon_illumination_pct: 18,
     moon_up_fraction: 0.25,
     weather: noForecast,
+    equipment: null,
     candidates: 23,
     groups: [
       {
@@ -125,14 +126,41 @@ const weather: SkyWeatherResponse = {
   },
 }; // prettier-ignore
 
+const setups = {
+  visual: [
+    { telescope_id: "t1", eyepiece_id: "e1", barlow_id: null, label: "150/1200 + 25 mm",
+      magnification: 48, true_fov_deg: 1.0833, exit_pupil_mm: 3.125, focal_ratio: 8,
+      max_useful_magnification: 300, warnings: [] },
+    { telescope_id: "t1", eyepiece_id: "e1", barlow_id: "b1", label: "150/1200 + 25 mm + 2×",
+      magnification: 96, true_fov_deg: 0.54, exit_pupil_mm: 1.56, focal_ratio: 16,
+      max_useful_magnification: 300, warnings: [] },
+  ],
+  imaging: [],
+}; // prettier-ignore
+const equipped = (): TargetsTonightResponse => {
+  const t = targets(150);
+  t.data.equipment = {
+    data_class: "derived", telescope_id: "t1", eyepiece_id: "e1", label: "150/1200 + 25 mm",
+    aperture_mm: 150, magnification: 48, exit_pupil_mm: 3.125, true_fov_deg: 1.0833,
+  }; // prettier-ignore
+  return t;
+};
+
 let apertures: string[];
 beforeEach(() => {
   apertures = [];
   vi.stubGlobal("fetch", (req: Request) => {
     const url = new URL(req.url);
     const ap = Number(url.searchParams.get("aperture_mm") ?? 7);
-    if (url.pathname.endsWith("/targets/tonight")) apertures.push(String(ap));
-    const body = url.pathname.endsWith("/weather") ? weather : targets(ap);
+    const scope = url.searchParams.get("telescope_id");
+    if (url.pathname.endsWith("/targets/tonight")) apertures.push(scope ?? String(ap));
+    const body = url.pathname.endsWith("/weather")
+      ? weather
+      : url.pathname.endsWith("/equipment/setups")
+        ? setups
+        : scope
+          ? equipped()
+          : targets(ap);
     return Promise.resolve(
       new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
     );
@@ -208,6 +236,26 @@ describe("TargetsCard", () => {
       target: { value: "80" },
     });
     await waitFor(() => expect(apertures).toContain("80"));
+  });
+});
+
+describe("TargetsCard with my equipment", () => {
+  it("offers my visual setups without Barlows and scores for the telescope", async () => {
+    const router = renderCards();
+    const card = await screen.findByRole("region", { name: "Tonight's targets" });
+    const select = await within(card).findByRole("combobox", { name: "My equipment" });
+    const options = within(select)
+      .getAllByRole("option")
+      .map((o) => o.textContent);
+    expect(options).toEqual(["choose a setup…", "150/1200 + 25 mm: 48×, exit pupil 3.1 mm"]);
+    fireEvent.change(select, { target: { value: "t1/e1" } });
+    expect(
+      await within(card).findByText(/150\/1200 \+ 25 mm: 48×, exit pupil 3.1 mm, field 65′/),
+    ).toBeInTheDocument();
+    expect(router.state.location.search).toBe("?telescope=t1&eyepiece=e1");
+    expect(apertures).toContain("t1");
+    fireEvent.click(within(card).getByRole("radio", { name: "Naked eye (7 mm)" }));
+    await waitFor(() => expect(router.state.location.search).toBe(""));
   });
 });
 

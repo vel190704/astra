@@ -108,3 +108,30 @@ def setups(session: Session) -> s.SetupsRead:
         for c in cameras
     ]
     return s.SetupsRead(visual=visual, imaging=imaging)
+
+
+def equipment_used(
+    session: Session, telescope_id: uuid.UUID, eyepiece_id: uuid.UUID | None
+) -> dict[str, Any]:
+    """Aperture and optics of a telescope (+ eyepiece), for scoring tonight's targets."""
+    t = get(session, Telescope, telescope_id)
+    out: dict[str, Any] = {
+        "telescope_id": t.id,
+        "eyepiece_id": None,
+        "label": t.name,
+        "aperture_mm": t.aperture_mm,
+        "magnification": None,
+        "exit_pupil_mm": None,
+        "true_fov_deg": None,
+    }
+    if eyepiece_id is not None:
+        e = get(session, Eyepiece, eyepiece_id)
+        v = optics.visual_setup(t.aperture_mm, t.focal_length_mm, e.focal_length_mm, e.afov_deg)
+        out |= {
+            "eyepiece_id": e.id,
+            "label": f"{t.name} + {e.name}",
+            "magnification": v.magnification,
+            "exit_pupil_mm": v.exit_pupil_mm,
+            "true_fov_deg": v.true_fov_deg,
+        }
+    return out

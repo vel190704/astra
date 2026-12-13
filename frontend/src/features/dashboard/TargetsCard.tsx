@@ -4,7 +4,8 @@ import type { FactorRead, TargetRow, TargetsTonightResponse } from "../../api/cl
 import { Card, Failed, Loading } from "./Card";
 import { FACTOR_LABELS, factorDetail } from "./factors";
 import { NightTime } from "./NightTime";
-import { APERTURE_PRESETS, useAperture, useTargetsTonight } from "./useSky";
+import { useSetups } from "../settings/useEquipment";
+import { APERTURE_PRESETS, useScoring, useTargetsTonight, type EquipmentChoice } from "./useSky";
 
 export function TargetsCard({
   locationId,
@@ -13,11 +14,15 @@ export function TargetsCard({
   locationId: string | undefined;
   timeZone: string;
 }) {
-  const [aperture, setAperture] = useAperture();
-  const targets = useTargetsTonight(locationId, aperture);
+  const scoring = useScoring();
+  const targets = useTargetsTonight(locationId, scoring.aperture, scoring.equipment);
   return (
     <Card title="Tonight's targets" meta={targets.data?.meta} className="col-span-full">
-      <ApertureSelector value={aperture} onChange={setAperture} />
+      <ApertureSelector
+        value={scoring.equipment ? null : scoring.aperture}
+        onChange={scoring.setAperture}
+      />
+      <EquipmentSelector value={scoring.equipment} onChange={scoring.setEquipment} />
       {targets.isPending && <Loading what="targets" />}
       {targets.isError && <Failed what="targets" error={targets.error} />}
       {targets.data && <TargetList body={targets.data} timeZone={timeZone} />}
@@ -25,8 +30,61 @@ export function TargetsCard({
   );
 }
 
-function ApertureSelector({ value, onChange }: { value: number; onChange: (mm: number) => void }) {
-  const preset = APERTURE_PRESETS.some((p) => p.mm === value);
+/** My visual setups (telescope + eyepiece, no Barlow); shown only when I have some. */
+function EquipmentSelector({
+  value,
+  onChange,
+}: {
+  value: EquipmentChoice | null;
+  onChange: (c: EquipmentChoice) => void;
+}) {
+  const setups = useSetups();
+  const visual = (setups.data?.visual ?? []).filter((v) => v.barlow_id === null);
+  if (visual.length === 0) return null;
+  const key = (c: EquipmentChoice) => `${c.telescopeId}/${c.eyepieceId}`;
+  return (
+    <label className="mb-3 flex items-center gap-2 text-xs">
+      <input
+        type="radio"
+        name="aperture"
+        checked={value !== null}
+        onChange={() => {
+          const first = visual[0];
+          if (first) onChange({ telescopeId: first.telescope_id, eyepieceId: first.eyepiece_id });
+        }}
+      />
+      My equipment
+      <select
+        aria-label="My equipment"
+        value={value ? key(value) : ""}
+        onChange={(e) => {
+          const [telescopeId, eyepieceId] = e.target.value.split("/");
+          if (telescopeId && eyepieceId) onChange({ telescopeId, eyepieceId });
+        }}
+        className="num rounded border border-panel-edge bg-night px-1 py-0.5"
+      >
+        {value === null && <option value="">choose a setup…</option>}
+        {visual.map((v) => (
+          <option
+            key={key({ telescopeId: v.telescope_id, eyepieceId: v.eyepiece_id })}
+            value={key({ telescopeId: v.telescope_id, eyepieceId: v.eyepiece_id })}
+          >
+            {v.label}: {v.magnification.toFixed(0)}×, exit pupil {v.exit_pupil_mm.toFixed(1)} mm
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function ApertureSelector({
+  value,
+  onChange,
+}: {
+  value: number | null;
+  onChange: (mm: number) => void;
+}) {
+  const preset = value === null || APERTURE_PRESETS.some((p) => p.mm === value);
   const [custom, setCustom] = useState(preset ? "100" : String(value));
   return (
     <fieldset className="mb-3 flex flex-wrap items-center gap-3 text-xs">
@@ -46,7 +104,7 @@ function ApertureSelector({ value, onChange }: { value: number; onChange: (mm: n
         <input
           type="radio"
           name="aperture"
-          checked={!preset}
+          checked={value !== null && !preset}
           onChange={() => onChange(Number(custom) || 100)}
         />
         Custom
@@ -75,6 +133,14 @@ function TargetList({ body, timeZone }: { body: TargetsTonightResponse; timeZone
   return (
     <>
       <p className="num mb-2 text-xs text-ink-dim">
+        {d.equipment && (
+          <>
+            {d.equipment.label}
+            {d.equipment.magnification !== null &&
+              `: ${d.equipment.magnification.toFixed(0)}×, exit pupil ${d.equipment.exit_pupil_mm?.toFixed(1)} mm, field ${((d.equipment.true_fov_deg ?? 0) * 60).toFixed(0)}′`}{" "}
+            ·{" "}
+          </>
+        )}
         Limiting magnitude {d.limiting_mag.toFixed(1)} (NELM {d.nelm.toFixed(1)} + aperture, rough)
         · Moon {d.moon_illumination_pct.toFixed(0)}% lit, up {(d.moon_up_fraction * 100).toFixed(0)}
         % of darkness ·{" "}

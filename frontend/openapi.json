@@ -585,6 +585,86 @@
         "title": "EpochPosition",
         "type": "object"
       },
+      "EquipmentUsed": {
+        "description": "The telescope (and eyepiece) the targets were scored for. Only the aperture enters the\nscore (m_lim); magnification, exit pupil and field are shown for information.",
+        "properties": {
+          "aperture_mm": {
+            "title": "Aperture Mm",
+            "type": "number"
+          },
+          "data_class": {
+            "const": "derived",
+            "default": "derived",
+            "title": "Data Class",
+            "type": "string"
+          },
+          "exit_pupil_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exit Pupil Mm"
+          },
+          "eyepiece_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eyepiece Id"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "magnification": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Magnification"
+          },
+          "telescope_id": {
+            "format": "uuid",
+            "title": "Telescope Id",
+            "type": "string"
+          },
+          "true_fov_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "True Fov Deg"
+          }
+        },
+        "required": [
+          "telescope_id",
+          "eyepiece_id",
+          "label",
+          "aperture_mm",
+          "magnification",
+          "exit_pupil_mm",
+          "true_fov_deg"
+        ],
+        "title": "EquipmentUsed",
+        "type": "object"
+      },
       "EyepieceCreate": {
         "additionalProperties": false,
         "properties": {
@@ -3202,6 +3282,17 @@
             "title": "Dark Window",
             "type": "array"
           },
+          "equipment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentUsed"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when telescope_id was given"
+          },
           "groups": {
             "items": {
               "$ref": "#/components/schemas/TargetGroupRead"
@@ -3250,6 +3341,7 @@
           "night_date",
           "dark_window",
           "aperture_mm",
+          "equipment",
           "nelm",
           "nelm_is_default",
           "limiting_mag",
@@ -6371,6 +6463,44 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Score for this telescope's aperture (overrides aperture_mm)",
+            "in": "query",
+            "name": "telescope_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Score for this telescope's aperture (overrides aperture_mm)",
+              "title": "Telescope Id"
+            }
+          },
+          {
+            "description": "Shown with its optics; does not change the score",
+            "in": "query",
+            "name": "eyepiece_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Shown with its optics; does not change the score",
+              "title": "Eyepiece Id"
             }
           }
         ],

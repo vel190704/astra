@@ -337,10 +337,25 @@ class ConstantRead(BaseModel):
     doc: str
 
 
+class EquipmentUsed(BaseModel):
+    """The telescope (and eyepiece) the targets were scored for. Only the aperture enters the
+    score (m_lim); magnification, exit pupil and field are shown for information."""
+
+    data_class: Literal["derived"] = "derived"
+    telescope_id: uuid.UUID
+    eyepiece_id: uuid.UUID | None
+    label: str
+    aperture_mm: float
+    magnification: float | None
+    exit_pupil_mm: float | None
+    true_fov_deg: float | None
+
+
 class TargetsTonight(BaseModel):
     night_date: date
     dark_window: list[Interval]
     aperture_mm: float
+    equipment: EquipmentUsed | None = Field(description="Set when telescope_id was given")
     nelm: float
     nelm_is_default: bool
     limiting_mag: float = Field(description="m_lim = NELM + 5 log10(D / 7 mm), rough")

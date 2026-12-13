@@ -238,6 +238,7 @@ def targets_tonight(
     nelm: float | None,
     limit: int,
     c: ScoringConstants = DEFAULT_CONSTANTS,
+    equipment: dict[str, Any] | None = None,
 ) -> s.TargetsTonightResponse:
     night = _night(eph, site, night)
     obs = site.observer
@@ -323,6 +324,7 @@ def targets_tonight(
         night_date=night,
         dark_window=_intervals(geo.dark),
         aperture_mm=aperture_mm,
+        equipment=s.EquipmentUsed(**equipment) if equipment else None,
         nelm=used_nelm,
         nelm_is_default=nelm is None,
         limiting_mag=m_lim,

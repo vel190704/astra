@@ -662,6 +662,36 @@ export interface components {
             /** Ra Deg */
             ra_deg: number;
         };
+        /**
+         * EquipmentUsed
+         * @description The telescope (and eyepiece) the targets were scored for. Only the aperture enters the
+         *     score (m_lim); magnification, exit pupil and field are shown for information.
+         */
+        EquipmentUsed: {
+            /** Aperture Mm */
+            aperture_mm: number;
+            /**
+             * Data Class
+             * @default derived
+             * @constant
+             */
+            data_class: "derived";
+            /** Exit Pupil Mm */
+            exit_pupil_mm: number | null;
+            /** Eyepiece Id */
+            eyepiece_id: string | null;
+            /** Label */
+            label: string;
+            /** Magnification */
+            magnification: number | null;
+            /**
+             * Telescope Id
+             * Format: uuid
+             */
+            telescope_id: string;
+            /** True Fov Deg */
+            true_fov_deg: number | null;
+        };
         /** EyepieceCreate */
         EyepieceCreate: {
             /** Afov Deg */
@@ -1683,6 +1713,8 @@ export interface components {
             };
             /** Dark Window */
             dark_window: components["schemas"]["Interval"][];
+            /** @description Set when telescope_id was given */
+            equipment: components["schemas"]["EquipmentUsed"] | null;
             /** Groups */
             groups: components["schemas"]["TargetGroupRead"][];
             /**
@@ -3809,6 +3841,10 @@ export interface operations {
                 /** @description Aperture; 7 = naked eye, 50 = binoculars */
                 aperture_mm?: number;
                 limit?: number;
+                /** @description Score for this telescope's aperture (overrides aperture_mm) */
+                telescope_id?: string | null;
+                /** @description Shown with its optics; does not change the score */
+                eyepiece_id?: string | null;
             };
             header?: never;
             path?: never;
