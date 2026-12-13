@@ -1,3 +1,5 @@
+import os from "node:os";
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 /** Smoke tests, one per page:  pnpm e2e   (or `make e2e` from the repo root)
@@ -12,6 +14,8 @@ import { defineConfig, devices } from "@playwright/test";
  * create and delete data freely. The first run builds a template (about 80 s); later runs
  * clone it in about a second. */
 const API = "http://127.0.0.1:8001";
+// Photos uploaded by e2e tests go here, never to data/blobs; e2e_db.py empties it each run.
+const E2E_BLOBS = path.join(os.tmpdir(), "astra-e2e-blobs");
 const E2E_DB =
   process.env.ASTRA_E2E_DATABASE_URL ?? "postgresql+psycopg://astra:astra@127.0.0.1:5433/astra_e2e";
 const WEB = "http://127.0.0.1:5174";
@@ -34,6 +38,7 @@ export default defineConfig({
       env: {
         ASTRA_E2E_DATABASE_URL: E2E_DB,
         ASTRA_DATABASE_URL: E2E_DB, // overrides .env: the e2e API never sees the dev database
+        ASTRA_BLOB_DIR: E2E_BLOBS, // and never writes to data/blobs
         ASTRA_OFFLINE: "1",
         ASTRA_LOG_JSON: "0",
       },

@@ -47,7 +47,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.settings = settings
-        app.state.blob_root = settings.resolved_data_dir / "blobs"
+        app.state.blob_root = settings.resolved_blob_dir
         app.state.constellation_map = load_constellation_map()
         try:
             with app.state.sessionmaker() as session:
