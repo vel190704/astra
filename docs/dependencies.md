@@ -1,0 +1,39 @@
+# Runtime dependencies added after v0.1
+
+Every dependency needs your approval first (CLAUDE.md). This file records why each one is here
+and its licence, as read from the installed wheel's metadata. The catalogue *data* licences
+live in [science/sources.md](science/sources.md).
+
+| Package | Version | Licence (wheel metadata) | Used for | Since |
+|---|---|---|---|---|
+| python-multipart | 0.0.34 | Apache-2.0 | FastAPI form/file uploads (journal media) | M4b |
+| Pillow | 13.0.0 | MIT-CMU (HPND) | Reading uploaded images, writing the JPEG display copy of HEIC | M4b |
+| pillow-heif | 1.9.0 | BSD-3-Clause source; **binary wheel GPLv2** (see below) | Decoding phone HEIC/HEIF photos | M4b |
+
+## Libraries bundled inside the wheels
+
+**pillow-heif** wheels bundle the following, according to the wheel's `LICENSES_bundled.txt`:
+
+| Library | Version | Licence |
+|---|---|---|
+| libheif | 1.23.7 | LGPL-3.0 |
+| libde265 (HEVC decoder) | 1.1.3 | LGPL-3.0 |
+| x265 (HEVC encoder) | 4.3 | GPL-2.0 |
+
+Because of x265, pillow-heif's own notice says the binary wheel as a whole is **GPLv2**. ASTRA
+only decodes HEIC; it never encodes it. Running it locally imposes no obligations. Obligations
+under the GPL arise only if someone *distributes* a built artefact that contains the wheel, for
+example if the M4c Docker image were pushed to a public registry. The repository itself contains
+no wheel. If that ever happens, publish the corresponding source links (listed in the notice
+file) or build the image without pillow-heif.
+
+**Pillow** wheels bundle libjpeg-turbo, libpng, libtiff, libwebp, libavif, openjpeg, freetype,
+harfbuzz, lcms2, zlib/zstd/brotli/xz and libxcb. All are under permissive licences. The full
+list is in the wheel's SBOM (`pillow-*.dist-info/sboms/auditwheel.cdx.json`).
+
+## Planned (approved, not yet added)
+
+| Package | Use | Milestone |
+|---|---|---|
+| jinja2 | HTML template for the PDF export | M4c |
+| weasyprint | PDF export; needs the Pango, HarfBuzz and fontconfig system libraries | M4c |
