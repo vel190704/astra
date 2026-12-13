@@ -4,8 +4,8 @@ import type { ObservationRead, SessionDetail } from "../../api/client";
 import { DataClassBadge } from "../../components/DataClassBadge";
 import { formatDateTime, formatTime } from "../dashboard/format";
 import { ConditionsForm } from "./ConditionsForm";
-import { BUTTON } from "./controls";
-import { nightLabel } from "./journal";
+import { BUTTON, TOUCH } from "./controls";
+import { nightLabel, zonedLocalToUtc } from "./journal";
 import { ObservationCard } from "./ObservationCard";
 import { ObservationForm } from "./ObservationForm";
 import { useDeleteSession, useEndSession, useStartSession } from "./useJournal";
@@ -16,6 +16,11 @@ export function SessionView({ session, timeZone }: { session: SessionDetail; tim
   const del = useDeleteSession();
   const navigate = useNavigate();
   const [form, setForm] = useState<"new" | ObservationRead | null>(null);
+  const [time, setTime] = useState("");
+  const record = (m: typeof start) => {
+    const at = time ? zonedLocalToUtc(time, timeZone) : null;
+    m.mutate({ id: session.id, at }, { onSuccess: () => setTime("") });
+  };
   const error = start.error ?? end.error ?? del.error;
   const planned = session.observations.filter((o) => o.status === "planned");
   const logged = session.observations.filter((o) => o.status === "logged");
@@ -29,17 +34,30 @@ export function SessionView({ session, timeZone }: { session: SessionDetail; tim
         <span className="rounded border border-current px-2 text-xs uppercase">
           {session.status}
         </span>
+        {session.status !== "ended" && (
+          <label className="flex items-center gap-2 text-sm">
+            <span className="text-ink-dim">
+              {session.status === "planned" ? "Start" : "End"} time ({timeZone}; empty = now)
+            </span>
+            <input
+              type="datetime-local"
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+              className={`${TOUCH} rounded border border-panel-edge bg-night px-2`}
+            />
+          </label>
+        )}
         {session.status === "planned" && (
           <button
             className={`${BUTTON} border-accent font-semibold`}
             disabled={start.isPending}
-            onClick={() => start.mutate(session.id)}
+            onClick={() => record(start)}
           >
             Start session
           </button>
         )}
         {session.status === "active" && (
-          <button className={BUTTON} onClick={() => end.mutate(session.id)}>
+          <button className={BUTTON} onClick={() => record(end)}>
             End session
           </button>
         )}
@@ -94,14 +112,14 @@ export function SessionView({ session, timeZone }: { session: SessionDetail; tim
   );
 }
 
-function Snapshot({
+export function Snapshot({
   s,
   timeZone,
 }: {
   s: NonNullable<SessionDetail["snapshot"]>;
   timeZone: string;
 }) {
-  const f = s.forecast.summary;
+  const f = s.forecast?.summary;
   const dark = s.twilight.dark_window[0];
   return (
     <section
@@ -111,6 +129,11 @@ function Snapshot({
       <h3 className="col-span-full text-sm font-semibold text-ink-dim uppercase">
         At start ({formatTime(s.taken_at_utc, timeZone)})
       </h3>
+      {s.after_the_night && s.computed_at_utc && (
+        <p className="col-span-full text-xs text-ink-dim">
+          Computed afterwards ({formatDateTime(s.computed_at_utc, timeZone)}) for the start time.
+        </p>
+      )}
       <p className="flex items-center gap-2">
         <DataClassBadge dataClass="derived" />
         Sun {s.sun.alt_deg.toFixed(1)}°
@@ -128,9 +151,9 @@ function Snapshot({
       </p>
       <p className="flex items-center gap-2">
         <DataClassBadge dataClass="derived" />
-        {f.available
+        {f?.available
           ? `Forecast cloud ${f.mean_cloud_dark_pct?.toFixed(0)}% in darkness (${f.model}${f.model_run_utc ? `, run ${formatDateTime(f.model_run_utc, "UTC")} UTC` : ""})`
-          : `No forecast: ${f.reason ?? "unavailable"}`}
+          : `No forecast: ${f?.reason ?? s.forecast_absent_reason ?? "unavailable"}`}
       </p>
     </section>
   );

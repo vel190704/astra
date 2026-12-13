@@ -5,7 +5,8 @@ Playwright runs this before it starts the e2e API (frontend/playwright.config.ts
 `make e2e` / `pnpm e2e` gets a fresh database the tests may fill and empty freely.
 
 The database is ASTRA_E2E_DATABASE_URL (default astra_e2e on the dev Postgres, port 5433).
-Its name must end in "_e2e", so this can never drop dev or unit-test data.
+Its name must end in "_e2e", so this can never drop dev or unit-test data. Uploaded photos go
+to ASTRA_BLOB_DIR (a "*e2e-blobs" directory, emptied here), never to data/blobs.
 
 Loading the catalogue takes over a minute, so it is loaded once into "<name>_template"
 (migrations + catalogue). The template is rebuilt when the Alembic head, the catalogue
@@ -18,6 +19,7 @@ import argparse
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -67,12 +69,26 @@ def migrate_and_seed(url: str, *, catalogue: bool) -> None:
         subprocess.run([py, "scripts/build_catalogue.py"], cwd=BACKEND, env=env, check=True)
 
 
+def fresh_blob_dir() -> None:
+    """Empty the e2e blob directory (ASTRA_BLOB_DIR), so photos uploaded by tests never reach
+    data/blobs and each run starts clean. Only a directory named like "*e2e-blobs" is touched."""
+    raw = os.environ.get("ASTRA_BLOB_DIR")
+    if not raw:
+        raise SystemExit("refusing: set ASTRA_BLOB_DIR to the e2e blob directory")
+    path = Path(raw)
+    if not path.name.endswith("e2e-blobs"):
+        raise SystemExit(f"refusing: e2e blob directory {path} must be named '*e2e-blobs'")
+    shutil.rmtree(path, ignore_errors=True)
+    path.mkdir(parents=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--rebuild", action="store_true", help="rebuild the template too")
     args = parser.parse_args()
 
     url = e2e_url()
+    fresh_blob_dir()
     name = make_url(url).database
     template = f"{name}_template"
     t0 = time.monotonic()

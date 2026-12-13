@@ -14,6 +14,7 @@ Transparency = Annotated[int, Field(ge=1, le=5, description="1 (poor) to 5 (exce
 Nelm = Annotated[float, Field(ge=0, le=8, description="Naked-eye limiting magnitude")]
 Sqm = Annotated[float, Field(ge=10, le=23, description="Sky Quality Meter, mag/arcsec^2")]
 SessionStatus = Literal["planned", "active", "ended"]
+Method = Literal["visual_estimate", "sqm_meter", "instrument"]
 ObservationStatus = Literal["planned", "logged"]
 ObservationKind = Literal["visual", "imaging"]
 
@@ -25,6 +26,13 @@ class _Strict(BaseModel):
 # ----------------------------------------------------------------- sessions
 
 
+class SessionTime(_Strict):
+    """Start or end of a session; omit ``at_utc`` for now. A time must lie in the session's
+    night and not in the future (a night already over can be recorded afterwards)."""
+
+    at_utc: datetime | None = None
+
+
 class SessionCreate(_Strict):
     location_id: uuid.UUID | None = Field(None, description="Default location if omitted")
     night_date: date | None = Field(
@@ -33,21 +41,33 @@ class SessionCreate(_Strict):
 
 
 class SessionUpdate(_Strict):
-    """Observer-measured conditions; send null to clear one."""
+    """Observed conditions; send null to clear one. A value without a method gets the usual
+    one (visual estimate; SQM meter for SQM); a method alone changes how a value was taken."""
 
     seeing_antoniadi: Seeing | None = None
+    seeing_antoniadi_method: Method | None = None
     transparency: Transparency | None = None
+    transparency_method: Method | None = None
     nelm: Nelm | None = None
+    nelm_method: Method | None = None
     sqm_mag_arcsec2: Sqm | None = None
+    sqm_mag_arcsec2_method: Method | None = None
     notes: str | None = None
 
 
-class Conditions(BaseModel):
+class Measured(BaseModel):
+    """An observed value (by an instrument or by the observer) and how it was obtained."""
+
     data_class: Literal["measured"] = "measured"
-    seeing_antoniadi: int | None
-    transparency: int | None
-    nelm: float | None
-    sqm_mag_arcsec2: float | None
+    value: float
+    method: Method
+
+
+class Conditions(BaseModel):
+    seeing_antoniadi: Measured | None
+    transparency: Measured | None
+    nelm: Measured | None
+    sqm_mag_arcsec2: Measured | None
 
 
 class SunSnapshot(BaseModel):
@@ -81,9 +101,15 @@ class ForecastSnapshot(BaseModel):
 
 
 class SessionSnapshot(BaseModel):
-    """Sky and forecast when the session started, so a poor night can be explained later."""
+    """Sky and forecast when the session started, so a poor night can be explained later.
+
+    ``taken_at_utc`` is the instant described (the session start). A session started live
+    has the forecast as it stood; one recorded after the night has the Sun, Moon and twilight
+    computed for its start (derived, deterministic) and no forecast, with the reason."""
 
     taken_at_utc: datetime
+    computed_at_utc: datetime | None = None  # when ASTRA computed it (None: same as start)
+    after_the_night: bool = False
     location: dict[str, float]  # lat_deg, lon_deg, elevation_m (WGS84)
     ephemeris: str
     frame: str
@@ -91,7 +117,8 @@ class SessionSnapshot(BaseModel):
     sun: SunSnapshot
     moon: MoonSnapshot
     twilight: TwilightSnapshot
-    forecast: ForecastSnapshot
+    forecast: ForecastSnapshot | None
+    forecast_absent_reason: str | None = None
 
 
 class SessionRead(BaseModel):
@@ -189,6 +216,7 @@ class ObservationRead(BaseModel):
     id: uuid.UUID
     session_id: uuid.UUID
     night_date: date
+    location_name: str
     target: TargetRead
     status: ObservationStatus
     kind: ObservationKind
@@ -203,6 +231,21 @@ class ObservationRead(BaseModel):
     conclusions: str
     media: list[MediaRead]
     created_at: datetime
+
+
+class HistoryFilter(BaseModel):
+    """Filters shared by the history list and the exports."""
+
+    status: Literal["planned", "logged", "all"] = "logged"
+    object_type: str | None = Field(
+        None, description="Catalogue type (galaxy, open_cluster, ...) or planet, moon, sun"
+    )
+    night_from: date | None = None
+    night_to: date | None = None
+    location_id: uuid.UUID | None = None
+    telescope_id: uuid.UUID | None = None
+    eyepiece_id: uuid.UUID | None = None
+    camera_id: uuid.UUID | None = None
 
 
 class SessionDetail(SessionRead):

@@ -7,7 +7,7 @@ FRONTEND := frontend
 UV := cd $(BACKEND) && uv run
 PNPM := cd $(FRONTEND) && pnpm
 
-.PHONY: help install dev db migrate lint types test test-network e2e fetch-data catalogue golden openapi check-contract
+.PHONY: help install dev db migrate lint types test test-network e2e fetch-data catalogue golden openapi check-contract backup backup-verify restore
 
 help:
 	@echo "install       uv sync + pnpm install + pre-commit hooks"
@@ -19,6 +19,9 @@ help:
 	@echo "fetch-data    download and verify DE440s into data/ephemeris"
 	@echo "catalogue     download (pinned, verified) and load stars + deep-sky objects into Postgres"
 	@echo "golden        regenerate golden files from Horizons (review the diff!)"
+	@echo "backup        pg_dump (container, 17) + blobs + manifest into data/backups/<UTC time>/"
+	@echo "backup-verify check a backup: hashes, scratch restore, row counts (DIR=..., default latest)"
+	@echo "restore       restore DIR=... into a NEW database INTO=...; blobs copied, never overwritten"
 
 install:
 	cd $(BACKEND) && uv sync
@@ -81,3 +84,14 @@ catalogue: migrate
 golden:
 	$(UV) python scripts/make_golden.py
 	@echo "Now review: git diff backend/tests/science/golden/"
+
+# Backups (README, "Backups"). Postgres tools run inside the db container (pg_dump 17).
+backup: db
+	$(UV) python scripts/backup.py backup
+
+backup-verify: db
+	$(UV) python scripts/backup.py verify $(or $(DIR),latest)
+
+restore: db
+	@test -n "$(DIR)" -a -n "$(INTO)" || { echo "usage: make restore DIR=<backup dir> INTO=<new database>"; exit 2; }
+	$(UV) python scripts/backup.py restore $(DIR) --into $(INTO)

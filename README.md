@@ -8,7 +8,10 @@ Design: [docs/PLAN.md](docs/PLAN.md) · decisions: [docs/adr/](docs/adr/) · rul
 
 ## Quick start
 
-Prerequisites: Docker (with Compose), [uv](https://docs.astral.sh/uv/), Node 22 and pnpm 10, GNU make.
+Prerequisites: Docker (with Compose), [uv](https://docs.astral.sh/uv/), Node 22 and pnpm 10, GNU make,
+`rsync` (backups), and the system libraries the PDF export (WeasyPrint) needs: Pango, HarfBuzz
+and fontconfig. Most desktop Linux systems already have them. Otherwise, on Debian/Ubuntu run
+`sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 libfontconfig1`.
 
 ```bash
 git clone https://github.com/vel190704/astra.git && cd astra
@@ -66,15 +69,24 @@ scale, sensor field) and warns above 2×D or outside a 0.5–7 mm exit pupil.
 **Journal** (`/journal`): one session per location and night (the evening's date, rolling
 over at sunrise). Press **Start session** on the night itself to snapshot the Sun and Moon
 (altitude, geocentric and topocentric illumination), twilight and darkness, and the cloud
-forecast as it stood. Record seeing (Antoniadi I–V), transparency (1–5), NELM and SQM, then
+forecast as it stood. Record seeing (Antoniadi I–V), transparency (1–5), NELM and SQM (each with how it was
+obtained: visual estimate, SQM meter or instrument), then
 log observations of a catalogue object or a planet, the Moon or the Sun. Each one records its
-equipment (optics are computed and frozen), your notes, and separate conclusions. Past nights
-can be logged without starting them, and times may not lie in the future. **Add to plan** on
+equipment (optics are computed and frozen), your notes, and separate conclusions. A past night
+can be started with the time it began. Its Sun, Moon and twilight are then computed for that
+time, and the forecast is left out (forecasts are not archived). Times may not lie in the future. **Add to plan** on
 tonight's targets creates planned entries. Photos (JPEG, PNG, HEIC) are stored once, read-only,
-under `data/blobs/<ab>/<sha256>`, and marked display-only. HEIC gets a JPEG copy for the
+under `data/blobs/<ab>/<sha256>` (`ASTRA_BLOB_DIR`; e2e uses a throwaway one), and marked display-only. HEIC gets a JPEG copy for the
 browser. Once 3 sessions at a location have a NELM, Settings suggests their median. Nothing
 changes until you press Apply. The form is built for night mode: 48 px targets, and selection
 shown by ✓ and a heavy border rather than colour.
+
+**Journal history** (`/journal/history`) lists observations from every night, filtered by
+status, object type, night range, location, telescope, eyepiece or camera. The filters live in
+the URL. Tick two rows and press **Compare** to see their notes, conclusions, conditions (with
+method), snapshot and photos side by side. **Export CSV / PDF** downloads the same filtered set.
+The CSV starts with `#` lines naming each column's data class, so read it with
+`pd.read_csv(path, comment="#")`. The PDF marks every value M/C/D.
 
 **Cloud forecast** comes from Open-Meteo, at most once an hour per location. It is off while
 `ASTRA_OFFLINE=1` (the default in `.env.example`): set `ASTRA_OFFLINE=0` in `.env` to enable it.
@@ -121,12 +133,33 @@ CI uses the same port. To change it, change all of them.
 | `make catalogue` | Download (pinned, verified) and load Hipparcos, IAU star names, OpenNGC and d3-celestial into Postgres; safe to re-run |
 | `make golden` | Re-fetches golden values from Horizons — **review the diff** before committing |
 | `make migrate` | Apply Alembic migrations to the dev database |
+| `make backup` | Dump the database (pg_dump 17 in the container) and copy the blobs into `data/backups/<UTC>` with a manifest |
+| `make backup-verify [DIR=…]` | Re-hash a backup and restore it into a scratch database to compare row counts (default: latest) |
+| `make restore DIR=… INTO=…` | Restore a backup into a **new** database `INTO` and add its blobs |
+
+### Backups
+
+`make backup` writes `data/backups/<UTC timestamp>/` with `db.dump` (pg_dump custom format),
+`blobs/` (rsync copy) and `manifest.json`. The manifest records the dump's SHA-256, row counts
+per table, the Alembic revision, the pg_dump version and every blob's hash and size. The
+directory is written as `<timestamp>.partial` and renamed only when complete, so a failed
+backup never looks like a good one.
+
+`make backup-verify` re-hashes the dump and every blob, restores the dump into
+`<db>_restore_check`, compares row counts with the manifest and drops the scratch database.
+
+`make restore DIR=data/backups/<ts> INTO=astra_restored` never overwrites. It refuses an
+existing database (and the source, `postgres` and templates), and copies blobs with
+`rsync --ignore-existing`. Blobs are content-addressed, so an existing blob is already the
+same file. To use the restored database, point `ASTRA_DATABASE_URL` at it. Settings:
+`ASTRA_DATABASE_URL` (which database to back up), `ASTRA_BACKUP_DIR`, `ASTRA_BLOB_DIR`.
+CI runs a backup, verify, damaged-copy, restore and re-verify cycle on every push.
 
 ## Layout
 
 ```
 backend/   uv project: src/astra_science (pure astronomy), src/astra_api (FastAPI), migrations/, scripts/, tests/
 frontend/  Vite + React + TypeScript; src/api/ is generated from the OpenAPI spec
-data/      git-ignored: ephemeris/, later blobs/, catalogue/, cache/
+data/      git-ignored: ephemeris/, blobs/, backups/, catalogue/, cache/
 docs/      plan, ADRs, science sources, upstream/ (reports for upstream libraries)
 ```

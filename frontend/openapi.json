@@ -494,55 +494,45 @@
       },
       "Conditions": {
         "properties": {
-          "data_class": {
-            "const": "measured",
-            "default": "measured",
-            "title": "Data Class",
-            "type": "string"
-          },
           "nelm": {
             "anyOf": [
               {
-                "type": "number"
+                "$ref": "#/components/schemas/Measured"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Nelm"
+            ]
           },
           "seeing_antoniadi": {
             "anyOf": [
               {
-                "type": "integer"
+                "$ref": "#/components/schemas/Measured"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Seeing Antoniadi"
+            ]
           },
           "sqm_mag_arcsec2": {
             "anyOf": [
               {
-                "type": "number"
+                "$ref": "#/components/schemas/Measured"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Sqm Mag Arcsec2"
+            ]
           },
           "transparency": {
             "anyOf": [
               {
-                "type": "integer"
+                "$ref": "#/components/schemas/Measured"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Transparency"
+            ]
           }
         },
         "required": [
@@ -1793,6 +1783,36 @@
         "title": "MapStars",
         "type": "object"
       },
+      "Measured": {
+        "description": "An observed value (by an instrument or by the observer) and how it was obtained.",
+        "properties": {
+          "data_class": {
+            "const": "measured",
+            "default": "measured",
+            "title": "Data Class",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "visual_estimate",
+              "sqm_meter",
+              "instrument"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "method"
+        ],
+        "title": "Measured",
+        "type": "object"
+      },
       "MediaRead": {
         "properties": {
           "blob": {
@@ -2775,6 +2795,10 @@
             "title": "Kind",
             "type": "string"
           },
+          "location_name": {
+            "title": "Location Name",
+            "type": "string"
+          },
           "media": {
             "items": {
               "$ref": "#/components/schemas/MediaRead"
@@ -2842,6 +2866,7 @@
           "id",
           "session_id",
           "night_date",
+          "location_name",
           "target",
           "status",
           "kind",
@@ -3687,14 +3712,49 @@
         "type": "object"
       },
       "SessionSnapshot": {
-        "description": "Sky and forecast when the session started, so a poor night can be explained later.",
+        "description": "Sky and forecast when the session started, so a poor night can be explained later.\n\n``taken_at_utc`` is the instant described (the session start). A session started live\nhas the forecast as it stood; one recorded after the night has the Sun, Moon and twilight\ncomputed for its start (derived, deterministic) and no forecast, with the reason.",
         "properties": {
+          "after_the_night": {
+            "default": false,
+            "title": "After The Night",
+            "type": "boolean"
+          },
+          "computed_at_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Computed At Utc"
+          },
           "ephemeris": {
             "title": "Ephemeris",
             "type": "string"
           },
           "forecast": {
-            "$ref": "#/components/schemas/ForecastSnapshot"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "forecast_absent_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast Absent Reason"
           },
           "frame": {
             "title": "Frame",
@@ -3743,9 +3803,29 @@
         "title": "SessionSnapshot",
         "type": "object"
       },
+      "SessionTime": {
+        "additionalProperties": false,
+        "description": "Start or end of a session; omit ``at_utc`` for now. A time must lie in the session's\nnight and not in the future (a night already over can be recorded afterwards).",
+        "properties": {
+          "at_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At Utc"
+          }
+        },
+        "title": "SessionTime",
+        "type": "object"
+      },
       "SessionUpdate": {
         "additionalProperties": false,
-        "description": "Observer-measured conditions; send null to clear one.",
+        "description": "Observed conditions; send null to clear one. A value without a method gets the usual\none (visual estimate; SQM meter for SQM); a method alone changes how a value was taken.",
         "properties": {
           "nelm": {
             "anyOf": [
@@ -3760,6 +3840,22 @@
               }
             ],
             "title": "Nelm"
+          },
+          "nelm_method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "visual_estimate",
+                  "sqm_meter",
+                  "instrument"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nelm Method"
           },
           "notes": {
             "anyOf": [
@@ -3786,6 +3882,22 @@
             ],
             "title": "Seeing Antoniadi"
           },
+          "seeing_antoniadi_method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "visual_estimate",
+                  "sqm_meter",
+                  "instrument"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seeing Antoniadi Method"
+          },
           "sqm_mag_arcsec2": {
             "anyOf": [
               {
@@ -3800,6 +3912,22 @@
             ],
             "title": "Sqm Mag Arcsec2"
           },
+          "sqm_mag_arcsec2_method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "visual_estimate",
+                  "sqm_meter",
+                  "instrument"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sqm Mag Arcsec2 Method"
+          },
           "transparency": {
             "anyOf": [
               {
@@ -3813,6 +3941,22 @@
               }
             ],
             "title": "Transparency"
+          },
+          "transparency_method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "visual_estimate",
+                  "sqm_meter",
+                  "instrument"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transparency Method"
           }
         },
         "title": "SessionUpdate",
@@ -7420,6 +7564,207 @@
       }
     },
     "/api/v1/observations": {
+      "get": {
+        "description": "Observation history, newest night first (logged only unless status is given).",
+        "operationId": "listObservations",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "logged",
+              "enum": [
+                "planned",
+                "logged",
+                "all"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Catalogue type (galaxy, open_cluster, ...) or planet, moon, sun",
+            "in": "query",
+            "name": "object_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Catalogue type (galaxy, open_cluster, ...) or planet, moon, sun",
+              "title": "Object Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "night_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Night From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "night_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Night To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "telescope_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Telescope Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "eyepiece_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Eyepiece Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "camera_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Camera Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ObservationRead"
+                  },
+                  "title": "Response Listobservations",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "List Observations",
+        "tags": [
+          "journal"
+        ]
+      },
       "post": {
         "operationId": "createObservation",
         "requestBody": {
@@ -7485,6 +7830,283 @@
           }
         },
         "summary": "Create Observation",
+        "tags": [
+          "journal"
+        ]
+      }
+    },
+    "/api/v1/observations/export": {
+      "get": {
+        "description": "The filtered history as CSV or PDF; every value column states its data class.",
+        "operationId": "exportObservations",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "logged",
+              "enum": [
+                "planned",
+                "logged",
+                "all"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Catalogue type (galaxy, open_cluster, ...) or planet, moon, sun",
+            "in": "query",
+            "name": "object_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Catalogue type (galaxy, open_cluster, ...) or planet, moon, sun",
+              "title": "Object Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "night_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Night From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "night_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Night To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "telescope_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Telescope Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "eyepiece_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Eyepiece Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "camera_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Camera Id"
+            }
+          },
+          {
+            "description": "csv (pandas) or pdf",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "description": "csv (pandas) or pdf",
+              "enum": [
+                "csv",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Export Observations",
+        "tags": [
+          "journal"
+        ]
+      }
+    },
+    "/api/v1/observations/object-types": {
+      "get": {
+        "operationId": "listObservedTypes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Response Listobservedtypes",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Observed Types",
         "tags": [
           "journal"
         ]
@@ -8430,6 +9052,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SessionTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -8490,7 +9129,7 @@
     },
     "/api/v1/sessions/{session_id}/start": {
       "post": {
-        "description": "Start tonight's session: records the start time and snapshots the Sun, Moon, twilight\nand the cloud forecast (each part with its data_class).",
+        "description": "Start a session, now or at a given time in its night: records the start and snapshots\nthe Sun, Moon and twilight at that instant, plus the cloud forecast unless the night is\nalready over (each part with its data_class).",
         "operationId": "startSession",
         "parameters": [
           {
@@ -8504,6 +9143,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SessionTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {

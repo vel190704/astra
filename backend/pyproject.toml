@@ -21,6 +21,8 @@ dependencies = [
     "python-multipart>=0.0.34",
     "pillow>=13.0.0",
     "pillow-heif>=1.9.0",
+    "jinja2>=3.1.6",
+    "weasyprint>=70.0",
 ]
 
 [dependency-groups]
@@ -75,7 +77,7 @@ module = "astra_science.*"
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["skyfield.*", "jplephem.*", "astroquery.*", "astropy_iers_data.*"]
+module = ["skyfield.*", "jplephem.*", "astroquery.*", "astropy_iers_data.*", "pandas.*", "weasyprint.*"]
 ignore_missing_imports = true
 
 # ---------------------------------------------------------------- pytest

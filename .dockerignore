@@ -1,0 +1,8 @@
+# Only backend/ goes into the API image.
+*
+!backend/
+backend/.venv/
+backend/**/__pycache__/
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/.pytest_cache/

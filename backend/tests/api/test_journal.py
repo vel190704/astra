@@ -100,6 +100,8 @@ def test_session_lifecycle_and_snapshot(journal: TestClient, cloudy: None) -> No
     assert forecast["mean_cloud_dark_pct"] == pytest.approx(25.0)
     assert snap["forecast"]["hours"]
     assert snap["ephemeris"] == "DE440s"
+    assert snap["after_the_night"] is False
+    assert snap["forecast_absent_reason"] is None
 
     assert journal.post(f"{API}/sessions/{s['id']}/start").status_code == 409
     ended = _ok(journal.post(f"{API}/sessions/{s['id']}/end"))
@@ -114,24 +116,93 @@ def test_offline_snapshot_says_no_forecast(journal: TestClient) -> None:
     assert "offline" in snap["forecast"]["summary"]["reason"]
 
 
-def test_only_tonights_session_can_start(journal: TestClient) -> None:
+def test_past_night_snapshot_is_computed_without_a_forecast(
+    journal: TestClient,
+    cloudy: None,  # noqa: F811 (a forecast would be available: it must not be used)
+) -> None:
     past = _ok(journal.post(f"{API}/sessions", json={"night_date": "2026-11-20"}), 201)
-    resp = journal.post(f"{API}/sessions/{past['id']}/start")
-    assert resp.status_code == 409
-    assert "not now" in resp.json()["detail"]
+    url = f"{API}/sessions/{past['id']}"
+    # "Start now" on a past night's session is refused with what to do instead.
+    refused = journal.post(f"{url}/start")
+    assert refused.status_code == 409
+    assert "give the time the session started" in refused.json()["detail"]
+    assert journal.post(f"{url}/start", json={"at_utc": "2026-11-22T16:00:00Z"}).status_code == 422
+
+    at = datetime(2026, 11, 20, 15, 30, tzinfo=UTC)  # 21:00 in Chennai
+    started = _ok(journal.post(f"{url}/start", json={"at_utc": "2026-11-20T15:30:00Z"}))
+    snap = started["snapshot"]
+    assert started["start_utc"] == "2026-11-20T15:30:00Z"
+    assert snap["taken_at_utc"] == "2026-11-20T15:30:00Z"
+    assert snap["computed_at_utc"] == "2026-12-06T16:00:00Z"
+    assert snap["after_the_night"] is True
+    assert snap["forecast"] is None
+    assert snap["forecast_absent_reason"] == "logged after the night; no forecast archived"
+    eph = require_ephemeris()
+    assert snap["sun"]["alt_deg"] == pytest.approx(altaz(eph, "sun", at, CHENNAI).alt_deg)
+    assert snap["moon"]["illumination_geocentric_pct"] == pytest.approx(
+        moon_illumination_pct(eph, at)
+    )
+    assert snap["moon"]["illumination_topocentric_pct"] == pytest.approx(
+        moon_illumination_pct(eph, at, CHENNAI)
+    )
+    assert snap["twilight"]["dark_window"]
+
+    early = journal.post(f"{url}/end", json={"at_utc": "2026-11-20T15:00:00Z"})
+    assert early.status_code == 422  # before the start
+    ended = _ok(journal.post(f"{url}/end", json={"at_utc": "2026-11-20T19:00:00Z"}))
+    assert ended["end_utc"] == "2026-11-20T19:00:00Z"
 
 
-def test_conditions_are_measured_and_validated(journal: TestClient) -> None:
+def test_past_snapshot_is_deterministic(journal: TestClient) -> None:
+    from astra_api.modules.journal.service import take_snapshot
+    from astra_api.modules.locations.models import Location
+
+    loc = Location(lat_deg=13.0827, lon_deg=80.2707, elevation_m=6.0)
+    at = datetime(2026, 11, 20, 15, 30, tzinfo=UTC)
+    eph = require_ephemeris()
+    meteo = journal.app.state.weather  # type: ignore[attr-defined]
+    one = take_snapshot(eph, meteo, loc, at.date(), at, NOW).model_dump(exclude={"software"})
+    two = take_snapshot(eph, meteo, loc, at.date(), at, NOW).model_dump(exclude={"software"})
+    assert one == two
+
+
+def test_future_start_is_refused(journal: TestClient) -> None:
+    s = _ok(journal.post(f"{API}/sessions", json={}), 201)
+    resp = journal.post(f"{API}/sessions/{s['id']}/start", json={"at_utc": "2026-12-06T18:00:00Z"})
+    assert resp.status_code == 422
+    assert "in the future" in resp.json()["detail"]
+
+
+def test_conditions_are_observed_values_with_a_method(journal: TestClient) -> None:
     s = _ok(journal.post(f"{API}/sessions", json={}), 201)
     url = f"{API}/sessions/{s['id']}"
     body = {"seeing_antoniadi": 2, "transparency": 4, "nelm": 4.6, "sqm_mag_arcsec2": 18.9}
     got = _ok(journal.patch(url, json=body))["conditions"]
-    assert got == {"data_class": "measured", **body}
-    assert (
-        _ok(journal.patch(url, json={"sqm_mag_arcsec2": None}))["conditions"]["sqm_mag_arcsec2"]
-        is None
-    )
-    for bad in [{"seeing_antoniadi": 6}, {"transparency": 0}, {"nelm": 9}, {"notes": None}]:
+
+    def m(value: float, method: str) -> dict[str, Any]:
+        return {"data_class": "measured", "value": value, "method": method}
+
+    assert got == {
+        "seeing_antoniadi": m(2, "visual_estimate"),
+        "transparency": m(4, "visual_estimate"),
+        "nelm": m(4.6, "visual_estimate"),
+        "sqm_mag_arcsec2": m(18.9, "sqm_meter"),
+    }
+    # NELM derived from a meter reading, say: the method alone can change...
+    got = _ok(journal.patch(url, json={"nelm_method": "instrument"}))["conditions"]
+    assert got["nelm"] == m(4.6, "instrument")
+    # ...and survives a new value given without a method.
+    assert _ok(journal.patch(url, json={"nelm": 4.8}))["conditions"]["nelm"] == m(4.8, "instrument")
+    cleared = _ok(journal.patch(url, json={"sqm_mag_arcsec2": None}))["conditions"]
+    assert cleared["sqm_mag_arcsec2"] is None
+    assert journal.patch(url, json={"sqm_mag_arcsec2_method": "sqm_meter"}).status_code == 422
+    for bad in [
+        {"seeing_antoniadi": 6},
+        {"transparency": 0},
+        {"nelm": 9},
+        {"notes": None},
+        {"nelm_method": "guess"},
+    ]:
         assert journal.patch(url, json=bad).status_code == 422, bad
 
 

@@ -335,10 +335,51 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Observations
+         * @description Observation history, newest night first (logged only unless status is given).
+         */
+        get: operations["listObservations"];
         put?: never;
         /** Create Observation */
         post: operations["createObservation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observations/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Observations
+         * @description The filtered history as CSV or PDF; every value column states its data class.
+         */
+        get: operations["exportObservations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observations/object-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Observed Types */
+        get: operations["listObservedTypes"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -506,8 +547,9 @@ export interface paths {
         put?: never;
         /**
          * Start Session
-         * @description Start tonight's session: records the start time and snapshots the Sun, Moon, twilight
-         *     and the cloud forecast (each part with its data_class).
+         * @description Start a session, now or at a given time in its night: records the start and snapshots
+         *     the Sun, Moon and twilight at that instant, plus the cloud forecast unless the night is
+         *     already over (each part with its data_class).
          */
         post: operations["startSession"];
         delete?: never;
@@ -822,20 +864,10 @@ export interface components {
         };
         /** Conditions */
         Conditions: {
-            /**
-             * Data Class
-             * @default measured
-             * @constant
-             */
-            data_class: "measured";
-            /** Nelm */
-            nelm: number | null;
-            /** Seeing Antoniadi */
-            seeing_antoniadi: number | null;
-            /** Sqm Mag Arcsec2 */
-            sqm_mag_arcsec2: number | null;
-            /** Transparency */
-            transparency: number | null;
+            nelm: components["schemas"]["Measured"] | null;
+            seeing_antoniadi: components["schemas"]["Measured"] | null;
+            sqm_mag_arcsec2: components["schemas"]["Measured"] | null;
+            transparency: components["schemas"]["Measured"] | null;
         };
         /** ConstantRead */
         ConstantRead: {
@@ -1290,6 +1322,25 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /**
+         * Measured
+         * @description An observed value (by an instrument or by the observer) and how it was obtained.
+         */
+        Measured: {
+            /**
+             * Data Class
+             * @default measured
+             * @constant
+             */
+            data_class: "measured";
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "visual_estimate" | "sqm_meter" | "instrument";
+            /** Value */
+            value: number;
+        };
         /** MediaRead */
         MediaRead: {
             blob: components["schemas"]["BlobRead"];
@@ -1684,6 +1735,8 @@ export interface components {
              * @enum {string}
              */
             kind: "visual" | "imaging";
+            /** Location Name */
+            location_name: string;
             /** Media */
             media: components["schemas"]["MediaRead"][];
             /**
@@ -2010,11 +2063,24 @@ export interface components {
         /**
          * SessionSnapshot
          * @description Sky and forecast when the session started, so a poor night can be explained later.
+         *
+         *     ``taken_at_utc`` is the instant described (the session start). A session started live
+         *     has the forecast as it stood; one recorded after the night has the Sun, Moon and twilight
+         *     computed for its start (derived, deterministic) and no forecast, with the reason.
          */
         SessionSnapshot: {
+            /**
+             * After The Night
+             * @default false
+             */
+            after_the_night: boolean;
+            /** Computed At Utc */
+            computed_at_utc?: string | null;
             /** Ephemeris */
             ephemeris: string;
-            forecast: components["schemas"]["ForecastSnapshot"];
+            forecast: components["schemas"]["ForecastSnapshot"] | null;
+            /** Forecast Absent Reason */
+            forecast_absent_reason?: string | null;
             /** Frame */
             frame: string;
             /** Location */
@@ -2035,20 +2101,38 @@ export interface components {
             twilight: components["schemas"]["TwilightSnapshot"];
         };
         /**
+         * SessionTime
+         * @description Start or end of a session; omit ``at_utc`` for now. A time must lie in the session's
+         *     night and not in the future (a night already over can be recorded afterwards).
+         */
+        SessionTime: {
+            /** At Utc */
+            at_utc?: string | null;
+        };
+        /**
          * SessionUpdate
-         * @description Observer-measured conditions; send null to clear one.
+         * @description Observed conditions; send null to clear one. A value without a method gets the usual
+         *     one (visual estimate; SQM meter for SQM); a method alone changes how a value was taken.
          */
         SessionUpdate: {
             /** Nelm */
             nelm?: number | null;
+            /** Nelm Method */
+            nelm_method?: ("visual_estimate" | "sqm_meter" | "instrument") | null;
             /** Notes */
             notes?: string | null;
             /** Seeing Antoniadi */
             seeing_antoniadi?: number | null;
+            /** Seeing Antoniadi Method */
+            seeing_antoniadi_method?: ("visual_estimate" | "sqm_meter" | "instrument") | null;
             /** Sqm Mag Arcsec2 */
             sqm_mag_arcsec2?: number | null;
+            /** Sqm Mag Arcsec2 Method */
+            sqm_mag_arcsec2_method?: ("visual_estimate" | "sqm_meter" | "instrument") | null;
             /** Transparency */
             transparency?: number | null;
+            /** Transparency Method */
+            transparency_method?: ("visual_estimate" | "sqm_meter" | "instrument") | null;
         };
         /** SetupsRead */
         SetupsRead: {
@@ -4341,6 +4425,72 @@ export interface operations {
             };
         };
     };
+    listObservations: {
+        parameters: {
+            query?: {
+                status?: "planned" | "logged" | "all";
+                /** @description Catalogue type (galaxy, open_cluster, ...) or planet, moon, sun */
+                object_type?: string | null;
+                night_from?: string | null;
+                night_to?: string | null;
+                location_id?: string | null;
+                telescope_id?: string | null;
+                eyepiece_id?: string | null;
+                camera_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservationRead"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     createObservation: {
         parameters: {
             query?: never;
@@ -4361,6 +4511,131 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ObservationRead"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    exportObservations: {
+        parameters: {
+            query?: {
+                status?: "planned" | "logged" | "all";
+                /** @description Catalogue type (galaxy, open_cluster, ...) or planet, moon, sun */
+                object_type?: string | null;
+                night_from?: string | null;
+                night_to?: string | null;
+                location_id?: string | null;
+                telescope_id?: string | null;
+                eyepiece_id?: string | null;
+                camera_id?: string | null;
+                /** @description csv (pandas) or pdf */
+                format?: "csv" | "pdf";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listObservedTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
                 };
             };
             /** @description Not Found */
@@ -5144,7 +5419,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SessionTime"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -5202,7 +5481,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SessionTime"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

@@ -3,17 +3,10 @@ import type { ObservationRead } from "../../api/client";
 import { DataClassBadge } from "../../components/DataClassBadge";
 import { formatDateTime } from "../dashboard/format";
 import { BUTTON } from "./controls";
+import { gallery } from "./journal";
 import { useDeleteObservation, useRemoveMedia, useUploadMedia } from "./useJournal";
 
 const ACCEPT = "image/jpeg,image/png,image/heic,image/heif,.heic,.heif";
-
-/** Photos to show: display copies, plus raw uploads a browser can show (not HEIC). */
-function gallery(o: ObservationRead) {
-  const copies = new Set(o.media.map((m) => m.blob.derived_from_sha256).filter(Boolean));
-  return o.media.filter((m) =>
-    m.role === "display" ? true : !copies.has(m.blob.sha256) && m.blob.mime !== "image/heic",
-  );
-}
 
 export function ObservationCard({
   o,

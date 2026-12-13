@@ -36,3 +36,25 @@ def test_downgrade_then_upgrade(db_engine: Engine) -> None:
     with db_engine.begin() as conn:
         command.upgrade(alembic_config(conn), "head")
     assert len(_chennai(db_engine)) == 1
+
+
+def test_0006_backfills_measurement_methods(db_engine: Engine) -> None:
+    """Values recorded before 0006 get the only method they can have had."""
+    with db_engine.begin() as conn:
+        command.downgrade(alembic_config(conn), "0005")
+        conn.execute(
+            text(
+                "INSERT INTO observing_session (id, location_id, night_date, seeing_antoniadi, "
+                "nelm, sqm_mag_arcsec2) SELECT gen_random_uuid(), id, '2026-11-01', 3, 4.5, 18.7 "
+                "FROM location WHERE name = 'Chennai'"
+            )
+        )
+        command.upgrade(alembic_config(conn), "head")
+        row = conn.execute(
+            text(
+                "SELECT seeing_antoniadi_method, transparency_method, nelm_method, "
+                "sqm_mag_arcsec2_method FROM observing_session WHERE night_date = '2026-11-01'"
+            )
+        ).one()
+        conn.execute(text("DELETE FROM observing_session WHERE night_date = '2026-11-01'"))
+    assert tuple(row) == ("visual_estimate", None, "visual_estimate", "sqm_meter")

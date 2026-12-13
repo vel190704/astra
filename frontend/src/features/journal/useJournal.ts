@@ -7,6 +7,7 @@ import {
   type PlanRequest,
   type SessionUpdate,
 } from "../../api/client";
+import type { HistoryFilter } from "./history";
 
 const KEY = ["journal"] as const;
 
@@ -25,6 +26,36 @@ export function useSession(id: string | undefined) {
       unwrap(
         await api.GET("/api/v1/sessions/{session_id}", {
           params: { path: { session_id: id ?? "" } },
+        }),
+      ),
+  });
+}
+
+/** Observations across all nights, filtered (the history view and the exports). */
+export function useHistory(filter: HistoryFilter) {
+  return useQuery({
+    queryKey: [...KEY, "history", filter],
+    queryFn: async () =>
+      unwrap(await api.GET("/api/v1/observations", { params: { query: filter } })),
+  });
+}
+
+/** Object types that occur in the journal (for the history filter). */
+export function useObservedTypes() {
+  return useQuery({
+    queryKey: [...KEY, "observed-types"],
+    queryFn: async () => unwrap(await api.GET("/api/v1/observations/object-types")),
+  });
+}
+
+export function useObservation(id: string | undefined) {
+  return useQuery({
+    queryKey: [...KEY, "observation", id],
+    enabled: id !== undefined,
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/api/v1/observations/{observation_id}", {
+          params: { path: { observation_id: id ?? "" } },
         }),
       ),
   });
@@ -62,14 +93,24 @@ export function useCreateSession() {
 }
 
 export function useStartSession() {
-  return useJournalMutation(async (id: string) =>
-    unwrap(await api.POST("/api/v1/sessions/{session_id}/start", sid(id))),
+  return useJournalMutation(async ({ id, at }: { id: string; at?: string | null }) =>
+    unwrap(
+      await api.POST("/api/v1/sessions/{session_id}/start", {
+        ...sid(id),
+        body: { at_utc: at ?? null },
+      }),
+    ),
   );
 }
 
 export function useEndSession() {
-  return useJournalMutation(async (id: string) =>
-    unwrap(await api.POST("/api/v1/sessions/{session_id}/end", sid(id))),
+  return useJournalMutation(async ({ id, at }: { id: string; at?: string | null }) =>
+    unwrap(
+      await api.POST("/api/v1/sessions/{session_id}/end", {
+        ...sid(id),
+        body: { at_utc: at ?? null },
+      }),
+    ),
   );
 }
 

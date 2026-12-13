@@ -2,7 +2,11 @@
 export type DataClass = "measured" | "catalogue" | "derived" | "simulated";
 
 const INFO: Record<DataClass, { letter: string; title: string; tone: string }> = {
-  measured: { letter: "M", title: "Measured: produced by an instrument", tone: "text-emerald-300" },
+  measured: {
+    letter: "M",
+    title: "Measured: observed, by an instrument or by the observer",
+    tone: "text-emerald-300",
+  },
   catalogue: { letter: "C", title: "Catalogue: published reference value", tone: "text-sky-300" },
   derived: {
     letter: "D",

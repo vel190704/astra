@@ -1,5 +1,5 @@
 /** Pure helpers for the journal UI (tested in journal.test.ts). */
-import type { PlanRequest, SolarBody, TargetRow } from "../../api/client";
+import type { ObservationRead, PlanRequest, SolarBody, TargetRow } from "../../api/client";
 
 /** Antoniadi seeing scale (Antoniadi 1909), stored as 1-5 for I-V. */
 export const ANTONIADI = [
@@ -9,6 +9,13 @@ export const ANTONIADI = [
   { value: 4, roman: "IV", label: "Poor: constant troublesome undulations" },
   { value: 5, roman: "V", label: "Very bad: scarcely a rough sketch" },
 ] as const;
+
+export type Method = "visual_estimate" | "sqm_meter" | "instrument";
+export const METHODS: { value: Method; label: string }[] = [
+  { value: "visual_estimate", label: "visual estimate" },
+  { value: "sqm_meter", label: "SQM meter" },
+  { value: "instrument", label: "instrument" },
+];
 
 export const TRANSPARENCY = [
   { value: 1, label: "Poor" },
@@ -85,4 +92,12 @@ export function nightLabel(nightDate: string): string {
   return new Date(`${nightDate}T12:00:00Z`).toLocaleDateString("en-GB", {
     weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
   }); // prettier-ignore
+}
+
+/** Photos to show: display copies, plus raw uploads a browser can show (not HEIC). */
+export function gallery(o: ObservationRead) {
+  const copies = new Set(o.media.map((m) => m.blob.derived_from_sha256).filter(Boolean));
+  return o.media.filter((m) =>
+    m.role === "display" ? true : !copies.has(m.blob.sha256) && m.blob.mime !== "image/heic",
+  );
 }

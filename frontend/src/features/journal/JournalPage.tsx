@@ -51,6 +51,9 @@ export function JournalPage() {
             Plan tonight’s session
           </button>
         )}
+        <Link to="/journal/history" className={`${BUTTON} flex items-center`}>
+          History, compare and export
+        </Link>
         {create.isError && (
           <span role="alert" className="text-sm text-red-400">
             {create.error.message}
