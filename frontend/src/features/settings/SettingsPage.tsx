@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Location } from "../../api/client";
 import { EquipmentSection } from "./EquipmentSection";
+import { NelmSuggestions } from "./NelmSuggestions";
 import { LocationForm } from "./LocationForm";
 import { EMPTY_FORM, toFormValues } from "./locationForm";
 import {
@@ -160,6 +161,7 @@ export function SettingsPage() {
           }
         />
       )}
+      {locations.data && <NelmSuggestions locations={locations.data} />}
       <EquipmentSection />
     </section>
   );

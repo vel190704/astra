@@ -147,10 +147,16 @@ const equipped = (): TargetsTonightResponse => {
 };
 
 let apertures: string[];
+let plans: unknown[];
 beforeEach(() => {
   apertures = [];
-  vi.stubGlobal("fetch", (req: Request) => {
+  plans = [];
+  vi.stubGlobal("fetch", async (req: Request) => {
     const url = new URL(req.url);
+    if (url.pathname.endsWith("/observations/plan")) {
+      plans.push(await req.json());
+      return new Response("{}", { status: 201, headers: { "Content-Type": "application/json" } });
+    }
     const ap = Number(url.searchParams.get("aperture_mm") ?? 7);
     const scope = url.searchParams.get("telescope_id");
     if (url.pathname.endsWith("/targets/tonight")) apertures.push(scope ?? String(ap));
@@ -236,6 +242,26 @@ describe("TargetsCard", () => {
       target: { value: "80" },
     });
     await waitFor(() => expect(apertures).toContain("80"));
+  });
+});
+
+describe("TargetsCard plan", () => {
+  it("adds a catalogue object or a planet to tonight's journal plan", async () => {
+    renderCards();
+    const card = await screen.findByRole("region", { name: "Tonight's targets" });
+    const deep = await within(card).findByRole("region", { name: "Deep sky" });
+    const m42 = within(deep).getByRole("button", { name: /M42/ }).closest("li");
+    fireEvent.click(within(m42 as HTMLElement).getByRole("button", { name: "Add to plan" }));
+    expect(await within(m42 as HTMLElement).findByText("✓ In plan")).toBeInTheDocument();
+    const solar = within(card).getByRole("region", { name: "Moon & planets" });
+    const jupiter = within(solar)
+      .getByRole("button", { name: /Jupiter/ })
+      .closest("li");
+    fireEvent.click(within(jupiter as HTMLElement).getByRole("button", { name: "Add to plan" }));
+    await waitFor(() => expect(plans).toHaveLength(2));
+    expect(plans[1]).toEqual({ body: "jupiter", location_id: null });
+    expect(plans[0]).toMatchObject({ location_id: null });
+    expect(Object.keys(plans[0] as object)).toContain("object_id");
   });
 });
 
