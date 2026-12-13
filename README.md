@@ -8,7 +8,10 @@ Design: [docs/PLAN.md](docs/PLAN.md) · decisions: [docs/adr/](docs/adr/) · rul
 
 ## Quick start
 
-Prerequisites: Docker (with Compose), [uv](https://docs.astral.sh/uv/), Node 22 and pnpm 10, GNU make.
+Prerequisites: Docker (with Compose), [uv](https://docs.astral.sh/uv/), Node 22 and pnpm 10, GNU make,
+`rsync` (backups), and the system libraries the PDF export (WeasyPrint) needs: Pango, HarfBuzz
+and fontconfig. Most desktop Linux systems already have them. Otherwise, on Debian/Ubuntu run
+`sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 libfontconfig1`.
 
 ```bash
 git clone https://github.com/vel190704/astra.git && cd astra

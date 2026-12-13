@@ -36,6 +36,10 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@v7
+      - name: WeasyPrint system libraries (PDF export)
+        run: >-
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends
+          libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 libfontconfig1 fonts-dejavu-core
       - uses: astral-sh/setup-uv@v10.4.0 # no floating major tag is published
         with:
           python-version: "3.12"

@@ -2,7 +2,7 @@
 
 import uuid
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, File, Form, Query, Request, Response, UploadFile, status
 from fastapi.responses import FileResponse
@@ -12,7 +12,7 @@ from astra_api.core.db import get_session
 from astra_api.core.errors import problem_responses
 from astra_api.core.storage import MAX_UPLOAD_BYTES
 from astra_api.integrations.open_meteo import OpenMeteo
-from astra_api.modules.journal import history, media
+from astra_api.modules.journal import export, history, media
 from astra_api.modules.journal import schemas as s
 from astra_api.modules.journal import service as svc
 
@@ -142,6 +142,37 @@ def list_observations(
 ) -> list[s.ObservationRead]:
     """Observation history, newest night first (logged only unless status is given)."""
     return [svc.observation_read(session, o) for o, _ in history.find(session, f)]
+
+
+@router.get(
+    "/observations/export",
+    response_class=Response,
+    responses={200: {"content": {"text/csv": {}, "application/pdf": {}}}},
+    operation_id="exportObservations",
+)
+def export_observations(
+    request: Request,
+    session: SessionDep,
+    f: Annotated[s.HistoryFilter, Query()],
+    format: Annotated[Literal["csv", "pdf"], Query(description="csv (pandas) or pdf")] = "csv",
+) -> Response:
+    """The filtered history as CSV or PDF; every value column states its data class."""
+    now = export.utc_now()
+    records = export.rows(session, f)
+    stamp = now.strftime("%Y%m%dT%H%MZ")
+    if format == "csv":
+        body: bytes = export.to_csv(records, f, now).encode()
+        media_type = "text/csv; charset=utf-8"
+    else:
+        body = export.to_pdf(session, _root(request), records, f, now)
+        media_type = "application/pdf"
+    return Response(
+        body,
+        media_type=media_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="astra-observations-{stamp}.{format}"'
+        },
+    )
 
 
 @router.get(

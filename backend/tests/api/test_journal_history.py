@@ -83,3 +83,103 @@ def test_history_filters(client: TestClient, journal_data: dict[str, str]) -> No
         if t not in ("planet", "moon", "sun"):
             assert _names(client, object_type=t)  # every listed type finds something
     assert client.get(f"{API}/observations", params={"status": "maybe"}).status_code == 422
+
+
+# ----------------------------------------------------------------- exports
+
+
+def _jpeg() -> bytes:
+    import io
+
+    from PIL import Image
+
+    out = io.BytesIO()
+    Image.new("RGB", (40, 30), (200, 200, 180)).save(out, "JPEG")
+    return out.getvalue()
+
+
+@pytest.fixture
+def with_details(
+    client: TestClient, journal_data: dict[str, str], app: Any, tmp_path: Any
+) -> dict[str, str]:
+    """Conditions, notes, conclusions and a photo on the M42 entry."""
+    app.state.blob_root = tmp_path
+    m42 = next(o for o in _ok(client.get(f"{API}/observations")) if o["target"]["name"] == "M42")
+    _ok(
+        client.patch(
+            f"{API}/sessions/{m42['session_id']}",
+            json={"seeing_antoniadi": 2, "sqm_mag_arcsec2": 19.1},
+        )
+    )
+    _ok(
+        client.patch(
+            f"{API}/observations/{m42['id']}",
+            json={"description": "Trapezium, four stars", "conclusions": "Darker site"},
+        )
+    )
+    photo = _ok(
+        client.post(
+            f"{API}/observations/{m42['id']}/media",
+            files={"file": ("m42.jpg", _jpeg())},
+            data={"caption": "eyepiece"},
+        ),
+        201,
+    )
+    return {"photo": photo["media"][0]["blob"]["sha256"]}
+
+
+def test_csv_export_with_data_classes(client: TestClient, with_details: dict[str, str]) -> None:
+    import io
+
+    import pandas as pd
+
+    resp = client.get(f"{API}/observations/export", params={"format": "csv"})
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("text/csv")
+    assert 'filename="astra-observations-' in resp.headers["content-disposition"]
+    text = resp.text
+    assert "# data_class measured: seeing_antoniadi, transparency, nelm, sqm_mag_arcsec2" in text
+    assert "# data_class derived: magnification" in text
+    assert "# data_class catalogue: target_vmag" in text
+    frame = pd.read_csv(io.StringIO(text), comment="#")
+    assert list(frame["target"]) == ["Moon", "M45", "Jupiter", "M42"]
+    m42 = frame[frame["target"] == "M42"].iloc[0]
+    assert m42["seeing_antoniadi"] == 2
+    assert m42["seeing_antoniadi_method"] == "visual_estimate"
+    assert m42["sqm_mag_arcsec2_method"] == "sqm_meter"
+    assert m42["description"] == "Trapezium, four stars"
+    assert m42["conclusions"] == "Darker site"
+    assert m42["photos_sha256"] == with_details["photo"]
+    assert m42["magnification"] != m42["magnification"]  # telescope only: NaN (no eyepiece)
+    assert m42["equipment"] == "80/400"
+    assert m42["target_frame_epoch"].startswith("ICRS")
+    # Filters apply to the export too.
+    planets = client.get(f"{API}/observations/export", params={"object_type": "planet"}).text
+    assert list(pd.read_csv(io.StringIO(planets), comment="#")["target"]) == ["Jupiter"]
+
+
+def test_pdf_export(client: TestClient, with_details: dict[str, str], db_session: Session) -> None:
+    from astra_api.modules.journal import export
+    from astra_api.modules.journal.schemas import HistoryFilter
+
+    resp = client.get(f"{API}/observations/export", params={"format": "pdf"})
+    assert resp.status_code == 200
+    assert resp.headers["content-type"] == "application/pdf"
+    assert resp.content.startswith(b"%PDF-")
+
+    f = HistoryFilter()
+    root = client.app.state.blob_root  # type: ignore[attr-defined]
+    html = export.to_html(
+        db_session, root, export.rows(db_session, f), f, datetime(2026, 12, 10, tzinfo=UTC)
+    )
+    assert "Night of 2026-12-01 · Chennai" in html
+    assert 'What I saw</div><div class="text">Trapezium, four stars' in html
+    assert 'Conclusions</div><div class="text">Darker site' in html
+    assert '<span class="dc" title="measured">M</span> visual estimate' in html
+    assert with_details["photo"][:12] in html
+    assert f"/{with_details['photo'][:2]}/{with_details['photo']}" in html  # embedded from blobs
+
+    from weasyprint import HTML
+
+    pages = HTML(string=html, base_url=str(root)).render().pages
+    assert len(pages) >= 1
