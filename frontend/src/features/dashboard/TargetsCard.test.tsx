@@ -2,7 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { SkyWeatherResponse, TargetsTonightResponse } from "../../api/client";
+import type { SkyWeatherResponse, TargetRow, TargetsTonightResponse } from "../../api/client";
 import { makeQueryClient } from "../../app/queryClient";
 import { TargetsCard } from "./TargetsCard";
 import { WeatherCard } from "./WeatherCard";
@@ -30,6 +30,39 @@ const noForecast = {
   mean_cloud_dark_pct: null,
   hours_in_dark: 0,
 };
+const m42 = (aperture: number) =>
+  ({
+    object_id: "aaaaaaaa-0000-0000-0000-000000000001",
+    name: "M42",
+    kind: "cluster_nebula",
+    group: "deep_sky",
+    mag: 4,
+    score: aperture === 50 ? 0.97 : 0.42,
+    limiting_factor: aperture === 50 ? null : "mag",
+    limiting_label: aperture === 50 ? null : "too faint for 7 mm",
+    geometry: {
+      max_alt_deg: 71.5,
+      best_utc: "2026-12-06T19:30:00Z",
+      minutes_above: 290,
+      factors: {
+        alt: factor(1, { max_alt_deg: 71.5 }),
+        dark: factor(1, { minutes_above: 290, alt_deg: 30 }),
+      },
+    },
+    conditions: {
+      moon_separation_deg: 64,
+      factors: {
+        mag: factor(0.42, { mag: 4, m_lim: 6, size_penalty_mag: 4.89 }),
+        moon: factor(0.98, {
+          sensitivity: 1,
+          illumination: 0.18,
+          up_fraction: 0.25,
+          separation_deg: 64,
+        }),
+        cloud: factor(1, { forecast: false }),
+      },
+    },
+  }) as TargetRow;
 const targets = (aperture: number): TargetsTonightResponse => ({
   meta,
   data: {
@@ -44,28 +77,27 @@ const targets = (aperture: number): TargetsTonightResponse => ({
     moon_up_fraction: 0.25,
     weather: noForecast,
     candidates: 23,
-    targets: [
+    groups: [
       {
-        object_id: "aaaaaaaa-0000-0000-0000-000000000001",
-        name: "M42",
-        kind: "cluster_nebula",
-        mag: 4,
-        score: 0.42,
-        geometry: {
-          max_alt_deg: 71.5,
-          best_utc: "2026-12-06T19:30:00Z",
-          minutes_above: 290,
-          factors: { alt: factor(1, { max_alt_deg: 71.5 }), dark: factor(1, { minutes_above: 290, alt_deg: 30 }) },
-        },
-        conditions: {
-          moon_separation_deg: 64,
-          factors: {
-            mag: factor(0.42, { mag: 4, m_lim: 6, size_penalty_mag: 4.89 }),
-            moon: factor(0.98, { sensitivity: 1, illumination: 0.18, up_fraction: 0.25, separation_deg: 64 }),
-            cloud: factor(1, { forecast: false }),
+        key: "solar_system",
+        title: "Moon & planets",
+        candidates: 8,
+        targets: [
+          {
+            ...m42(aperture),
+            object_id: null,
+            name: "Jupiter",
+            kind: "planet",
+            group: "solar_system",
+            score: 1,
+            limiting_factor: null,
+            limiting_label: null,
+            geometry: { ...m42(aperture).geometry, best_utc: "2026-12-06T16:40:00Z" },
           },
-        },
+        ],
       },
+      { key: "stars", title: "Stars", candidates: 7, targets: [] },
+      { key: "deep_sky", title: "Deep sky", candidates: 8, targets: [m42(aperture)] },
     ],
     constants: {},
   },
@@ -115,8 +147,11 @@ describe("TargetsCard", () => {
   it("ranks targets and explains each factor, geometry apart from conditions", async () => {
     renderCards();
     const card = await screen.findByRole("region", { name: "Tonight's targets" });
-    const row = await within(card).findByRole("button", { name: /M42/ });
-    expect(row).toHaveTextContent("best 01:00");
+    const deep = await within(card).findByRole("region", { name: "Deep sky" });
+    expect(deep).toHaveTextContent("top 1 of 8");
+    const row = within(deep).getByRole("button", { name: /M42/ });
+    expect(row).toHaveTextContent("01:00Mon 7 Dec"); // peak 19:30 UTC = 01:00 IST, after midnight
+    expect(row).toHaveTextContent("too faint for 7 mm");
     fireEvent.click(row);
     expect(within(card).getByText("Geometry (where it is)")).toBeInTheDocument();
     expect(within(card).getByText("Observing conditions")).toBeInTheDocument();
@@ -126,6 +161,17 @@ describe("TargetsCard", () => {
     ).toBeInTheDocument();
     expect(within(card).getByText("no forecast: not counted")).toBeInTheDocument();
     expect(within(card).getByRole("link", { name: "Object page →" })).toBeInTheDocument();
+  });
+
+  it("groups by kind; best time has no chip before midnight", async () => {
+    renderCards();
+    const card = await screen.findByRole("region", { name: "Tonight's targets" });
+    const solar = await within(card).findByRole("region", { name: "Moon & planets" });
+    const jupiter = within(solar).getByRole("button", { name: /Jupiter/ });
+    expect(jupiter).toHaveTextContent("22:10"); // 16:40 UTC, same evening: no date chip
+    expect(jupiter).not.toHaveTextContent("Dec");
+    const stars = within(card).getByRole("region", { name: "Stars" });
+    expect(stars).toHaveTextContent("Nothing scores above zero tonight.");
   });
 
   it("warns when NELM is the default and shows the no-forecast badge", async () => {
@@ -145,6 +191,8 @@ describe("TargetsCard", () => {
     fireEvent.click(within(card).getByRole("radio", { name: "Binoculars (50 mm)" }));
     expect(await within(card).findByText(/Limiting magnitude 10.3/)).toBeInTheDocument();
     expect(router.state.location.search).toBe("?aperture=50");
+    const deep = within(card).getByRole("region", { name: "Deep sky" });
+    expect(deep).not.toHaveTextContent("too faint"); // 50 mm lifts M42 above the limit
     fireEvent.click(within(card).getByRole("radio", { name: /Custom/ }));
     fireEvent.change(within(card).getByRole("spinbutton", { name: "Custom aperture in mm" }), {
       target: { value: "80" },

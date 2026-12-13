@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import type { FactorRead, TargetRow, TargetsTonightResponse } from "../../api/client";
 import { Card, Failed, Loading } from "./Card";
 import { FACTOR_LABELS, factorDetail } from "./factors";
-import { formatTime } from "./format";
+import { NightTime } from "./NightTime";
 import { APERTURE_PRESETS, useAperture, useTargetsTonight } from "./useSky";
 
 export function TargetsCard({
@@ -95,15 +95,42 @@ function TargetList({ body, timeZone }: { body: TargetsTonightResponse; timeZone
           for a realistic limit.
         </p>
       )}
-      {d.targets.length === 0 ? (
-        <p className="text-sm text-ink-dim">Nothing scores above zero tonight.</p>
-      ) : (
-        <ol className="flex flex-col gap-1">
-          {d.targets.map((t, i) => (
-            <TargetItem key={`${t.kind}-${t.name}`} rank={i + 1} t={t} timeZone={timeZone} />
-          ))}
-        </ol>
-      )}
+      <div className="flex flex-col gap-4">
+        {d.groups.map((g) => (
+          <section key={g.key} aria-label={g.title}>
+            <h3 className="mb-1 flex items-baseline gap-2 text-xs font-semibold text-ink-dim uppercase">
+              {g.title}
+              <span className="font-normal normal-case">
+                {g.key === "deep_sky"
+                  ? `top ${g.targets.length} of ${g.candidates}`
+                  : `${g.targets.length} up tonight`}
+              </span>
+            </h3>
+            {g.targets.length === 0 ? (
+              <p className="text-sm text-ink-dim">Nothing scores above zero tonight.</p>
+            ) : (
+              <ol className="flex flex-col gap-1">
+                <li aria-hidden="true" className="flex gap-3 px-2 text-[11px] text-ink-dim">
+                  <span className="w-5" />
+                  <span className="flex-1">Target</span>
+                  <span className="w-28">Best (peak in dark)</span>
+                  <span className="w-24">Score</span>
+                  <span className="hidden w-40 sm:inline">Limited by</span>
+                </li>
+                {g.targets.map((t, i) => (
+                  <TargetItem
+                    key={`${t.kind}-${t.name}`}
+                    rank={i + 1}
+                    t={t}
+                    timeZone={timeZone}
+                    nightDate={d.night_date}
+                  />
+                ))}
+              </ol>
+            )}
+          </section>
+        ))}
+      </div>
       <p className="mt-2 text-[11px] text-ink-dim">
         Score = altitude × time in darkness × brightness × moonlight × cloud. Geometry and observing
         conditions are shown separately; the constants are starting values to tune from your
@@ -113,7 +140,8 @@ function TargetList({ body, timeZone }: { body: TargetsTonightResponse; timeZone
   );
 }
 
-function TargetItem({ rank, t, timeZone }: { rank: number; t: TargetRow; timeZone: string }) {
+function TargetItem(props: { rank: number; t: TargetRow; timeZone: string; nightDate: string }) {
+  const { rank, t, timeZone, nightDate } = props;
   const [open, setOpen] = useState(false);
   return (
     <li className="rounded border border-panel-edge/60">
@@ -126,10 +154,15 @@ function TargetItem({ rank, t, timeZone }: { rank: number; t: TargetRow; timeZon
         <span className="min-w-0 flex-1 truncate">
           {t.name} <span className="text-xs text-ink-dim">{t.kind.replaceAll("_", " ")}</span>
         </span>
-        <span className="num w-24 text-xs text-ink-dim">
-          best {formatTime(t.geometry.best_utc, timeZone)}
+        <span className="num w-28 text-xs text-ink-dim">
+          <NightTime iso={t.geometry.best_utc} timeZone={timeZone} nightDate={nightDate} />
         </span>
-        <Bar value={t.score} label={`score ${t.score.toFixed(2)}`} />
+        <span className="w-24">
+          <Bar value={t.score} label={`score ${t.score.toFixed(2)}`} />
+        </span>
+        <span className="hidden w-40 truncate text-xs text-amber-300/90 sm:inline">
+          {t.limiting_label ?? ""}
+        </span>
       </button>
       {open && (
         <div className="grid grid-cols-1 gap-3 border-t border-panel-edge/60 px-3 py-2 text-xs sm:grid-cols-2">

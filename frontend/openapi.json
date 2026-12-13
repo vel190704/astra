@@ -2462,6 +2462,43 @@
         "title": "TargetGeometryRead",
         "type": "object"
       },
+      "TargetGroupRead": {
+        "properties": {
+          "candidates": {
+            "title": "Candidates",
+            "type": "integer"
+          },
+          "key": {
+            "enum": [
+              "solar_system",
+              "stars",
+              "deep_sky"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "targets": {
+            "description": "Ranked by score, then minutes above 30 deg in darkness, then peak altitude. Deep sky always lists its top 10; other groups only targets scoring above 0.",
+            "items": {
+              "$ref": "#/components/schemas/TargetRow"
+            },
+            "title": "Targets",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "candidates",
+          "targets"
+        ],
+        "title": "TargetGroupRead",
+        "type": "object"
+      },
       "TargetRow": {
         "properties": {
           "conditions": {
@@ -2470,10 +2507,43 @@
           "geometry": {
             "$ref": "#/components/schemas/TargetGeometryRead"
           },
+          "group": {
+            "enum": [
+              "solar_system",
+              "stars",
+              "deep_sky"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
           "kind": {
             "description": "planet, moon, star, or a deep-sky object type",
             "title": "Kind",
             "type": "string"
+          },
+          "limiting_factor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Weakest factor if below 0.95 (alt, dark, mag, moon, cloud)",
+            "title": "Limiting Factor"
+          },
+          "limiting_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Plain words, e.g. \"too faint for 7 mm\"",
+            "title": "Limiting Label"
           },
           "mag": {
             "anyOf": [
@@ -2512,8 +2582,11 @@
           "object_id",
           "name",
           "kind",
+          "group",
           "mag",
           "score",
+          "limiting_factor",
+          "limiting_label",
           "geometry",
           "conditions"
         ],
@@ -2542,6 +2615,13 @@
               "$ref": "#/components/schemas/Interval"
             },
             "title": "Dark Window",
+            "type": "array"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/TargetGroupRead"
+            },
+            "title": "Groups",
             "type": "array"
           },
           "limiting_mag": {
@@ -2577,13 +2657,6 @@
             "title": "Sb Limit",
             "type": "number"
           },
-          "targets": {
-            "items": {
-              "$ref": "#/components/schemas/TargetRow"
-            },
-            "title": "Targets",
-            "type": "array"
-          },
           "weather": {
             "$ref": "#/components/schemas/WeatherSummary"
           }
@@ -2600,7 +2673,7 @@
           "moon_up_fraction",
           "weather",
           "candidates",
-          "targets",
+          "groups",
           "constants"
         ],
         "title": "TargetsTonight",

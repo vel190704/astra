@@ -308,10 +308,25 @@ class TargetRow(BaseModel):
     )
     name: str
     kind: str = Field(description="planet, moon, star, or a deep-sky object type")
+    group: Literal["solar_system", "stars", "deep_sky"]
     mag: float | None
     score: float
+    limiting_factor: str | None = Field(
+        description="Weakest factor if below 0.95 (alt, dark, mag, moon, cloud)"
+    )
+    limiting_label: str | None = Field(description='Plain words, e.g. "too faint for 7 mm"')
     geometry: TargetGeometryRead
     conditions: TargetConditionsRead
+
+
+class TargetGroupRead(BaseModel):
+    key: Literal["solar_system", "stars", "deep_sky"]
+    title: str
+    candidates: int
+    targets: list[TargetRow] = Field(
+        description="Ranked by score, then minutes above 30 deg in darkness, then peak altitude. "
+        "Deep sky always lists its top 10; other groups only targets scoring above 0."
+    )
 
 
 class ConstantRead(BaseModel):
@@ -331,7 +346,7 @@ class TargetsTonight(BaseModel):
     moon_up_fraction: float = Field(description="Share of the dark window with the Moon up")
     weather: WeatherSummary
     candidates: int
-    targets: list[TargetRow]
+    groups: list[TargetGroupRead]
     constants: dict[str, ConstantRead]
 
 

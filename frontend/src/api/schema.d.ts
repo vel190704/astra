@@ -1184,15 +1184,47 @@ export interface components {
              */
             minutes_above: number;
         };
+        /** TargetGroupRead */
+        TargetGroupRead: {
+            /** Candidates */
+            candidates: number;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "solar_system" | "stars" | "deep_sky";
+            /**
+             * Targets
+             * @description Ranked by score, then minutes above 30 deg in darkness, then peak altitude. Deep sky always lists its top 10; other groups only targets scoring above 0.
+             */
+            targets: components["schemas"]["TargetRow"][];
+            /** Title */
+            title: string;
+        };
         /** TargetRow */
         TargetRow: {
             conditions: components["schemas"]["TargetConditionsRead"];
             geometry: components["schemas"]["TargetGeometryRead"];
             /**
+             * Group
+             * @enum {string}
+             */
+            group: "solar_system" | "stars" | "deep_sky";
+            /**
              * Kind
              * @description planet, moon, star, or a deep-sky object type
              */
             kind: string;
+            /**
+             * Limiting Factor
+             * @description Weakest factor if below 0.95 (alt, dark, mag, moon, cloud)
+             */
+            limiting_factor: string | null;
+            /**
+             * Limiting Label
+             * @description Plain words, e.g. "too faint for 7 mm"
+             */
+            limiting_label: string | null;
             /** Mag */
             mag: number | null;
             /** Name */
@@ -1217,6 +1249,8 @@ export interface components {
             };
             /** Dark Window */
             dark_window: components["schemas"]["Interval"][];
+            /** Groups */
+            groups: components["schemas"]["TargetGroupRead"][];
             /**
              * Limiting Mag
              * @description m_lim = NELM + 5 log10(D / 7 mm), rough
@@ -1246,8 +1280,6 @@ export interface components {
              * @description Surface-brightness limit used (mag/arcsec^2)
              */
             sb_limit: number;
-            /** Targets */
-            targets: components["schemas"]["TargetRow"][];
             weather: components["schemas"]["WeatherSummary"];
         };
         /** TargetsTonightResponse */

@@ -27,16 +27,20 @@ from astra_science.ephemeris import Ephemeris
 from astra_science.magnitudes import planet_magnitude
 from astra_science.targets import (
     DEFAULT_CONSTANTS,
+    GROUPS,
     Factor,
     ScoringConstants,
     TargetGeometry,
     body_geometry,
     catalogue_geometry,
+    limiting_factor,
     limiting_magnitude,
     moon_kind,
     night_grid,
+    rank_key,
     sb_limit,
     score,
+    target_group,
 )
 from astra_science.timescales import night_window
 from astra_science.visibility import dark_window, moon_illumination_pct, twilight
@@ -45,6 +49,18 @@ STEP_MIN = 10
 DSO_MAG_LIMIT = 9.0
 STAR_MAG_LIMIT = 2.0
 EXCLUDED_DSO_TYPES = ("star", "other", "nova")
+DEEP_SKY_SHOWN = 10
+
+
+def _limiting_label(factor: str, aperture_mm: float) -> str:
+    """Plain words for the weakest factor, e.g. "too faint for 7 mm"."""
+    return {
+        "alt": "too low in the sky",
+        "dark": "only briefly high in darkness",
+        "mag": f"too faint for {aperture_mm:g} mm",
+        "moon": "Moon",
+        "cloud": "cloud",
+    }.get(factor, factor)
 
 
 @dataclass(frozen=True)
@@ -246,13 +262,17 @@ def targets_tonight(
         sc = score(
             g, moon_kind(kind), mag, m_lim, used_nelm, k, geo.moon_up_fraction, cloud, sb, size, c
         )
+        weakest = limiting_factor(sc, c)
         rows.append(
             s.TargetRow(
                 object_id=object_id,
                 name=name,
                 kind=kind,
+                group=target_group(kind),
                 mag=mag,
                 score=sc.score,
+                limiting_factor=weakest[0] if weakest else None,
+                limiting_label=_limiting_label(weakest[0], aperture_mm) if weakest else None,
                 geometry=s.TargetGeometryRead(
                     max_alt_deg=g.max_alt_deg,
                     best_utc=g.best_utc,
@@ -281,7 +301,21 @@ def targets_tonight(
         if kind == "planet" and g.best_utc is not None:
             mag = planet_magnitude(eph, name, g.best_utc).v_mag
         add(None, name.capitalize() if kind == "planet" else name, kind, mag, g)
-    rows.sort(key=lambda r: (-r.score, r.name))
+    groups = []
+    for key, title in GROUPS:
+        members = sorted(
+            (r for r in rows if r.group == key),
+            key=lambda r: rank_key(
+                r.score, r.geometry.minutes_above, r.geometry.max_alt_deg, r.name
+            ),
+        )
+        if key == "deep_sky":
+            shown = members[:DEEP_SKY_SHOWN]  # always the top ones, with their limiting factor
+        else:
+            shown = [r for r in members if r.score > 0][:limit]
+        groups.append(
+            s.TargetGroupRead(key=key, title=title, candidates=len(members), targets=shown)
+        )
     data = s.TargetsTonight(
         night_date=night,
         dark_window=_intervals(geo.dark),
@@ -294,7 +328,7 @@ def targets_tonight(
         moon_up_fraction=geo.moon_up_fraction,
         weather=summary,
         candidates=len(rows),
-        targets=[r for r in rows if r.score > 0][:limit],
+        groups=groups,
         constants={n: s.ConstantRead(**_const(d)) for n, d in c.documented().items()},
     )
     frame = (
