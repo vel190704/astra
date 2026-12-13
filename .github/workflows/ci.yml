@@ -134,15 +134,20 @@ jobs:
           --health-interval 2s --health-timeout 3s --health-retries 30
     env:
       ASTRA_DATABASE_URL: postgresql+psycopg://astra:astra@127.0.0.1:5433/astra_ci
-      ASTRA_BLOB_DIR: ${{ runner.temp }}/blobs
-      ASTRA_BACKUP_DIR: ${{ runner.temp }}/backups
-      # pg_dump/pg_restore 17 from the service container, as `make backup` uses the db container.
-      ASTRA_PG_EXEC: docker exec -i ${{ job.services.postgres.id }}
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@v7
+      # The runner and job contexts are not available in job-level env, so set these here.
+      # pg_dump/pg_restore 17 run in the service container, as `make backup` uses the db container.
+      - name: Backup settings
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          echo "ASTRA_BLOB_DIR=$RUNNER_TEMP/blobs" >> "$GITHUB_ENV"
+          echo "ASTRA_BACKUP_DIR=$RUNNER_TEMP/backups" >> "$GITHUB_ENV"
+          echo "ASTRA_PG_EXEC=docker exec -i $PG_CONTAINER" >> "$GITHUB_ENV"
       - uses: astral-sh/setup-uv@v10.4.0 # no floating major tag is published
         with:
           python-version: "3.12"
