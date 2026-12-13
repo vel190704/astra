@@ -163,3 +163,12 @@ def test_body_geometry_and_moon_separation() -> None:
         angular_separation_deg(j.az_deg, j.alt_deg, m.az_deg, m.alt_deg), abs=1e-6
     )
     assert body_geometry(eph, CHENNAI, grid, 10, None, "moon").moon_separation_deg is None
+
+
+def test_moon_is_never_too_faint() -> None:
+    g = TargetGeometry(
+        max_alt_deg=70.0, best_utc=None, minutes_above=200.0, moon_separation_deg=None
+    )
+    s = score(g, "moon", None, 6.0, 6.0, 1.0, 1.0, None)
+    assert s.conditions["mag"].value == 1.0
+    assert s.conditions["moon"].value == 1.0

@@ -379,8 +379,13 @@ def score(
     c: ScoringConstants = DEFAULT_CONSTANTS,
 ) -> Score:
     geo = {"alt": f_alt(geometry.max_alt_deg, c), "dark": f_dark(geometry.minutes_above, c)}
+    mag_factor = (
+        Factor(1.0, {"mag": None}, "the Moon is never too faint")
+        if kind == "moon"
+        else f_mag(mag, m_lim, nelm, surface_brightness, size_arcmin, c)
+    )
     cond = {
-        "mag": f_mag(mag, m_lim, nelm, surface_brightness, size_arcmin, c),
+        "mag": mag_factor,
         "moon": f_moon(kind, moon_illumination, moon_up_fraction, geometry.moon_separation_deg, c),
         "cloud": f_cloud(mean_cloud_pct, c),
     }

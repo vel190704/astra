@@ -63,6 +63,7 @@ class Site:
     id: Any
     name: str
     observer: Observer
+    nelm: float | None = None  # naked-eye limiting magnitude recorded for the location
 
 
 def refraction_model(param: s.RefractionParam) -> Refraction | None:
@@ -91,6 +92,7 @@ def resolve_site(session: Session, location_id: Any | None) -> Site:
         id=loc.id,
         name=loc.name,
         observer=Observer(lat_deg=loc.lat_deg, lon_deg=loc.lon_deg, elevation_m=loc.elevation_m),
+        nelm=loc.nelm,
     )
 
 
