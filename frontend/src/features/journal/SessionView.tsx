@@ -112,7 +112,7 @@ export function SessionView({ session, timeZone }: { session: SessionDetail; tim
   );
 }
 
-function Snapshot({
+export function Snapshot({
   s,
   timeZone,
 }: {
