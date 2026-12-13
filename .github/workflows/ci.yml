@@ -98,3 +98,69 @@ jobs:
       - run: cd backend && uv sync --locked
       - run: cd frontend && pnpm install --frozen-lockfile
       - run: make check-contract
+
+  e2e:
+    name: Playwright smoke tests
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: astra
+          POSTGRES_PASSWORD: astra
+          POSTGRES_DB: astra_test
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U astra -d astra_test"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      ASTRA_DATABASE_URL: postgresql+psycopg://astra:astra@127.0.0.1:5433/astra_test
+      ASTRA_TEST_DATABASE_URL: postgresql+psycopg://astra:astra@127.0.0.1:5433/astra_test
+      ASTRA_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0 # no floating major tag is published
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: cd backend && uv sync --locked
+      - run: cd frontend && pnpm install --frozen-lockfile
+      - name: Cache DE440s ephemeris
+        uses: actions/cache@v6
+        with:
+          path: data/ephemeris
+          key: ephemeris-${{ hashFiles('backend/scripts/ephemeris.sha256') }}
+      - name: Cache catalogue downloads
+        uses: actions/cache@v6
+        with:
+          path: data/catalogue
+          key: catalogue-${{ hashFiles('backend/scripts/catalogue/sources.py') }}
+      # Downloads happen only on a cache miss; every file is checked against its pinned SHA-256.
+      - run: cd backend && uv run python scripts/fetch_ephemeris.py
+      - run: cd backend && uv run alembic upgrade head
+      - run: cd backend && uv run python scripts/build_catalogue.py
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+      - run: cd frontend && pnpm exec playwright install --with-deps chromium
+      - run: cd frontend && pnpm e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          retention-days: 7
