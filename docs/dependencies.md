@@ -27,6 +27,10 @@ example if the M4c Docker image were pushed to a public registry. The repository
 no wheel. If that ever happens, publish the corresponding source links (listed in the notice
 file) or build the image without pillow-heif.
 
+**Decision (2026-12-13): the Docker image is never published.** `docker/api/Dockerfile` is built
+in CI only, to check the backend installs with WeasyPrint's system libraries. No workflow pushes
+it to a registry, and the Dockerfile's header repeats this note. Revisit before any push.
+
 **Pillow** wheels bundle libjpeg-turbo, libpng, libtiff, libwebp, libavif, openjpeg, freetype,
 harfbuzz, lcms2, zlib/zstd/brotli/xz and libxcb. All are under permissive licences. The full
 list is in the wheel's SBOM (`pillow-*.dist-info/sboms/auditwheel.cdx.json`).

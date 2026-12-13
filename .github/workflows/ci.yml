@@ -99,6 +99,21 @@ jobs:
       - run: cd frontend && pnpm install --frozen-lockfile
       - run: make check-contract
 
+  docker:
+    name: API Docker image builds (never pushed)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      # Build only: no registry login and no push (docs/dependencies.md: the image contains a
+      # GPLv2 wheel and is never published).
+      - run: docker build -f docker/api/Dockerfile -t astra-api:ci .
+      - name: Smoke-test the image (imports, WeasyPrint system libraries)
+        run: >-
+          docker run --rm astra-api:ci python -c "import astra_api.main, pillow_heif;
+          import ctypes.util as u;
+          libs = [u.find_library(x) for x in ('pango-1.0', 'harfbuzz-subset', 'fontconfig')];
+          assert all(libs), libs; print('ok', libs)"
+
   e2e:
     name: Playwright smoke tests
     runs-on: ubuntu-24.04
